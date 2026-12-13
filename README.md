@@ -37,6 +37,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B10-3** Paper Boat power-up: 8 s of no flood damage, with a paper boat welded around your feet.
 - **B15-1** Round modifiers: some normal rounds become a Night Storm (dark, more lightning), Hail Day or Windy Day (stronger gusts). Survivors get a small bonus.
 - **B16-1** Badges (first round, first survival, last one dry, cyclone survivor, night owl, level 10, 7-day streak). Ids go in `Config.Badges`; see docs/LAUNCH_CHECKLIST.md.
+- **B17-1** Sky Path: a short obby off the west side of the lobby. The gold Goal pays 30 coins once a day (and counts for a quest). Falling off just puts you back on the lobby.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.
 

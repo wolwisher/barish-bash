@@ -29,6 +29,7 @@ export type Data = {
 	DailyDay: number,
 	Streak: number,
 	Quests: QuestState,
+	ObbyDay: number,
 }
 
 export type QuestState = { Day: number, Progress: { [string]: number }, Done: { [string]: boolean } }
@@ -48,6 +49,7 @@ local TEMPLATE: Data = {
 	DailyDay = -1,
 	Streak = 0,
 	Quests = { Day = -1, Progress = {}, Done = {} },
+	ObbyDay = -1,
 }
 
 local store: any
@@ -322,6 +324,18 @@ function DataService.ClaimDaily(player: Player): (number, number)
 		DataService.AddCoins(player, coins, "Daily")
 	end
 	return coins, data.Streak
+end
+
+-- B17-1: Sky Path reward, once per UTC day. Returns the coins paid (0 if already today).
+function DataService.ClaimObby(player: Player): number
+	local data = dataOf(player)
+	local today = Rules.UtcDay(os.time())
+	if not data or data.ObbyDay == today then
+		return 0
+	end
+	data.ObbyDay = today
+	DataService.AddCoins(player, Config.Obby.Coins, "Obby")
+	return Config.Obby.Coins
 end
 
 local function addLeaderstats(player: Player)

@@ -175,6 +175,7 @@ Config.Tips = {
 		"Red circle on the ground? Lightning is coming. Move!",
 		"Glowing pickups are power-ups. A Paper Boat keeps you safe in the water!",
 		"Falling? Your umbrella lets you glide down slowly.",
+		"Waiting in the lobby? Climb the Sky Path for free coins!",
 	},
 	EverySeconds = 9,
 }
@@ -225,7 +226,7 @@ Config.UI = {
 }
 
 -- B14-1 daily quests: PerDay quests a day for each player (picked from the pool by UTC day and UserId).
--- Stat names are counted by QuestService: Rounds, Survived, Stages, PowerUps, Blocked, Votes.
+-- Stat names are counted by QuestService: Rounds, Survived, Stages, PowerUps, Blocked, Votes, Obby.
 Config.Quests = {
 	PerDay = 3,
 	Pool = {
@@ -238,8 +239,12 @@ Config.Quests = {
 		{ Id = "PowerUps3", Text = "Grab 3 power-ups", Stat = "PowerUps", Goal = 3, Coins = 45 },
 		{ Id = "Blocked1", Text = "Block a hit with a Raincoat", Stat = "Blocked", Goal = 1, Coins = 50 },
 		{ Id = "Vote1", Text = "Vote for a map", Stat = "Votes", Goal = 1, Coins = 20 },
+		{ Id = "Obby1", Text = "Climb the Sky Path in the lobby", Stat = "Obby", Goal = 1, Coins = 30 },
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
+
+-- B17-1 Sky Path obby off the lobby: coins for reaching the goal, once per UTC day.
+Config.Obby = { Coins = 30 }
 
 -- B16-1 badges. Create each badge in Creator Hub and paste its id; badges with Id 0 are skipped.
 Config.Badges = {

@@ -248,19 +248,45 @@
      }
     },
     {
-     "name": "RailW",
+     "name": "RailW1",
      "className": "Part",
      "properties": {
       "Anchored": true,
       "Size": [
        1,
        5,
-       44
+       19
       ],
       "Position": [
        -22,
        163.5,
-       0
+       -12.5
+      ],
+      "Color": [
+       0.9,
+       0.9,
+       0.95
+      ],
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "Transparency": 0.5
+     }
+    },
+    {
+     "name": "RailW2",
+     "className": "Part",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       5,
+       19
+      ],
+      "Position": [
+       -22,
+       163.5,
+       12.5
       ],
       "Color": [
        0.9,
@@ -348,6 +374,290 @@
       "TopSurface": "Smooth",
       "BottomSurface": "Smooth"
      }
+    },
+    {
+     "name": "SkyPath",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Step01",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         1,
+         5
+        ],
+        "Position": [
+         -28,
+         161.5,
+         0
+        ],
+        "Color": [
+         0.55,
+         0.85,
+         1
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Step02",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         1,
+         5
+        ],
+        "Position": [
+         -36,
+         163.0,
+         0
+        ],
+        "Color": [
+         1,
+         0.8,
+         0.45
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Step03",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         1,
+         5
+        ],
+        "Position": [
+         -44,
+         164.5,
+         0
+        ],
+        "Color": [
+         0.55,
+         0.85,
+         1
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Step04",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         1,
+         5
+        ],
+        "Position": [
+         -52,
+         166.0,
+         0
+        ],
+        "Color": [
+         1,
+         0.8,
+         0.45
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Step05",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         1,
+         2
+        ],
+        "Position": [
+         -52,
+         167.5,
+         -8
+        ],
+        "Color": [
+         0.55,
+         0.85,
+         1
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Step06",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         1,
+         5
+        ],
+        "Position": [
+         -52,
+         169.0,
+         -16
+        ],
+        "Color": [
+         1,
+         0.8,
+         0.45
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Step07",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         1,
+         5
+        ],
+        "Position": [
+         -52,
+         170.5,
+         -24
+        ],
+        "Color": [
+         0.55,
+         0.85,
+         1
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Step08",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         1,
+         5
+        ],
+        "Position": [
+         -44,
+         172.0,
+         -24
+        ],
+        "Color": [
+         1,
+         0.8,
+         0.45
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Step09",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         1,
+         5
+        ],
+        "Position": [
+         -36,
+         173.5,
+         -24
+        ],
+        "Color": [
+         0.55,
+         0.85,
+         1
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Goal",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         8,
+         1,
+         8
+        ],
+        "Position": [
+         -27,
+         175.0,
+         -24
+        ],
+        "Color": [
+         1,
+         0.82,
+         0.25
+        ],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "ObbyGoal"
+        ]
+       }
+      },
+      {
+       "name": "Sign",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         8,
+         3,
+         0.5
+        ],
+        "Position": [
+         -27,
+         179.0,
+         -28
+        ],
+        "Color": [
+         0.12,
+         0.12,
+         0.18
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
     }
    ]
   }

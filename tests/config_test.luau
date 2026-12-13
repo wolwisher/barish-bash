@@ -78,7 +78,7 @@ check("at most 3 vote buttons", #Config.Maps.Order <= 3)
 
 -- Quests
 local ids = {}
-local stats = { Rounds = true, Survived = true, Stages = true, PowerUps = true, Blocked = true, Votes = true }
+local stats = { Rounds = true, Survived = true, Stages = true, PowerUps = true, Blocked = true, Votes = true, Obby = true }
 for _, q in Config.Quests.Pool do
 	check("quest " .. q.Id .. " unique", not ids[q.Id])
 	ids[q.Id] = true

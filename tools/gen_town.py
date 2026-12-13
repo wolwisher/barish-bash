@@ -130,10 +130,24 @@ lobby = {"name": "Lobby", "className": "Model", "children": [
         "Duration": 0, "Color": [1, 0.85, 0.3], "Material": "Neon", "TopSurface": "Smooth"}},
     *[part(n_, s, p, [0.9, 0.9, 0.95], extra={"Transparency": 0.5}) for n_, s, p in (
         ("RailN", (44, 5, 1), (0, LOBBY_Y + 3.5, -22)), ("RailS", (44, 5, 1), (0, LOBBY_Y + 3.5, 22)),
-        ("RailW", (1, 5, 44), (-22, LOBBY_Y + 3.5, 0)), ("RailE", (1, 5, 44), (22, LOBBY_Y + 3.5, 0)))],
+        ("RailW1", (1, 5, 19), (-22, LOBBY_Y + 3.5, -12.5)), ("RailW2", (1, 5, 19), (-22, LOBBY_Y + 3.5, 12.5)),
+        ("RailE", (1, 5, 44), (22, LOBBY_Y + 3.5, 0)))],
     part("Board", (20, 12, 1), (0, LOBBY_Y + 9, -21), [0.12, 0.12, 0.18]),
     part("WeeklyBoard", (1, 12, 20), (21, LOBBY_Y + 9, 0), [0.1, 0.14, 0.22]),
 ]}
+# B17-1 Sky Path: a short obby off the west side of the lobby (gap in RailW). Falling off is safe: the
+# lobby rescue puts you back. The Goal pad pays once per UTC day (LobbyService).
+path_points = [(-28, 0), (-36, 0), (-44, 0), (-52, 0), (-52, -8), (-52, -16), (-52, -24), (-44, -24), (-36, -24)]
+obby = []
+for i, (x, z) in enumerate(path_points, 1):
+    narrow = i in (5, 8)
+    size = (2, 1, 5) if narrow and i == 8 else (5, 1, 2) if narrow else (5, 1, 5)
+    obby.append(part(f"Step{i:02d}", size, (x, LOBBY_Y + 1.5 * i, z), [0.55, 0.85, 1] if i % 2 else [1, 0.8, 0.45]))
+obby.append(part("Goal", (8, 1, 8), (-27, LOBBY_Y + 1.5 * (len(path_points) + 1), -24), [1, 0.82, 0.25], "Neon",
+                 tags=["ObbyGoal"]))
+obby.append(part("Sign", (8, 3, 0.5), (-27, LOBBY_Y + 1.5 * (len(path_points) + 1) + 4, -28), [0.12, 0.12, 0.18]))
+lobby["children"].append({"name": "SkyPath", "className": "Model", "children": obby})
+
 town = {"className": "Folder", "children": [
     part("Ground", (HALF * 2 + 40, 1, HALF * 2 + 40), (0, -0.5, 0), [0.4, 0.55, 0.3], "Grass"),
     {"name": "Walls", "className": "Folder", "children": walls},

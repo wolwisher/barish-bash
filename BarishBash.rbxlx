@@ -220,6 +220,7 @@ Config.Tips = {
 		"Red circle on the ground? Lightning is coming. Move!",
 		"Glowing pickups are power-ups. A Paper Boat keeps you safe in the water!",
 		"Falling? Your umbrella lets you glide down slowly.",
+		"Waiting in the lobby? Climb the Sky Path for free coins!",
 	},
 	EverySeconds = 9,
 }
@@ -270,7 +271,7 @@ Config.UI = {
 }
 
 -- B14-1 daily quests: PerDay quests a day for each player (picked from the pool by UTC day and UserId).
--- Stat names are counted by QuestService: Rounds, Survived, Stages, PowerUps, Blocked, Votes.
+-- Stat names are counted by QuestService: Rounds, Survived, Stages, PowerUps, Blocked, Votes, Obby.
 Config.Quests = {
 	PerDay = 3,
 	Pool = {
@@ -283,8 +284,12 @@ Config.Quests = {
 		{ Id = "PowerUps3", Text = "Grab 3 power-ups", Stat = "PowerUps", Goal = 3, Coins = 45 },
 		{ Id = "Blocked1", Text = "Block a hit with a Raincoat", Stat = "Blocked", Goal = 1, Coins = 50 },
 		{ Id = "Vote1", Text = "Vote for a map", Stat = "Votes", Goal = 1, Coins = 20 },
+		{ Id = "Obby1", Text = "Climb the Sky Path in the lobby", Stat = "Obby", Goal = 1, Coins = 30 },
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
+
+-- B17-1 Sky Path obby off the lobby: coins for reaching the goal, once per UTC day.
+Config.Obby = { Coins = 30 }
 
 -- B16-1 badges. Create each badge in Creator Hub and paste its id; badges with Id 0 are skipped.
 Config.Badges = {
@@ -735,6 +740,7 @@ export type Data = {
 	DailyDay: number,
 	Streak: number,
 	Quests: QuestState,
+	ObbyDay: number,
 }
 
 export type QuestState = { Day: number, Progress: { [string]: number }, Done: { [string]: boolean } }
@@ -754,6 +760,7 @@ local TEMPLATE: Data = {
 	DailyDay = -1,
 	Streak = 0,
 	Quests = { Day = -1, Progress = {}, Done = {} },
+	ObbyDay = -1,
 }
 
 local store: any
@@ -1028,6 +1035,18 @@ function DataService.ClaimDaily(player: Player): (number, number)
 		DataService.AddCoins(player, coins, "Daily")
 	end
 	return coins, data.Streak
+end
+
+-- B17-1: Sky Path reward, once per UTC day. Returns the coins paid (0 if already today).
+function DataService.ClaimObby(player: Player): number
+	local data = dataOf(player)
+	local today = Rules.UtcDay(os.time())
+	if not data or data.ObbyDay == today then
+		return 0
+	end
+	data.ObbyDay = today
+	DataService.AddCoins(player, Config.Obby.Coins, "Obby")
+	return Config.Obby.Coins
 end
 
 local function addLeaderstats(player: Player)
@@ -1425,12 +1444,16 @@ return HazardService
           <string name="Name">LobbyService</string>
           <string name="Source"><![CDATA[--!strict
 -- B9-2 lobby: a board of the top players in this server (wins this session, and all-time wins), and a
--- safety net that puts anyone not in the round back on the lobby if they fall off it.
+-- safety net that puts anyone not in the round back on the lobby if they fall off it, and the B17-1 Sky Path
+-- obby (Goal pad pays Config.Obby.Coins once per UTC day; event ("Obby", coins), coins 0 = already today).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+
+local DataService = require(script.Parent:WaitForChild("DataService"))
+local QuestService = require(script.Parent:WaitForChild("QuestService"))
 
 local L = Config.Lobby
 
@@ -1438,6 +1461,7 @@ local LobbyService = {}
 
 local sessionWins: { [Player]: number } = {}
 local rows: { TextLabel } = {}
+local events: RemoteEvent? = nil
 
 function LobbyService.AddSessionWin(player: Player)
 	sessionWins[player] = (sessionWins[player] or 0) + 1
@@ -1519,22 +1543,73 @@ local function rescue()
 	end
 end
 
+-- B17-1 Sky Path: touching the Goal pad (outside a round) pays once per UTC day, then sends you back.
+local function setupSkyPath()
+	local lobby = lobbyModel()
+	local path = lobby and lobby:FindFirstChild("SkyPath")
+	local goal = path and path:FindFirstChild("Goal")
+	local spawn = lobby and lobby:FindFirstChild("Spawn")
+	if not goal or not goal:IsA("BasePart") or not spawn or not spawn:IsA("BasePart") then
+		warn("[Lobby] Sky Path goal missing")
+		return
+	end
+	local sign = path and path:FindFirstChild("Sign")
+	if sign and sign:IsA("BasePart") then
+		local gui = Instance.new("SurfaceGui")
+		gui.Name = "SignText"
+		gui.Face = Enum.NormalId.Back
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.PixelsPerStud = 30
+		gui.LightInfluence = 0
+		local text = Instance.new("TextLabel")
+		text.Size = UDim2.fromScale(1, 1)
+		text.BackgroundTransparency = 1
+		text.Font = Enum.Font.GothamBlack
+		text.TextScaled = true
+		text.TextColor3 = Color3.fromRGB(255, 215, 80)
+		text.Text = string.format("SKY PATH  +%d coins a day", Config.Obby.Coins)
+		text.Parent = gui
+		gui.Parent = sign
+	end
+	local busy: { [Player]: boolean } = {}
+	goal.Touched:Connect(function(other: BasePart)
+		local model = other:FindFirstAncestorOfClass("Model")
+		local player = model and Players:GetPlayerFromCharacter(model)
+		if not player or busy[player] or player:GetAttribute("InRound") == true then
+			return
+		end
+		busy[player] = true
+		local coins = DataService.ClaimObby(player)
+		QuestService.Add(player, "Obby", 1)
+		if events then
+			events:FireClient(player, "Obby", coins)
+		end
+		task.wait(1)
+		if player.Character and player:GetAttribute("InRound") ~= true then
+			player.Character:PivotTo(spawn.CFrame + Vector3.new(0, 4, 0))
+		end
+		busy[player] = nil
+	end)
+end
+
 function LobbyService.Start()
+	events = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RoundEvents") :: RemoteEvent
 	buildBoard()
 	Players.PlayerRemoving:Connect(function(player)
 		sessionWins[player] = nil
 	end)
 	task.spawn(function()
-		local t = 0
+		local nextBoard = 0
 		while true do
-			rescue()
-			if t % L.BoardRefreshSeconds == 0 then
+			rescue() -- often, so a fall off the lobby or the Sky Path is caught quickly
+			if os.clock() >= nextBoard then
+				nextBoard = os.clock() + L.BoardRefreshSeconds
 				refreshBoard()
 			end
-			t += 1
-			task.wait(1)
+			task.wait(0.25)
 		end
 	end)
+	setupSkyPath()
 end
 
 return LobbyService
@@ -2662,6 +2737,10 @@ local function run()
 	check("lobby board built", board ~= nil and board:FindFirstChild("Leaders") ~= nil)
 	local weekly = lobby and lobby:FindFirstChild("WeeklyBoard")
 	check("weekly board built", weekly ~= nil and weekly:FindFirstChild("Weekly") ~= nil)
+	local skyPath = lobby and lobby:FindFirstChild("SkyPath")
+	check("sky path with goal", skyPath ~= nil and skyPath:FindFirstChild("Goal") ~= nil)
+	local signPart = skyPath and skyPath:FindFirstChild("Sign")
+	check("sky path sign built", signPart ~= nil and signPart:FindFirstChild("SignText") ~= nil)
 	local bridges = arena and arena:FindFirstChild("Bridges")
 	check("rope bridges present", bridges ~= nil and #bridges:GetChildren() > 0)
 	check("power-up folder", workspace:FindFirstChild("PowerUps") ~= nil)
@@ -20503,6 +20582,12 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 		end
 	elseif kind == "Quest" then
 		showBanner("Quest done: " .. tostring(a) .. "  +" .. tostring(b) .. " coins", Color3.fromRGB(130, 240, 150))
+	elseif kind == "Obby" then
+		local coins = tonumber(a) or 0
+		showBanner(
+			if coins > 0 then "Sky Path done! +" .. coins .. " coins" else "Sky Path done! (coins once a day)",
+			Color3.fromRGB(255, 215, 80)
+		)
 	elseif kind == "Blocked" then
 		showBanner("Your raincoat blocked the hit!", Color3.fromRGB(255, 220, 40))
 	elseif kind == "Result" then
@@ -21275,7 +21360,7 @@ end)
         </Item>
         <Item class="Part" referent="868">
           <Properties>
-            <string name="Name">RailW</string>
+            <string name="Name">RailW1</string>
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <Color3uint8 name="Color3uint8">15132402</Color3uint8>
@@ -21283,18 +21368,39 @@ end)
             <Vector3 name="Position">
               <X>-22</X>
               <Y>163.5</Y>
-              <Z>0</Z>
+              <Z>-12.5</Z>
             </Vector3>
             <Vector3 name="size">
               <X>1</X>
               <Y>5</Y>
-              <Z>44</Z>
+              <Z>19</Z>
             </Vector3>
             <token name="TopSurface">0</token>
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
         <Item class="Part" referent="869">
+          <Properties>
+            <string name="Name">RailW2</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <Color3uint8 name="Color3uint8">15132402</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="Position">
+              <X>-22</X>
+              <Y>163.5</Y>
+              <Z>12.5</Z>
+            </Vector3>
+            <Vector3 name="size">
+              <X>1</X>
+              <Y>5</Y>
+              <Z>19</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+            <float name="Transparency">0.5</float>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="870">
           <Properties>
             <string name="Name">RailE</string>
             <bool name="Anchored">true</bool>
@@ -21315,7 +21421,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="870">
+        <Item class="Part" referent="871">
           <Properties>
             <string name="Name">Board</string>
             <bool name="Anchored">true</bool>
@@ -21335,7 +21441,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="871">
+        <Item class="Part" referent="872">
           <Properties>
             <string name="Name">WeeklyBoard</string>
             <bool name="Anchored">true</bool>
@@ -21354,6 +21460,233 @@ end)
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
+        </Item>
+        <Item class="Model" referent="873">
+          <Properties>
+            <string name="Name">SkyPath</string>
+            <bool name="NeedsPivotMigration">false</bool>
+          </Properties>
+          <Item class="Part" referent="874">
+            <Properties>
+              <string name="Name">Step01</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <Color3uint8 name="Color3uint8">9230847</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="Position">
+                <X>-28</X>
+                <Y>161.5</Y>
+                <Z>0</Z>
+              </Vector3>
+              <Vector3 name="size">
+                <X>5</X>
+                <Y>1</Y>
+                <Z>5</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="875">
+            <Properties>
+              <string name="Name">Step02</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <Color3uint8 name="Color3uint8">16764019</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="Position">
+                <X>-36</X>
+                <Y>163</Y>
+                <Z>0</Z>
+              </Vector3>
+              <Vector3 name="size">
+                <X>5</X>
+                <Y>1</Y>
+                <Z>5</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="876">
+            <Properties>
+              <string name="Name">Step03</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <Color3uint8 name="Color3uint8">9230847</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="Position">
+                <X>-44</X>
+                <Y>164.5</Y>
+                <Z>0</Z>
+              </Vector3>
+              <Vector3 name="size">
+                <X>5</X>
+                <Y>1</Y>
+                <Z>5</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="877">
+            <Properties>
+              <string name="Name">Step04</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <Color3uint8 name="Color3uint8">16764019</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="Position">
+                <X>-52</X>
+                <Y>166</Y>
+                <Z>0</Z>
+              </Vector3>
+              <Vector3 name="size">
+                <X>5</X>
+                <Y>1</Y>
+                <Z>5</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="878">
+            <Properties>
+              <string name="Name">Step05</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <Color3uint8 name="Color3uint8">9230847</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="Position">
+                <X>-52</X>
+                <Y>167.5</Y>
+                <Z>-8</Z>
+              </Vector3>
+              <Vector3 name="size">
+                <X>5</X>
+                <Y>1</Y>
+                <Z>2</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="879">
+            <Properties>
+              <string name="Name">Step06</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <Color3uint8 name="Color3uint8">16764019</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="Position">
+                <X>-52</X>
+                <Y>169</Y>
+                <Z>-16</Z>
+              </Vector3>
+              <Vector3 name="size">
+                <X>5</X>
+                <Y>1</Y>
+                <Z>5</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="880">
+            <Properties>
+              <string name="Name">Step07</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <Color3uint8 name="Color3uint8">9230847</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="Position">
+                <X>-52</X>
+                <Y>170.5</Y>
+                <Z>-24</Z>
+              </Vector3>
+              <Vector3 name="size">
+                <X>5</X>
+                <Y>1</Y>
+                <Z>5</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="881">
+            <Properties>
+              <string name="Name">Step08</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <Color3uint8 name="Color3uint8">16764019</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="Position">
+                <X>-44</X>
+                <Y>172</Y>
+                <Z>-24</Z>
+              </Vector3>
+              <Vector3 name="size">
+                <X>2</X>
+                <Y>1</Y>
+                <Z>5</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="882">
+            <Properties>
+              <string name="Name">Step09</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <Color3uint8 name="Color3uint8">9230847</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="Position">
+                <X>-36</X>
+                <Y>173.5</Y>
+                <Z>-24</Z>
+              </Vector3>
+              <Vector3 name="size">
+                <X>5</X>
+                <Y>1</Y>
+                <Z>5</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="883">
+            <Properties>
+              <string name="Name">Goal</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <Color3uint8 name="Color3uint8">16765248</Color3uint8>
+              <token name="Material">288</token>
+              <Vector3 name="Position">
+                <X>-27</X>
+                <Y>175</Y>
+                <Z>-24</Z>
+              </Vector3>
+              <Vector3 name="size">
+                <X>8</X>
+                <Y>1</Y>
+                <Z>8</Z>
+              </Vector3>
+              <BinaryString name="Tags">T2JieUdvYWw=</BinaryString>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="884">
+            <Properties>
+              <string name="Name">Sign</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <Color3uint8 name="Color3uint8">2039598</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="Position">
+                <X>-27</X>
+                <Y>179</Y>
+                <Z>-28</Z>
+              </Vector3>
+              <Vector3 name="size">
+                <X>8</X>
+                <Y>3</Y>
+                <Z>0.5</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
         </Item>
       </Item>
     </Item>

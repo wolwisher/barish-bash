@@ -73,6 +73,22 @@ for map_name, m in maps.items():
                 print(f"  {label:8} final stage: water {water:3}  dry roofs {dry:2}")
             if dry < MIN_DRY:
                 problems.append(f"{map_name} {label} stage {i}: only {dry} dry roofs")
+# Sky Path: each jump (edge to edge) at most 5.5 studs across and 2.5 up, so a normal jump makes it.
+lobby = next(c for c in town["children"] if c["name"] == "Lobby")
+sky = next((c for c in lobby["children"] if c["name"] == "SkyPath"), None)
+if not sky:
+    problems.append("lobby has no SkyPath")
+else:
+    steps = [c["properties"] for c in sky["children"] if c["name"].startswith("Step") or c["name"] == "Goal"]
+    floor = lobby["children"][0]["properties"]
+    chain = [floor] + steps
+    for a, b in zip(chain, chain[1:]):
+        gaps = [max(0.0, abs(a["Position"][i] - b["Position"][i]) - (a["Size"][i] + b["Size"][i]) / 2) for i in (0, 2)]
+        across = (gaps[0] ** 2 + gaps[1] ** 2) ** 0.5
+        up = (b["Position"][1] + b["Size"][1] / 2) - (a["Position"][1] + a["Size"][1] / 2)
+        if across > 5.5 or up > 2.5:
+            problems.append(f"Sky Path jump to {b['Position']} too hard: {across:.1f} across, {up:.1f} up")
+    print(f"Sky Path: {len(steps)} pads checked")
 if lobby_y < max(levels) + extra + 50:
     problems.append("lobby too low")
 for p in problems:

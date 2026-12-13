@@ -22,6 +22,8 @@
 - Quests are picked by Rules.PickQuests(UTC day, UserId): no list is stored, only progress for today.
   Quest coins are not doubled by the 2x pass (only round coins are).
 - Fixed: the client read the gust event's seconds as its speed (pushes were 4 studs/s instead of 26).
+- Fixed: round-end banners overwrote each other (personal coins banner was replaced by the server-wide one
+  in the same frame). The HUD now queues banners (2.2 s each, up to 6).
 - No GitHub remote: committed locally; backups are zipped to the owner.
 
 ## Tooling used offline

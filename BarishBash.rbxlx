@@ -2419,6 +2419,9 @@ local function playRound()
 			if player:GetAttribute("Pass_DoubleCoins") == true then
 				coins *= Config.Monetization.CoinMultiplier -- for the result banner
 			end
+			if events then -- the result banner first; quest and level banners queue after it
+				events:FireClient(player, "Result", coins, survived, survived and lastStanding)
+			end
 			DataService.RecordRound(player, survived, survived)
 			-- B14-1 quests
 			QuestService.Add(player, "Rounds", 1)
@@ -2435,9 +2438,6 @@ local function playRound()
 			local newLevel = DataService.AddXP(player, Rules.RoundXP(L.PerRound, L.PerStage, L.SurvivedBonus, stagesSurvived, survived))
 			if newLevel and events then
 				events:FireClient(player, "LevelUp", newLevel)
-			end
-			if events then
-				events:FireClient(player, "Result", coins, survived, survived and lastStanding)
 			end
 			player:SetAttribute("InRound", nil)
 		end
@@ -20357,19 +20357,37 @@ end)
 -- Banners and results
 --------------------------------------------------------------------------------
 
-local bannerToken = 0
-local function showBanner(text: string, color: Color3?)
-	bannerToken += 1
-	local token = bannerToken
-	banner.Text = text
-	banner.TextColor3 = color or Color3.fromRGB(255, 235, 100)
-	popScale.Scale = 0.6
-	TweenService:Create(popScale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-	task.delay(3, function()
-		if bannerToken == token then
-			banner.Text = ""
+-- Banners queue up so a personal one (coins, level up, quest) is not replaced by a server-wide one sent
+-- in the same moment. Each shows for BANNER_SECONDS; a long queue drops its oldest entries.
+local BANNER_SECONDS, BANNER_QUEUE_MAX = 2.2, 6
+local queue: { { text: string, color: Color3? } } = {}
+local showing = false
+
+local function pump()
+	if showing then
+		return
+	end
+	showing = true
+	task.spawn(function()
+		while #queue > 0 do
+			local item = table.remove(queue, 1) :: { text: string, color: Color3? }
+			banner.Text = item.text
+			banner.TextColor3 = item.color or Color3.fromRGB(255, 235, 100)
+			popScale.Scale = 0.6
+			TweenService:Create(popScale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+			task.wait(if #queue > 0 then BANNER_SECONDS else 3)
 		end
+		banner.Text = ""
+		showing = false
 	end)
+end
+
+local function showBanner(text: string, color: Color3?)
+	table.insert(queue, { text = text, color = color })
+	while #queue > BANNER_QUEUE_MAX do
+		table.remove(queue, 1)
+	end
+	pump()
 end
 
 local HAZARD_TEXT: { [string]: string } = {

@@ -160,9 +160,13 @@ local function playRound()
 	if modifier and modifier.ClockTime then
 		Lighting.ClockTime = modifier.ClockTime
 	end
-	local stages = if modifier and modifier.FloodTimeScale -- B35-1 Flash Flood: rises come sooner
-		then Rules.PlanStages(F.Stages, true, modifier.FloodTimeScale, 0)
-		else Rules.PlanStages(F.Stages, cyclone, Config.Cyclone.TimeScale, Config.Cyclone.ExtraLevel)
+	local stages = Rules.RoundStages( -- B35-1 Flash Flood rises come sooner
+		F.Stages,
+		cyclone,
+		Config.Cyclone.TimeScale,
+		Config.Cyclone.ExtraLevel,
+		if modifier then modifier.FloodTimeScale else nil
+	)
 	ReplicatedStorage:SetAttribute("RoundNumber", (tonumber(ReplicatedStorage:GetAttribute("RoundNumber")) or 0) + 1)
 
 	table.clear(entries)

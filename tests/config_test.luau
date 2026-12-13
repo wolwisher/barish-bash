@@ -175,6 +175,12 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Forecast (B37-1)
+local Fc = Config.Forecast
+check("ghost waterline is see-through", Fc.MinTransparency >= 0.4 and Fc.MinTransparency < Fc.MaxTransparency and Fc.MaxTransparency < 1)
+check("ghost waterline is thin", Fc.Thickness > 0 and Fc.Thickness <= 1)
+check("warning comes before the rise", Config.Flood.WarningSeconds > 0)
+
 -- Danger (B36-1)
 local D = Config.Danger
 check("danger edges leave the middle clear", D.EdgeSize > 0 and D.EdgeSize <= 0.25)

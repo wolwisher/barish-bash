@@ -67,8 +67,18 @@ local function refreshTop()
 		local mod = Config.Modifiers.Kinds[ReplicatedStorage:GetAttribute("Modifier") :: any]
 		phaseLabel.Text = (if cyclone then "CYCLONE " elseif mod then mod.DisplayName .. " " else "Storm ") .. clock(left) .. "  |  " .. num("Alive") .. " dry"
 		local info = string.format("Water %d", math.floor(num("WaterLevel")))
+		local heading = ReplicatedStorage:GetAttribute("NextWater") -- B37-1
+		if typeof(heading) == "number" then
+			info ..= " → " .. math.floor(heading)
+		end
 		if roundStartedAt then
-			local stages = Rules.PlanStages(Config.Flood.Stages, cyclone, Config.Cyclone.TimeScale, Config.Cyclone.ExtraLevel)
+			local stages = Rules.RoundStages(
+				Config.Flood.Stages,
+				cyclone,
+				Config.Cyclone.TimeScale,
+				Config.Cyclone.ExtraLevel,
+				if mod then mod.FloodTimeScale else nil
+			)
 			local elapsed = workspace:GetServerTimeNow() - roundStartedAt
 			local nextStage = Rules.NextStage(elapsed, stages)
 			if nextStage then

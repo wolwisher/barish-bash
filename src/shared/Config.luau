@@ -298,6 +298,15 @@ Config.SupplyDrop = {
 	Lifetime = 30,
 }
 
+-- B37-1 ghost waterline: a pulsing see-through sheet where the water will reach, shown during each warning.
+Config.Forecast = {
+	Color = Color3.fromRGB(120, 200, 255),
+	Thickness = 0.3,
+	MinTransparency = 0.6,
+	MaxTransparency = 0.85,
+	PulseSpeed = 4,
+}
+
 -- B36-1 danger feedback on screen (client only).
 Config.Danger = {
 	EdgeSize = 0.18, -- fraction of the screen each edge glow covers

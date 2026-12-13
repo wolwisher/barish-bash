@@ -188,6 +188,22 @@ do
 end
 
 do
+	local base = { { Time = 10, Level = 5 }, { Time = 30, Level = 15 } }
+	check("forecast: calm at start", Rules.Forecast(0, base, 5, 6) == nil)
+	check("forecast: warning window", Rules.Forecast(6, base, 5, 6) == 5)
+	check("forecast: while rising", Rules.Forecast(15, base, 5, 6) == 5)
+	check("forecast: calm after the rise", Rules.Forecast(17, base, 5, 6) == nil)
+	check("forecast: second stage", Rules.Forecast(26, base, 5, 6) == 15)
+	check("forecast: calm at the end", Rules.Forecast(99, base, 5, 6) == nil)
+	local flash = Rules.RoundStages(base, false, 0.6, 10, 0.5)
+	check("round stages: flood scale wins", flash[1].Time == 5 and flash[1].Level == 5)
+	local cyc = Rules.RoundStages(base, true, 0.6, 10, nil)
+	check("round stages: cyclone", cyc[2].Time == 18 and cyc[2].Level == 25)
+	local plain = Rules.RoundStages(base, false, 0.6, 10, nil)
+	check("round stages: plain", plain[2].Time == 30 and plain[2].Level == 15)
+end
+
+do
 	check("stat: plain number", Rules.StatText("PowerUps", { PowerUps = 42 }) == "42")
 	check("stat: thousands", Rules.StatText("CoinsEarned", { CoinsEarned = 1234567 }) == "1,234,567")
 	check("stat: exactly 3 digits", Rules.StatText("CoinsEarned", { CoinsEarned = 100 }) == "100")

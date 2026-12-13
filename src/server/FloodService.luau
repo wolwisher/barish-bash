@@ -72,6 +72,11 @@ function FloodService.Begin(roundStages: { Rules.Stage }, waterColor: Color3?)
 		level = Rules.WaterLevel(t, F.StartLevel, stages, F.RiseSeconds)
 		fillTo(level)
 		publish()
+		-- B37-1 where the water is heading, for the clients' ghost waterline (nil while calm)
+		local forecast = Rules.Forecast(t, stages, F.WarningSeconds, F.RiseSeconds)
+		if ReplicatedStorage:GetAttribute("NextWater") ~= forecast then
+			ReplicatedStorage:SetAttribute("NextWater", forecast)
+		end
 	end)
 end
 
@@ -81,6 +86,7 @@ function FloodService.Drain()
 		stepConnection = nil
 	end
 	startedAt = nil
+	ReplicatedStorage:SetAttribute("NextWater", nil)
 	workspace.Terrain:Clear()
 	level = F.StartLevel
 	filledTo = F.StartLevel

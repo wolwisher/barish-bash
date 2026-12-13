@@ -272,4 +272,30 @@ function Rules.StatText(key: string, stats: { [string]: number }): string
 	return formatted
 end
 
+-- The stages one round really uses: a modifier with a flood time scale (B35-1 Flash Flood) wins, else a
+-- cyclone's scale and extra height, else the base stages. Server and HUD both call this so they agree.
+function Rules.RoundStages(
+	base: { Stage },
+	cyclone: boolean,
+	cycloneScale: number,
+	cycloneExtra: number,
+	floodScale: number?
+): { Stage }
+	if floodScale then
+		return Rules.PlanStages(base, true, floodScale, 0)
+	end
+	return Rules.PlanStages(base, cyclone, cycloneScale, cycloneExtra)
+end
+
+-- B37-1 forecast: the level the water is heading to, from WarningSeconds before a rise until it finishes;
+-- nil while the water is calm.
+function Rules.Forecast(elapsed: number, stages: { Stage }, warningSeconds: number, riseSeconds: number): number?
+	for _, s in stages do
+		if elapsed >= s.Time - warningSeconds and elapsed < s.Time + riseSeconds then
+			return s.Level
+		end
+	end
+	return nil
+end
+
 return Rules

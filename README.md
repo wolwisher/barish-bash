@@ -84,6 +84,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B60-1** Live wire hazard: a power line falls onto a roof someone is standing on. It flickers blue for 3 s, then sparks for 6 s and hurts anyone on it, so jump to the next roof. It only happens while at least 4 other roofs are dry. More common in a Night Storm.
 - **B61-1** Monsoon Pass: a 4-week season. All XP you earn also fills 20 pass tiers that pay at once: coins, plus a Monsoon Mist trail at tier 10 and a Storm Cloud umbrella at tier 20 (not sold in the shop). Open it with PASS in the Quests panel. Monsoon Pass+ (game pass, hidden until its id is set) fills it 50% faster and doubles pass coins. Tune in `Config.Season`.
 - **B62-1** Fishing Harbour, a fifth map: four wooden docks on the open lots float up with the flood (until their ropes run out at 30 studs) and a striped lighthouse is the highest roof. Preview in [docs/maps/Harbour.png](docs/maps/Harbour.png).
+- **B63-1** Pets: buy a Rubber Duck, Monsoon Frog, Pond Turtle or Little Peacock in the shop and it follows you around (cosmetic; it never blocks or pushes you). Built from plain parts, so no assets are needed. List in `Config.Shop.Pets`.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

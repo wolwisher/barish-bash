@@ -1,6 +1,8 @@
 --!strict
 -- B7-1 cosmetics: the equipped umbrella (held open above the head) and trail, rebuilt on every spawn and
 -- whenever the player equips something else. Built from plain parts, welded to the character.
+-- B63-1 pets: a small model beside you, pulled along by AlignPosition/AlignOrientation (owned by your client
+-- so it follows smoothly). Massless and non-colliding, so it never affects movement.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -37,8 +39,108 @@ local function piece(model: Model, name: string, size: Vector3, cf: CFrame, colo
 	return p
 end
 
+-- B63-1 a pet model from a few parts, welded to its Body. Returns nil for "None".
+local function buildPet(shape: string, color: Color3): Model?
+	if shape == "None" then
+		return nil
+	end
+	local model = Instance.new("Model")
+	model.Name = "Pet"
+	local function bit(name: string, size: Vector3, offset: CFrame, c: Color3, partShape: Enum.PartType?): Part
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = size
+		p.CFrame = offset
+		p.Color = c
+		p.Material = Enum.Material.SmoothPlastic
+		p.Shape = partShape or Enum.PartType.Ball
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Massless = true
+		p.CastShadow = false
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.Parent = model
+		return p
+	end
+	local white, black = Color3.new(1, 1, 1), Color3.fromRGB(20, 20, 20)
+	local body: Part
+	if shape == "Duck" then
+		body = bit("Body", Vector3.new(1.6, 1.3, 1.8), CFrame.new(), color)
+		bit("Head", Vector3.new(1, 1, 1), CFrame.new(0, 0.9, -0.6), color)
+		bit("Beak", Vector3.new(0.5, 0.2, 0.5), CFrame.new(0, 0.85, -1.15), Color3.fromRGB(255, 140, 30), Enum.PartType.Block)
+		bit("EyeL", Vector3.new(0.18, 0.18, 0.18), CFrame.new(-0.25, 1.05, -1.05), black)
+		bit("EyeR", Vector3.new(0.18, 0.18, 0.18), CFrame.new(0.25, 1.05, -1.05), black)
+	elseif shape == "Frog" then
+		body = bit("Body", Vector3.new(1.8, 1.1, 1.8), CFrame.new(), color)
+		bit("EyeL", Vector3.new(0.5, 0.5, 0.5), CFrame.new(-0.45, 0.55, -0.55), white)
+		bit("EyeR", Vector3.new(0.5, 0.5, 0.5), CFrame.new(0.45, 0.55, -0.55), white)
+		bit("PupilL", Vector3.new(0.22, 0.22, 0.22), CFrame.new(-0.45, 0.6, -0.78), black)
+		bit("PupilR", Vector3.new(0.22, 0.22, 0.22), CFrame.new(0.45, 0.6, -0.78), black)
+	elseif shape == "Turtle" then
+		body = bit("Body", Vector3.new(2.2, 1, 2.4), CFrame.new(), color)
+		bit("Head", Vector3.new(0.7, 0.7, 0.7), CFrame.new(0, 0.05, -1.35), Color3.fromRGB(150, 190, 110))
+		for i, offset in { Vector3.new(-0.9, -0.35, -0.8), Vector3.new(0.9, -0.35, -0.8), Vector3.new(-0.9, -0.35, 0.8), Vector3.new(0.9, -0.35, 0.8) } do
+			bit("Leg" .. i, Vector3.new(0.5, 0.4, 0.5), CFrame.new(offset), Color3.fromRGB(150, 190, 110))
+		end
+	else -- Peacock
+		body = bit("Body", Vector3.new(1.2, 1.4, 1.4), CFrame.new(), color)
+		bit("Head", Vector3.new(0.7, 0.7, 0.7), CFrame.new(0, 1.05, -0.35), color)
+		bit("Beak", Vector3.new(0.2, 0.15, 0.35), CFrame.new(0, 1.0, -0.8), Color3.fromRGB(240, 200, 120), Enum.PartType.Block)
+		bit("Fan", Vector3.new(0.15, 3.2, 3.2), CFrame.new(0, 1.2, 0.9) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(20, 150, 130), Enum.PartType.Cylinder)
+		bit("FanEyes", Vector3.new(0.17, 1.6, 1.6), CFrame.new(0, 1.2, 0.85) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(40, 60, 170), Enum.PartType.Cylinder)
+	end
+	model.PrimaryPart = body
+	for _, p in model:GetChildren() do
+		if p:IsA("BasePart") and p ~= body then
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = body
+			w.Part1 = p
+			w.Parent = body
+		end
+	end
+	return model
+end
+
+local function addPet(player: Player, character: Model, root: BasePart)
+	local petId = player:GetAttribute("Pet")
+	local def = if typeof(petId) == "string" then S.Pets[petId] else nil
+	if not def then
+		return
+	end
+	local model = buildPet(def.Shape, def.Color)
+	if not model or not model.PrimaryPart then
+		return
+	end
+	local body = model.PrimaryPart
+	local slot = Instance.new("Attachment")
+	slot.Name = "PetSlot"
+	slot.Position = Vector3.new(2.6, -1.2, 1.8) -- beside and a little behind you, near the ground
+	slot.Parent = root
+	local petAttachment = Instance.new("Attachment")
+	petAttachment.Parent = body
+	local align = Instance.new("AlignPosition")
+	align.Attachment0 = petAttachment
+	align.Attachment1 = slot
+	align.MaxForce = 4000
+	align.Responsiveness = 18
+	align.Parent = body
+	local turn = Instance.new("AlignOrientation")
+	turn.Attachment0 = petAttachment
+	turn.Attachment1 = slot
+	turn.MaxTorque = 4000
+	turn.Responsiveness = 18
+	turn.Parent = body
+	model:PivotTo(root.CFrame * CFrame.new(slot.Position))
+	model.Parent = character
+	pcall(function()
+		body:SetNetworkOwner(player)
+	end)
+end
+
 local function dress(player: Player, character: Model)
-	for _, name in { "Umbrella", "RainTrail" } do
+	for _, name in { "Umbrella", "RainTrail", "Pet" } do
 		local old = character:FindFirstChild(name)
 		if old then
 			old:Destroy()
@@ -48,7 +150,7 @@ local function dress(player: Player, character: Model)
 	if not root or not root:IsA("BasePart") then
 		return
 	end
-	for _, name in { "TrailTop", "TrailBottom" } do -- old trail attachments (and their Firefly sparks)
+	for _, name in { "TrailTop", "TrailBottom", "PetSlot" } do -- old trail attachments (and their Firefly sparks), pet slot
 		local old = root:FindFirstChild(name)
 		if old then
 			old:Destroy()
@@ -126,6 +228,7 @@ local function dress(player: Player, character: Model)
 		end
 		trail.Parent = character
 	end
+	addPet(player, character, root) -- B63-1
 end
 
 -- B29-1 overhead tag: name, level and title. Rebuilt with the character and when the level changes.
@@ -196,6 +299,7 @@ function CosmeticService.Start()
 		end)
 		player:GetAttributeChangedSignal("Umbrella"):Connect(redo)
 		player:GetAttributeChangedSignal("Trail"):Connect(redo)
+		player:GetAttributeChangedSignal("Pet"):Connect(redo)
 		local function retag()
 			if player.Character then
 				tag(player, player.Character)

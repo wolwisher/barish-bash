@@ -182,6 +182,13 @@ for id, t in Config.Shop.Trails do
 	check("trail " .. id .. " level within max", (t.Level or 1) <= Config.Levels.MaxLevel)
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
+-- B63-1 pets
+orderMatches("Pets", Config.Shop.PetOrder, Config.Shop.Pets)
+for id, pet in Config.Shop.Pets do
+	check("pet " .. id .. " level within max", (pet.Level or 1) <= Config.Levels.MaxLevel)
+	check("pet " .. id .. " has a known shape", table.find({ "None", "Duck", "Frog", "Turtle", "Peacock" }, pet.Shape) ~= nil)
+end
+check("default pet exists and is free", Config.Shop.Pets[Config.Shop.DefaultPet] ~= nil and Config.Shop.Pets[Config.Shop.DefaultPet].Price == 0)
 
 -- Sandbags (B56-1)
 local Sb = Config.Sandbags

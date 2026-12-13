@@ -1,6 +1,6 @@
 --!strict
 -- B6-1 saved data with ProfileStore (vendored, Apache 2.0). Clients see data only as attributes:
--- Coins, Wins, Umbrellas (JSON), Trails (JSON), Umbrella, Trail, DataLoaded. leaderstats shows Wins, Level, Coins.
+-- Coins, Wins, Umbrellas (JSON), Trails (JSON), Pets (JSON), Umbrella, Trail, Pet, DataLoaded. leaderstats shows Wins, Level, Coins.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -23,6 +23,8 @@ export type Data = {
 	Trails: { [string]: boolean },
 	Umbrella: string,
 	Trail: string,
+	Pets: { [string]: boolean }, -- B63-1
+	Pet: string,
 	PurchaseIds: { string },
 	Level: number,
 	XP: number,
@@ -55,6 +57,8 @@ local TEMPLATE: Data = {
 	Trails = { [S.DefaultTrail] = true },
 	Umbrella = S.DefaultUmbrella,
 	Trail = S.DefaultTrail,
+	Pets = { [S.DefaultPet] = true },
+	Pet = S.DefaultPet,
 	PurchaseIds = {},
 	Level = 1,
 	XP = 0,
@@ -141,6 +145,8 @@ local function publish(player: Player)
 	player:SetAttribute("Trails", HttpService:JSONEncode(data.Trails))
 	player:SetAttribute("Umbrella", data.Umbrella)
 	player:SetAttribute("Trail", data.Trail)
+	player:SetAttribute("Pets", HttpService:JSONEncode(data.Pets)) -- B63-1
+	player:SetAttribute("Pet", data.Pet)
 	player:SetAttribute("Level", data.Level)
 	player:SetAttribute("XP", data.XP)
 	player:SetAttribute("XPToNext", Rules.XPToNext(data.Level, Config.Levels.BaseXP, Config.Levels.PerLevelXP))
@@ -254,6 +260,19 @@ local function sanitize(data: Data)
 	end
 	if not data.Trails[data.Trail] then
 		data.Trail = S.DefaultTrail
+	end
+	-- B63-1 pets
+	if typeof(data.Pets) ~= "table" then
+		data.Pets = {}
+	end
+	for id in data.Pets do
+		if not S.Pets[id] then
+			data.Pets[id] = nil
+		end
+	end
+	data.Pets[S.DefaultPet] = true
+	if typeof(data.Pet) ~= "string" or not data.Pets[data.Pet] then
+		data.Pet = S.DefaultPet
 	end
 end
 
@@ -378,14 +397,17 @@ function DataService.TrySpend(player: Player, amount: number): boolean
 	return true
 end
 
--- kind: "Umbrella" or "Trail"
+-- kind: "Umbrella", "Trail" or "Pet" (B63-1)
+local function ownedOf(data: Data, kind: string): { [string]: boolean }
+	return if kind == "Umbrella" then data.Umbrellas elseif kind == "Pet" then data.Pets else data.Trails
+end
+
 function DataService.Owns(player: Player, kind: string, id: string): boolean
 	local data = dataOf(player)
 	if not data then
 		return false
 	end
-	local owned = if kind == "Umbrella" then data.Umbrellas else data.Trails
-	return owned[id] == true
+	return ownedOf(data, kind)[id] == true
 end
 
 function DataService.Give(player: Player, kind: string, id: string)
@@ -393,11 +415,7 @@ function DataService.Give(player: Player, kind: string, id: string)
 	if not data then
 		return
 	end
-	if kind == "Umbrella" then
-		data.Umbrellas[id] = true
-	else
-		data.Trails[id] = true
-	end
+	ownedOf(data, kind)[id] = true
 	publish(player)
 end
 
@@ -408,6 +426,8 @@ function DataService.Equip(player: Player, kind: string, id: string): boolean
 	end
 	if kind == "Umbrella" then
 		data.Umbrella = id
+	elseif kind == "Pet" then
+		data.Pet = id
 	else
 		data.Trail = id
 	end

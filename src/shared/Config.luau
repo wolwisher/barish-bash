@@ -363,6 +363,16 @@ Config.Shop = {
 	} :: { [string]: { DisplayName: string, Price: number, Color: Color3, Level: number?, Season: boolean? } },
 	TrailOrder = { "None", "Raindrop", "Firefly", "Rainbow", "Lightning", "MonsoonMist" },
 	DefaultTrail = "None",
+	-- B63-1 pets: a little friend that follows you around (cosmetic only). Shape picks the model.
+	Pets = {
+		None = { DisplayName = "No Pet", Price = 0, Color = Color3.fromRGB(200, 200, 200), Shape = "None" },
+		Duck = { DisplayName = "Rubber Duck", Price = 300, Color = Color3.fromRGB(255, 215, 50), Shape = "Duck" },
+		Frog = { DisplayName = "Monsoon Frog", Price = 600, Color = Color3.fromRGB(90, 190, 70), Shape = "Frog", Level = 3 },
+		Turtle = { DisplayName = "Pond Turtle", Price = 1000, Color = Color3.fromRGB(60, 120, 70), Shape = "Turtle", Level = 6 },
+		Peacock = { DisplayName = "Little Peacock", Price = 2000, Color = Color3.fromRGB(30, 110, 200), Shape = "Peacock", Level = 12 },
+	} :: { [string]: { DisplayName: string, Price: number, Color: Color3, Shape: string, Level: number? } },
+	PetOrder = { "None", "Duck", "Frog", "Turtle", "Peacock" },
+	DefaultPet = "None",
 }
 
 -- Glide (client, own character only): while airborne and holding jump with an umbrella.

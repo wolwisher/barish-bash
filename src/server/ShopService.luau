@@ -21,6 +21,8 @@ local function catalogue(kind: unknown): { [string]: { DisplayName: string, Pric
 		return S.Umbrellas :: any
 	elseif kind == "Trail" then
 		return S.Trails :: any
+	elseif kind == "Pet" then -- B63-1
+		return S.Pets :: any
 	end
 	return nil
 end

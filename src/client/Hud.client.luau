@@ -376,6 +376,14 @@ local function rebuildShop()
 			"Trail" .. (if season then " | Monsoon Pass reward" elseif locked then " | unlocks at Lv " .. needLevel else ""), t.Color,
 			if locked then math.huge else t.Price, trails[id] == true, player:GetAttribute("Trail") == id)
 	end
+	local pets = owned("Pets") -- B63-1
+	for _, id in S.PetOrder do
+		local pet = S.Pets[id]
+		local needLevel = pet.Level or 1
+		local locked = myLevel < needLevel and pets[id] ~= true
+		add("Pet", id, pet.DisplayName, "Pet | follows you around" .. (if locked then " | unlocks at Lv " .. needLevel else ""),
+			pet.Color, if locked then math.huge else pet.Price, pets[id] == true, player:GetAttribute("Pet") == id)
+	end
 	-- Robux items (hidden until their ids are set in Config.Monetization).
 	local M = Config.Monetization
 	local function robuxRow(name: string, detail: string, buttonText: string, enabled: boolean, prompt: () -> ())
@@ -426,6 +434,6 @@ end)
 close.Activated:Connect(function()
 	shopGui.Enabled = false
 end)
-for _, name in { "Coins", "Umbrellas", "Trails", "Umbrella", "Trail", "Pass_DoubleCoins", "Level", "Boost" } do
+for _, name in { "Coins", "Umbrellas", "Trails", "Umbrella", "Trail", "Pets", "Pet", "Pass_DoubleCoins", "Level", "Boost" } do
 	player:GetAttributeChangedSignal(name):Connect(rebuildShop)
 end

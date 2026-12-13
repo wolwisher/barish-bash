@@ -197,6 +197,13 @@ local function playRound()
 	setPhase("Round", R.RoundSeconds)
 	FloodService.Begin(stages, if modifier then modifier.WaterColor else nil)
 	RaftService.Spawn(MapService.Arena()) -- B25-1
+	for player in entries do -- B46-1 boosts bought in the shop start now
+		local boost = player:GetAttribute("Boost")
+		if typeof(boost) == "string" then
+			player:SetAttribute("Boost", nil)
+			PowerUpService.Give(player, boost)
+		end
+	end
 	fireAll(
 		"Banner",
 		if cyclone then "CYCLONE ROUND! Water rises faster. Double coins!"

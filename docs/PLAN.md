@@ -70,6 +70,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B43-1 | Rewards | As a good player, I want to be rewarded for consistency | Session dry streak: bonus coins, 🔥 on name tag, feed shout-outs | v1.2 |
 | B44-1 | Maps | As a player, I want each map to feel different | Tea Gardens mist: thick low down, clear up high | v1.2 |
 | B45-1 | Teamwork | As a player, I want to help others survive | Pull-up prompt on swimmers; coins, stat, quest and feed for rescuers | v1.2 |
+| B46-1 | Economy | As a player, I want something to spend coins on every round | Shop boosts: queue one power-up for your next round | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

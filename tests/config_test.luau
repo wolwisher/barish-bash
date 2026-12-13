@@ -179,6 +179,14 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Boosts (B46-1)
+for _, id in Config.Boosts.Order do
+	local def = Config.PowerUps.Kinds[id]
+	check("boost " .. id .. " is a power-up", def ~= nil)
+	check("boost " .. id .. " has a fair price", (Config.Boosts.Prices[id] or 0) >= 10 and (Config.Boosts.Prices[id] or 0) <= 100)
+	check("boost " .. id .. " is timed (not instant)", def ~= nil and def.Heal == nil and def.Seconds > 0)
+end
+
 -- Rescue (B45-1)
 local Re = Config.Rescue
 check("rescue reach is close range", Re.Distance >= 6 and Re.Distance <= 20)

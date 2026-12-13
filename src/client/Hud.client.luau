@@ -301,6 +301,39 @@ local function rebuildShop()
 		end)
 		row.Parent = list
 	end
+	-- B46-1 boosts for the next round, first: the thing you buy most
+	local queued = player:GetAttribute("Boost")
+	for _, id in Config.Boosts.Order do
+		local def = Config.PowerUps.Kinds[id]
+		local price = Config.Boosts.Prices[id]
+		order += 1
+		local row = template:Clone()
+		row.Name = "Boost" .. id
+		row.LayoutOrder = order
+		row.Visible = true
+		;(row:WaitForChild("Swatch") :: Frame).BackgroundColor3 = def.Color
+		;(row:WaitForChild("ItemName") :: TextLabel).Text = def.DisplayName .. " boost"
+		;(row:WaitForChild("Detail") :: TextLabel).Text = "Start your next round with it (1 at a time)"
+		local action = row:WaitForChild("Action") :: TextButton
+		local mine = queued == id
+		local enabled = queued == nil and coins >= price
+		action.Text = if mine then "READY" else price .. " coins"
+		action.AutoButtonColor = enabled
+		action.BackgroundColor3 = if mine then Color3.fromRGB(110, 220, 130)
+			elseif enabled then Color3.fromRGB(255, 196, 0)
+			else Color3.fromRGB(120, 125, 140)
+		action.Activated:Connect(function()
+			if not enabled then
+				return
+			end
+			local ok, result = pcall(shopRequest.InvokeServer, shopRequest, "Buy", "Boost", id)
+			if ok and typeof(result) == "table" then
+				message.Text = tostring(result.message)
+				message.TextColor3 = if result.ok then Color3.fromRGB(130, 230, 130) else Color3.fromRGB(255, 140, 120)
+			end
+		end)
+		row.Parent = list
+	end
 	local S = Config.Shop
 	local umbrellas, trails = owned("Umbrellas"), owned("Trails")
 	local myLevel = tonumber(player:GetAttribute("Level")) or 1
@@ -362,13 +395,13 @@ end
 
 shopButton.Activated:Connect(function()
 	shopGui.Enabled = not shopGui.Enabled
-	message.Text = "Umbrellas let you glide down slowly. Better ones glide longer."
+	message.Text = "Boosts start your next round with a power-up. Umbrellas let you glide."
 	message.TextColor3 = Color3.fromRGB(255, 217, 102)
 	rebuildShop()
 end)
 close.Activated:Connect(function()
 	shopGui.Enabled = false
 end)
-for _, name in { "Coins", "Umbrellas", "Trails", "Umbrella", "Trail", "Pass_DoubleCoins", "Level" } do
+for _, name in { "Coins", "Umbrellas", "Trails", "Umbrella", "Trail", "Pass_DoubleCoins", "Level", "Boost" } do
 	player:GetAttributeChangedSignal(name):Connect(rebuildShop)
 end

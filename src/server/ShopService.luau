@@ -1,5 +1,6 @@
 --!strict
 -- B7-1 shop. ShopRequest RemoteFunction: ("Buy" | "Equip", "Umbrella" | "Trail", id) -> { ok, message }.
+-- B46-1 ("Buy", "Boost", powerUpId) queues a power-up for your next round (player attribute Boost).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,6 +33,20 @@ local function onRequest(player: Player, action: unknown, kind: unknown, id: unk
 	lastRequest[player] = now
 	if not DataService.IsLoaded(player) then
 		return { ok = false, message = "Your data is still loading" }
+	end
+	if kind == "Boost" then -- B46-1
+		local price = if typeof(id) == "string" then Config.Boosts.Prices[id] else nil
+		if action ~= "Buy" or not price or not Config.PowerUps.Kinds[id :: string] then
+			return { ok = false, message = "Unknown boost" }
+		end
+		if player:GetAttribute("Boost") ~= nil then
+			return { ok = false, message = "You already have a boost for your next round" }
+		end
+		if not DataService.TrySpend(player, price) then
+			return { ok = false, message = "Not enough coins" }
+		end
+		player:SetAttribute("Boost", id)
+		return { ok = true, message = Config.PowerUps.Kinds[id :: string].DisplayName .. " ready for your next round!" }
 	end
 	local list = catalogue(kind)
 	local item = if list and typeof(id) == "string" then list[id] else nil

@@ -247,6 +247,12 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B46-1 boosts: bought in the shop for coins, one at a time; the power-up starts when your next round does.
+Config.Boosts = {
+	Order = { "SpeedChai", "SpringChappals", "Raincoat" },
+	Prices = { SpeedChai = 20, SpringChappals = 20, Raincoat = 35 } :: { [string]: number },
+}
+
 -- B45-1 pull up: a dry player within Distance can hold the prompt on a swimmer to haul them out.
 Config.Rescue = {
 	HoldSeconds = 0.8,
@@ -3872,6 +3878,13 @@ local function playRound()
 	setPhase("Round", R.RoundSeconds)
 	FloodService.Begin(stages, if modifier then modifier.WaterColor else nil)
 	RaftService.Spawn(MapService.Arena()) -- B25-1
+	for player in entries do -- B46-1 boosts bought in the shop start now
+		local boost = player:GetAttribute("Boost")
+		if typeof(boost) == "string" then
+			player:SetAttribute("Boost", nil)
+			PowerUpService.Give(player, boost)
+		end
+	end
 	fireAll(
 		"Banner",
 		if cyclone then "CYCLONE ROUND! Water rises faster. Double coins!"
@@ -4218,6 +4231,7 @@ return SelfTest
           <string name="Name">ShopService</string>
           <string name="Source"><![CDATA[--!strict
 -- B7-1 shop. ShopRequest RemoteFunction: ("Buy" | "Equip", "Umbrella" | "Trail", id) -> { ok, message }.
+-- B46-1 ("Buy", "Boost", powerUpId) queues a power-up for your next round (player attribute Boost).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -4250,6 +4264,20 @@ local function onRequest(player: Player, action: unknown, kind: unknown, id: unk
 	lastRequest[player] = now
 	if not DataService.IsLoaded(player) then
 		return { ok = false, message = "Your data is still loading" }
+	end
+	if kind == "Boost" then -- B46-1
+		local price = if typeof(id) == "string" then Config.Boosts.Prices[id] else nil
+		if action ~= "Buy" or not price or not Config.PowerUps.Kinds[id :: string] then
+			return { ok = false, message = "Unknown boost" }
+		end
+		if player:GetAttribute("Boost") ~= nil then
+			return { ok = false, message = "You already have a boost for your next round" }
+		end
+		if not DataService.TrySpend(player, price) then
+			return { ok = false, message = "Not enough coins" }
+		end
+		player:SetAttribute("Boost", id)
+		return { ok = true, message = Config.PowerUps.Kinds[id :: string].DisplayName .. " ready for your next round!" }
 	end
 	local list = catalogue(kind)
 	local item = if list and typeof(id) == "string" then list[id] else nil
@@ -33614,6 +33642,39 @@ local function rebuildShop()
 		end)
 		row.Parent = list
 	end
+	-- B46-1 boosts for the next round, first: the thing you buy most
+	local queued = player:GetAttribute("Boost")
+	for _, id in Config.Boosts.Order do
+		local def = Config.PowerUps.Kinds[id]
+		local price = Config.Boosts.Prices[id]
+		order += 1
+		local row = template:Clone()
+		row.Name = "Boost" .. id
+		row.LayoutOrder = order
+		row.Visible = true
+		;(row:WaitForChild("Swatch") :: Frame).BackgroundColor3 = def.Color
+		;(row:WaitForChild("ItemName") :: TextLabel).Text = def.DisplayName .. " boost"
+		;(row:WaitForChild("Detail") :: TextLabel).Text = "Start your next round with it (1 at a time)"
+		local action = row:WaitForChild("Action") :: TextButton
+		local mine = queued == id
+		local enabled = queued == nil and coins >= price
+		action.Text = if mine then "READY" else price .. " coins"
+		action.AutoButtonColor = enabled
+		action.BackgroundColor3 = if mine then Color3.fromRGB(110, 220, 130)
+			elseif enabled then Color3.fromRGB(255, 196, 0)
+			else Color3.fromRGB(120, 125, 140)
+		action.Activated:Connect(function()
+			if not enabled then
+				return
+			end
+			local ok, result = pcall(shopRequest.InvokeServer, shopRequest, "Buy", "Boost", id)
+			if ok and typeof(result) == "table" then
+				message.Text = tostring(result.message)
+				message.TextColor3 = if result.ok then Color3.fromRGB(130, 230, 130) else Color3.fromRGB(255, 140, 120)
+			end
+		end)
+		row.Parent = list
+	end
 	local S = Config.Shop
 	local umbrellas, trails = owned("Umbrellas"), owned("Trails")
 	local myLevel = tonumber(player:GetAttribute("Level")) or 1
@@ -33675,14 +33736,14 @@ end
 
 shopButton.Activated:Connect(function()
 	shopGui.Enabled = not shopGui.Enabled
-	message.Text = "Umbrellas let you glide down slowly. Better ones glide longer."
+	message.Text = "Boosts start your next round with a power-up. Umbrellas let you glide."
 	message.TextColor3 = Color3.fromRGB(255, 217, 102)
 	rebuildShop()
 end)
 close.Activated:Connect(function()
 	shopGui.Enabled = false
 end)
-for _, name in { "Coins", "Umbrellas", "Trails", "Umbrella", "Trail", "Pass_DoubleCoins", "Level" } do
+for _, name in { "Coins", "Umbrellas", "Trails", "Umbrella", "Trail", "Pass_DoubleCoins", "Level", "Boost" } do
 	player:GetAttributeChangedSignal(name):Connect(rebuildShop)
 end
 ]]></string>

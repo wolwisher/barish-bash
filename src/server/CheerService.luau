@@ -47,6 +47,7 @@ function CheerService.Start()
 			earned[target] = got + coins
 			DataService.AddCoins(target, coins, "Cheer")
 		end
+		DataService.AddStat(sender, "Cheers", 1) -- B34-1 lifetime stat
 		events:FireAllClients("Cheer", sender.DisplayName, target.DisplayName, target.UserId, coins)
 	end)
 	Players.PlayerRemoving:Connect(function(player)

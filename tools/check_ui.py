@@ -58,6 +58,9 @@ NEVER_TOGETHER = {
         *[("Welcome", x) for x in ("Quests", "Settings", "Summary", "Vote", "Effect", "Tip", "Spectate", "CheerButton",
                                    "Countdown", "Top", "Feed")],
         *[("Countdown", x) for x in ("Quests", "Settings", "Summary", "Effect")],
+        # Stats (B34-1) is a player-opened modal like Settings: Stats.client keeps it the only open panel
+        *[("Stats", x) for x in ("Quests", "Settings", "Summary", "Welcome", "Effect", "Tip", "Vote", "Spectate", "Top",
+                                 "CheerButton", "Countdown", "Feed")],
     ]
 }
 hud_path = os.path.join(root, "HUD.model.json")

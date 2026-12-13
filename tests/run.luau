@@ -188,6 +188,15 @@ do
 end
 
 do
+	check("stat: plain number", Rules.StatText("PowerUps", { PowerUps = 42 }) == "42")
+	check("stat: thousands", Rules.StatText("CoinsEarned", { CoinsEarned = 1234567 }) == "1,234,567")
+	check("stat: exactly 3 digits", Rules.StatText("CoinsEarned", { CoinsEarned = 100 }) == "100")
+	check("stat: missing is 0", Rules.StatText("Drops", {}) == "0")
+	check("stat: rate", Rules.StatText("Rate", { Rounds = 3, Survived = 2 }) == "67%")
+	check("stat: rate with no rounds", Rules.StatText("Rate", {}) == "-")
+end
+
+do
 	local segs = Rules.ArcSegments(10, 4)
 	check("arc: segment count", #segs == 4)
 	local first, last = segs[1], segs[4]

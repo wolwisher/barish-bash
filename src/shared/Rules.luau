@@ -254,4 +254,22 @@ function Rules.ArcSegments(radius: number, n: number): { ArcSegment }
 	return list
 end
 
+-- B34-1 the text for one Stats panel row. stats is the decoded Stats attribute; "Rate" is survived / rounds.
+function Rules.StatText(key: string, stats: { [string]: number }): string
+	if key == "Rate" then
+		local rounds = stats.Rounds or 0
+		if rounds <= 0 then
+			return "-"
+		end
+		return math.floor((stats.Survived or 0) / rounds * 100 + 0.5) .. "%"
+	end
+	local n = math.floor(stats[key] or 0)
+	local text = tostring(n)
+	local formatted = text:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	if formatted:sub(1, 1) == "," then
+		formatted = formatted:sub(2)
+	end
+	return formatted
+end
+
 return Rules

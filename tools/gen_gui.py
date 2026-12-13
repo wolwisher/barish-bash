@@ -60,6 +60,18 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
             button("Redeem", U2(1, -6, 0.5, 0), U2(0, 90, 0, 44), "REDEEM", (1, 0.77, 0), anchor=(1, 0.5)),
         ]),
     ]),
+    button("StatsButton", U2(1, -64, 0, 8), U2(0, 48, 0, 48), "📊", (0.75, 0.85, 1), anchor=(1, 0)),
+    frame("Stats", U2(0.5, 0, 0.5, 0), U2(0, 300, 0, 318), anchor=(0.5, 0.5), visible=False,
+          color=(0.08, 0.1, 0.16), transparency=0.06, children=[
+        label("Title", U2(0, 12, 0, 6), U2(1, -76, 0, 34), "Your stats", "GothamBlack", "Left"),
+        button("Close", U2(1, -6, 0, 4), U2(0, 48, 0, 48), "X", (0.95, 0.35, 0.3), anchor=(1, 0)),
+        *[frame(f"Row{i}", U2(0, 8, 0, 56 + (i - 1) * 26), U2(1, -16, 0, 24), color=(0.16, 0.18, 0.26),
+                transparency=0 if i % 2 else 0.5, children=[
+            label("Name", U2(0, 8, 0, 2), U2(0.68, -8, 1, -4), "Stat", "GothamMedium", "Left"),
+            label("Value", U2(1, -8, 0, 2), U2(0.32, -8, 1, -4), "0", "GothamBlack", "Right", (1, 0.85, 0.3),
+                  extra={"AnchorPoint": V2(1, 0)}),
+        ]) for i in range(1, 11)],
+    ]),
     frame("Quests", U2(0, 172, 0, 72), U2(0, 268, 0, 228), visible=False, color=(0.08, 0.1, 0.16), transparency=0.1, children=[
         label("Title", U2(0, 10, 0, 6), U2(1, -70, 0, 30), "Daily quests", "GothamBlack", "Left"),
         button("Close", U2(1, -6, 0, 4), U2(0, 48, 0, 48), "X", (0.95, 0.35, 0.3), anchor=(1, 0)),

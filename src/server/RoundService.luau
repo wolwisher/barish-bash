@@ -308,6 +308,7 @@ local function playRound()
 				BadgeAwardService.Award(player, "FirstDry")
 				if lastStanding then
 					BadgeAwardService.Award(player, "LastOneDry")
+					DataService.AddStat(player, "LastOneDry", 1) -- B34-1
 				end
 				if cyclone then
 					BadgeAwardService.Award(player, "CycloneSurvivor")

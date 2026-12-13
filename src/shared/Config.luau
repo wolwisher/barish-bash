@@ -285,6 +285,25 @@ Config.SupplyDrop = {
 	Lifetime = 30,
 }
 
+-- B34-1 Stats panel: lifetime numbers. Tracked = the counters DataService stores (quest stats count too);
+-- Rows = what the panel shows, in order. Rounds/Survived/Wins/Best come from their own saved fields.
+export type StatRow = { Key: string, Label: string }
+Config.Stats = {
+	Tracked = { "Rounds", "Survived", "Stages", "PowerUps", "Blocked", "Votes", "Obby", "Drops", "LastOneDry", "CoinsEarned", "Cheers" },
+	Rows = {
+		{ Key = "Rounds", Label = "Rounds played" },
+		{ Key = "Survived", Label = "Times stayed dry" },
+		{ Key = "Rate", Label = "Survival rate" },
+		{ Key = "LastOneDry", Label = "Last one dry" },
+		{ Key = "Best", Label = "Best stages (one round)" },
+		{ Key = "PowerUps", Label = "Power-ups grabbed" },
+		{ Key = "Blocked", Label = "Hazards blocked" },
+		{ Key = "Drops", Label = "Supply drops opened" },
+		{ Key = "CoinsEarned", Label = "Coins earned" },
+		{ Key = "Cheers", Label = "Cheers given" },
+	} :: { StatRow },
+}
+
 -- B33-1 celebration: a rainbow over the arena and confetti on survivors when a round ends; the last one dry
 -- also gets a golden crown until the next round.
 Config.Celebration = {

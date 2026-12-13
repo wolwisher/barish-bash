@@ -54,6 +54,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B31-1** Flying signboard hazard: a red line marks its path for 2 s, then a tumbling shop sign sweeps across at a player's height (30 damage; a Raincoat blocks it). More common on Windy Days.
 - **B32-1** AFK filter: a player who hasn't moved for 3 minutes in the lobby sits out rounds (HUD says "You're AFK") until they move again, so the arena isn't full of idle bodies.
 - **B33-1** Celebration: when anyone survives, the rain stops, a rainbow arcs over the arena and survivors burst with confetti; the last one dry wears a glowing golden crown until the next round.
+- **B34-1** Stats panel: the 📊 button (next to ⚙) shows lifetime numbers: rounds, times dry, survival rate, last-one-dry wins, best round, power-ups, hazards blocked, supply drops, coins earned and cheers given. Every quest stat is saved as a lifetime stat too.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

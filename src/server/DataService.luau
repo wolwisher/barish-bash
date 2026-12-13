@@ -33,6 +33,7 @@ export type Data = {
 	Settings: { [string]: boolean },
 	BestStages: number,
 	Codes: { [string]: boolean },
+	Stats: { [string]: number },
 }
 
 export type QuestState = { Day: number, Progress: { [string]: number }, Done: { [string]: boolean } }
@@ -56,6 +57,7 @@ local TEMPLATE: Data = {
 	Settings = {},
 	BestStages = 0,
 	Codes = {},
+	Stats = {},
 }
 
 local store: any
@@ -83,6 +85,13 @@ local function publish(player: Player)
 	player:SetAttribute("RoundsPlayed", data.RoundsPlayed)
 	player:SetAttribute("Streak", data.Streak)
 	player:SetAttribute("BestStages", data.BestStages or 0)
+	-- B34-1 lifetime stats for the Stats panel; rounds, survivals, wins and best come from their own fields
+	local view: { [string]: number } = table.clone(data.Stats)
+	view.Rounds = data.RoundsPlayed
+	view.Survived = data.RoundsSurvived
+	view.Wins = data.Wins
+	view.Best = data.BestStages or 0
+	player:SetAttribute("Stats", HttpService:JSONEncode(view))
 	player:SetAttribute("Quests", HttpService:JSONEncode(DataService.TodaysQuests(player)))
 	for _, key in Config.Settings.Order do
 		local value = data.Settings[key]
@@ -128,6 +137,14 @@ local function sanitize(data: Data)
 	end
 	if typeof(data.Settings) ~= "table" then
 		data.Settings = {}
+	end
+	if typeof(data.Stats) ~= "table" then -- B34-1
+		data.Stats = {}
+	end
+	for key, value in data.Stats do
+		if not table.find(Config.Stats.Tracked, key) or typeof(value) ~= "number" or value ~= value or value < 0 then
+			data.Stats[key] = nil
+		end
 	end
 	for key, value in data.Settings do
 		if Config.Settings.Defaults[key] == nil or typeof(value) ~= "boolean" then
@@ -179,12 +196,28 @@ function DataService.TodaysQuests(player: Player): { QuestView }
 end
 
 -- Adds to every unfinished quest of today that counts this stat. Pays finished quests and returns them.
+-- B34-1 lifetime counters (only names in Config.Stats.Tracked are kept). Does not publish.
+local function bump(data: Data, stat: string, amount: number)
+	if amount > 0 and table.find(Config.Stats.Tracked, stat) then
+		data.Stats[stat] = (data.Stats[stat] or 0) + math.floor(amount)
+	end
+end
+
+function DataService.AddStat(player: Player, stat: string, amount: number)
+	local data = dataOf(player)
+	if data then
+		bump(data, stat, amount)
+		publish(player)
+	end
+end
+
 function DataService.AddQuestStat(player: Player, stat: string, amount: number): { QuestView }
 	local data = dataOf(player)
 	local finished: { QuestView } = {}
 	if not data or amount <= 0 then
 		return finished
 	end
+	bump(data, stat, amount) -- every quest stat is a lifetime stat too
 	local state = questState(data)
 	for _, quest in DataService.TodaysQuests(player) do
 		if quest.Stat == stat and not quest.Done then
@@ -215,6 +248,9 @@ function DataService.AddCoins(player: Player, amount: number, reason: string?)
 		amount *= Config.Monetization.CoinMultiplier
 	end
 	data.Coins = math.max(0, data.Coins + math.floor(amount))
+	if reason ~= "Purchase" then
+		bump(data, "CoinsEarned", amount) -- B34-1 (bought coins don't count)
+	end
 	publish(player)
 end
 

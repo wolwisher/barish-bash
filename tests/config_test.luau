@@ -167,6 +167,16 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Stats (B34-1)
+check("stats panel fits its 10 rows", #Config.Stats.Rows >= 1 and #Config.Stats.Rows <= 10)
+for _, quest in Config.Quests.Pool do
+	check("quest stat " .. quest.Stat .. " is tracked", table.find(Config.Stats.Tracked, quest.Stat) ~= nil)
+end
+for _, row in Config.Stats.Rows do
+	local derived = row.Key == "Rate" or row.Key == "Wins" or row.Key == "Best"
+	check("stat row " .. row.Key .. " has data", derived or table.find(Config.Stats.Tracked, row.Key) ~= nil)
+end
+
 -- Celebration (B33-1)
 local Cel = Config.Celebration
 check("rainbow has 7 bands", #Cel.RainbowColors == 7)

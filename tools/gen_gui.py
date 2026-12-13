@@ -109,8 +109,10 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
         ]),
     ]),
     frame("Quests", U2(0, 172, 0, 72), U2(0, 268, 0, 284), visible=False, color=(0.08, 0.1, 0.16), transparency=0.1, children=[
-        label("Title", U2(0, 10, 0, 6), U2(1, -70, 0, 30), "Daily quests", "GothamBlack", "Left"),
+        label("Title", U2(0, 10, 0, 6), U2(1, -150, 0, 30), "Daily quests", "GothamBlack", "Left"),
         button("Close", U2(1, -6, 0, 4), U2(0, 48, 0, 48), "X", (0.95, 0.35, 0.3), anchor=(1, 0)),
+        # B61-1: opens the Monsoon Pass view (a child covering the panel)
+        button("PassButton", U2(1, -60, 0, 4), U2(0, 80, 0, 48), "PASS", (0.6, 0.85, 1), anchor=(1, 0)),
         *[frame(f"Row{i}", U2(0, 8, 0, 56 + (i - 1) * 56), U2(1, -16, 0, 50), color=(0.16, 0.18, 0.26), transparency=0, children=[
             label("Text", U2(0, 8, 0, 4), U2(1, -90, 0, 24), "Quest", "GothamBold", "Left"),
             label("Reward", U2(1, -8, 0, 4), U2(0, 78, 0, 24), "+0", "GothamBlack", "Right", (1, 0.85, 0.3),
@@ -125,6 +127,24 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
                   extra={"AnchorPoint": V2(1, 0)}),
             frame("Bar", U2(0, 8, 0, 32), U2(1, -16, 0, 10), color=(0.05, 0.05, 0.08), transparency=0, children=[
                 frame("Fill", U2(0, 0, 0, 0), U2(0, 0, 1, 0), color=(1, 0.78, 0.2), transparency=0)]),
+        ]),
+        frame("Pass", U2(0, 0, 0, 0), U2(1, 0, 1, 0), visible=False, color=(0.08, 0.1, 0.16), transparency=0, children=[
+            label("Title", U2(0, 10, 0, 6), U2(1, -150, 0, 30), "Monsoon Pass", "GothamBlack", "Left", (0.6, 0.85, 1)),
+            button("Close", U2(1, -6, 0, 4), U2(0, 48, 0, 48), "X", (0.95, 0.35, 0.3), anchor=(1, 0)),
+            button("Back", U2(1, -60, 0, 4), U2(0, 80, 0, 48), "QUESTS", (0.6, 1, 0.65), anchor=(1, 0)),
+            label("Tier", U2(0, 10, 0, 56), U2(0.5, -10, 0, 24), "Tier 0 / 20", "GothamBlack", "Left"),
+            label("Ends", U2(1, -10, 0, 58), U2(0.5, -10, 0, 20), "Ends in 28d", "GothamMedium", "Right", (0.8, 0.85, 0.95),
+                  extra={"AnchorPoint": V2(1, 0)}),
+            frame("Bar", U2(0, 10, 0, 86), U2(1, -20, 0, 12), color=(0.05, 0.05, 0.08), transparency=0, children=[
+                frame("Fill", U2(0, 0, 0, 0), U2(0, 0, 1, 0), color=(0.5, 0.8, 1), transparency=0)]),
+            label("Next", U2(0, 10, 0, 104), U2(1, -20, 0, 20), "Next: 40 coins", "GothamMedium", "Left", (1, 0.85, 0.4)),
+            frame("Tiles", U2(0, 6, 0, 130), U2(1, -12, 0, 70), transparency=1, children=[
+                frame(f"Tile{i}", U2((i - 1) / 5, 3, 0, 0), U2(1 / 5, -6, 1, 0), color=(0.16, 0.18, 0.26), transparency=0, children=[
+                    label("Number", U2(0, 2, 0, 4), U2(1, -4, 0, 18), str(i), "GothamBlack", "Center"),
+                    label("Reward", U2(0, 2, 0, 26), U2(1, -4, 0, 36), "40", "GothamBold", "Center", (1, 0.85, 0.4)),
+                ]) for i in range(1, 6)]),
+            label("Plus", U2(0, 10, 0, 206), U2(1, -20, 0, 20), "Pass+: 50% faster, 2x pass coins", "GothamMedium", "Left", (0.75, 1, 0.8)),
+            button("PlusButton", U2(0, 10, 0, 230), U2(1, -20, 0, 46), "GET PASS+", (0.3, 0.85, 0.55)),
         ]),
     ]),
     label("Effect", U2(0.5, 0, 0, 72), U2(0, 250, 0, 28), "", "GothamBold", color=(0.6, 1, 0.7),

@@ -150,8 +150,9 @@ Config.Lobby = {
 Config.Monetization = {
 	Passes = {
 		DoubleCoins = { Id = 0, DisplayName = "2x Coins", Description = "Double coins from every round", Robux = 199 },
+		MonsoonPass = { Id = 0, DisplayName = "Monsoon Pass+", Description = "Pass tiers 50% faster, double pass coins", Robux = 249 }, -- B61-1
 	} :: { [string]: { Id: number, DisplayName: string, Description: string, Robux: number } },
-	PassOrder = { "DoubleCoins" },
+	PassOrder = { "DoubleCoins", "MonsoonPass" },
 	Products = {
 		CoinsSmall = { Id = 0, DisplayName = "Coin Pouch", Coins = 300, Robux = 49 },
 		CoinsLarge = { Id = 0, DisplayName = "Coin Chest", Coins = 2000, Robux = 249 },
@@ -346,8 +347,10 @@ Config.Shop = {
 		Peacock = { DisplayName = "Peacock", Price = 900, Color = Color3.fromRGB(20, 140, 150), FallSpeed = 8, Level = 6 },
 		Mango = { DisplayName = "Mango Leaf", Price = 1500, Color = Color3.fromRGB(110, 190, 60), FallSpeed = 7, Level = 10 },
 		MonsoonGold = { DisplayName = "Monsoon Gold", Price = 2500, Color = Color3.fromRGB(240, 190, 50), FallSpeed = 6, Level = 15 },
-	} :: { [string]: { DisplayName: string, Price: number, Color: Color3, FallSpeed: number, Level: number? } },
-	UmbrellaOrder = { "Plain", "Sunflower", "Lotus", "Peacock", "Mango", "MonsoonGold" },
+		-- B61-1 Monsoon Pass reward: not sold
+		StormCloud = { DisplayName = "Storm Cloud", Price = 0, Color = Color3.fromRGB(90, 100, 130), FallSpeed = 5, Season = true },
+	} :: { [string]: { DisplayName: string, Price: number, Color: Color3, FallSpeed: number, Level: number?, Season: boolean? } },
+	UmbrellaOrder = { "Plain", "Sunflower", "Lotus", "Peacock", "Mango", "MonsoonGold", "StormCloud" },
 	DefaultUmbrella = "Plain",
 	Trails = {
 		None = { DisplayName = "No Trail", Price = 0, Color = Color3.fromRGB(255, 255, 255) },
@@ -355,8 +358,9 @@ Config.Shop = {
 		Firefly = { DisplayName = "Firefly Trail", Price = 350, Color = Color3.fromRGB(230, 255, 120) },
 		Rainbow = { DisplayName = "Rainbow Trail", Price = 600, Color = Color3.fromRGB(255, 120, 60) },
 		Lightning = { DisplayName = "Lightning Trail", Price = 1200, Color = Color3.fromRGB(170, 200, 255), Level = 8 },
-	} :: { [string]: { DisplayName: string, Price: number, Color: Color3, Level: number? } },
-	TrailOrder = { "None", "Raindrop", "Firefly", "Rainbow", "Lightning" },
+		MonsoonMist = { DisplayName = "Monsoon Mist", Price = 0, Color = Color3.fromRGB(190, 230, 240), Season = true }, -- B61-1
+	} :: { [string]: { DisplayName: string, Price: number, Color: Color3, Level: number?, Season: boolean? } },
+	TrailOrder = { "None", "Raindrop", "Firefly", "Rainbow", "Lightning", "MonsoonMist" },
 	DefaultTrail = "None",
 }
 
@@ -588,6 +592,23 @@ Config.SecondChance = {
 	WindowSeconds = 10,
 	MinAboveWater = 8, -- landing roofs must be this far above the water
 	NotInFinale = true, -- no revives during the Final Downpour
+}
+
+-- B61-1 Monsoon Pass: a 4-week season (starts Monday 00:00 UTC). All XP you earn also fills the pass; each
+-- tier pays at once. Tier 10 and 20 give items you can't buy (coins instead if you already have them).
+-- Monsoon Pass+ (game pass Config.Monetization.Passes.MonsoonPass) fills it 50% faster and doubles its coins.
+Config.Season = {
+	Weeks = 4,
+	TierXP = 100,
+	PlusXP = 1.5,
+	PlusCoins = 2,
+	DuplicateCoins = 500,
+	Tiers = {
+		{ Coins = 40 }, { Coins = 50 }, { Coins = 60 }, { Coins = 70 }, { Coins = 150 },
+		{ Coins = 80 }, { Coins = 90 }, { Coins = 100 }, { Coins = 110 }, { Kind = "Trail", Id = "MonsoonMist" },
+		{ Coins = 120 }, { Coins = 130 }, { Coins = 140 }, { Coins = 150 }, { Coins = 300 },
+		{ Coins = 160 }, { Coins = 170 }, { Coins = 180 }, { Coins = 200 }, { Kind = "Umbrella", Id = "StormCloud" },
+	} :: { { Coins: number?, Kind: string?, Id: string? } },
 }
 
 Config.Badges = {

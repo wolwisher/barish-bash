@@ -37,7 +37,10 @@ export type Data = {
 	Weekly: WeeklyState,
 	Achievements: { [string]: boolean }, -- B57-1 claimed ids
 	Title: string, -- B57-1 achievement worn as a title, or ""
+	Season: SeasonState, -- B61-1 Monsoon Pass
 }
+
+export type SeasonState = { Id: number, XP: number, Paid: number }
 
 export type WeeklyState = { Week: number, Progress: number, Done: boolean }
 
@@ -66,6 +69,7 @@ local TEMPLATE: Data = {
 	Weekly = { Week = -1, Progress = 0, Done = false },
 	Achievements = {},
 	Title = "",
+	Season = { Id = -1, XP = 0, Paid = 0 },
 }
 
 local store: any
@@ -91,6 +95,15 @@ local function weeklyDef(week: number)
 end
 
 local events: RemoteEvent? = nil
+
+-- B61-1 the player's Monsoon Pass for the current season (reset when a new season starts).
+local function seasonState(data: Data): SeasonState
+	local id = Rules.SeasonId(os.time(), Config.Season.Weeks)
+	if typeof(data.Season) ~= "table" or data.Season.Id ~= id then
+		data.Season = { Id = id, XP = 0, Paid = 0 }
+	end
+	return data.Season
+end
 
 -- B57-1 the stats achievements are measured on (the same view the Stats panel shows, plus the login streak).
 local function statsView(data: Data): { [string]: number }
@@ -137,6 +150,12 @@ local function publish(player: Player)
 	-- B34-1 lifetime stats for the Stats panel; rounds, survivals, wins and best come from their own fields
 	player:SetAttribute("Stats", HttpService:JSONEncode(statsView(data)))
 	player:SetAttribute("Achievements", HttpService:JSONEncode(data.Achievements)) -- B57-1
+	local season = seasonState(data) -- B61-1
+	player:SetAttribute("Season", HttpService:JSONEncode({
+		XP = season.XP,
+		Paid = season.Paid,
+		Ends = Rules.SeasonEnds(os.time(), Config.Season.Weeks),
+	}))
 	player:SetAttribute("TitleId", data.Title)
 	local titleDef = Config.Achievements.List[data.Title]
 	player:SetAttribute("AchievementTitle", if titleDef then titleDef.Name else "")
@@ -458,6 +477,36 @@ function DataService.AddXP(player: Player, amount: number): number?
 	local L = Config.Levels
 	local before = data.Level
 	data.Level, data.XP = Rules.AddXP(data.Level, data.XP, amount, L.BaseXP, L.PerLevelXP, L.MaxLevel)
+	-- B61-1 Monsoon Pass: the same XP fills the pass; pay every tier just reached
+	local P = Config.Season
+	local plus = player:GetAttribute("Pass_MonsoonPass") == true
+	local season = seasonState(data)
+	season.XP += math.floor(amount * (if plus then P.PlusXP else 1) + 0.5)
+	local reached = Rules.SeasonTier(season.XP, P.TierXP, #P.Tiers)
+	while season.Paid < reached do
+		season.Paid += 1
+		local tier = P.Tiers[season.Paid]
+		local text: string
+		if tier.Kind and tier.Id then
+			local owned = if tier.Kind == "Umbrella" then data.Umbrellas else data.Trails
+			local catalogue: { [string]: { DisplayName: string } } = if tier.Kind == "Umbrella" then Config.Shop.Umbrellas :: any else Config.Shop.Trails :: any
+			local item = catalogue[tier.Id]
+			if owned[tier.Id] or not item then
+				data.Coins += P.DuplicateCoins
+				text = P.DuplicateCoins .. " coins"
+			else
+				owned[tier.Id] = true
+				text = item.DisplayName .. " " .. string.lower(tier.Kind)
+			end
+		else
+			local coins = (tier.Coins or 0) * (if plus then P.PlusCoins else 1)
+			data.Coins += coins
+			text = coins .. " coins"
+		end
+		if events then
+			events:FireClient(player, "SeasonTier", season.Paid, text)
+		end
+	end
 	publish(player)
 	return if data.Level > before then data.Level else nil
 end

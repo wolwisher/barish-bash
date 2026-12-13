@@ -291,6 +291,19 @@ do
 		and Rules.AchievementProgress({}, 10, "Survived") == 0)
 end
 
+do
+	-- B61-1 seasons
+	local t = 1700000000
+	local id = Rules.SeasonId(t, 4)
+	check("season id is 4 weeks of week ids", id == math.floor(Rules.WeekId(t) / 4))
+	local ends = Rules.SeasonEnds(t, 4)
+	check("season ends after now, next season starts there", ends > t and Rules.SeasonId(ends, 4) == id + 1 and Rules.SeasonId(ends - 1, 4) == id)
+	local r0, p0 = Rules.SeasonTier(0, 100, 20)
+	local r1, p1 = Rules.SeasonTier(250, 100, 20)
+	local r2, p2 = Rules.SeasonTier(99999, 100, 20)
+	check("season tiers", r0 == 0 and p0 == 0 and r1 == 2 and math.abs(p1 - 0.5) < 1e-9 and r2 == 20 and p2 == 1)
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("tests failed")

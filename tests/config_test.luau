@@ -363,6 +363,23 @@ do
 	check("second chance product id is a number", C.ProductId >= 0 and C.Robux > 0)
 end
 
+-- B61-1 Monsoon Pass
+do
+	local S = Config.Season
+	check("season length and tier xp", S.Weeks >= 1 and S.TierXP > 0 and S.PlusXP >= 1 and S.PlusCoins >= 1)
+	check("season has tiers for the 5 tiles", #S.Tiers >= 5)
+	for i, tier in S.Tiers do
+		if tier.Kind then
+			local list: { [string]: any } = if tier.Kind == "Umbrella" then Config.Shop.Umbrellas else Config.Shop.Trails
+			check("season tier " .. i .. " item exists", (tier.Kind == "Umbrella" or tier.Kind == "Trail") and tier.Id ~= nil and list[tier.Id] ~= nil)
+			check("season tier " .. i .. " item is pass-only", tier.Id ~= nil and list[tier.Id] ~= nil and list[tier.Id].Season == true)
+		else
+			check("season tier " .. i .. " pays coins", (tier.Coins or 0) > 0)
+		end
+	end
+	check("Monsoon Pass+ is a listed pass", Config.Monetization.Passes.MonsoonPass ~= nil and table.find(Config.Monetization.PassOrder, "MonsoonPass") ~= nil)
+end
+
 print(string.format("config: %d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("config tests failed")

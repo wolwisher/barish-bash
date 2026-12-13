@@ -82,6 +82,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B58-1** Emotes: in the 💬 popover, tap 🕺 EMOTES for Wave, Point, Cheer and Dance (R15 avatars). Everyone sees them; walking or jumping stops one. Ids in `Config.Emotes`.
 - **B59-1** Second Chance: knocked out mid-round? A card offers one revive for 10 s: 150 coins, or Robux once `Config.SecondChance.ProductId` is set. You land on a roof well above the water and everyone sees "💫 X got a second chance!". Once per round, not in the Final Downpour; if a Robux purchase lands too late you get 300 coins instead.
 - **B60-1** Live wire hazard: a power line falls onto a roof someone is standing on. It flickers blue for 3 s, then sparks for 6 s and hurts anyone on it, so jump to the next roof. It only happens while at least 4 other roofs are dry. More common in a Night Storm.
+- **B61-1** Monsoon Pass: a 4-week season. All XP you earn also fills 20 pass tiers that pay at once: coins, plus a Monsoon Mist trail at tier 10 and a Storm Cloud umbrella at tier 20 (not sold in the shop). Open it with PASS in the Quests panel. Monsoon Pass+ (game pass, hidden until its id is set) fills it 50% faster and doubles pass coins. Tune in `Config.Season`.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

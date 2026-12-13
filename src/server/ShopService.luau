@@ -58,6 +58,9 @@ local function onRequest(player: Player, action: unknown, kind: unknown, id: unk
 		if DataService.Owns(player, k, itemId) then
 			return { ok = false, message = "You already have it" }
 		end
+		if (item :: any).Season == true then -- B61-1
+			return { ok = false, message = "Earn it in the Monsoon Pass" }
+		end
 		local needLevel = (item :: any).Level
 		if typeof(needLevel) == "number" and DataService.GetLevel(player) < needLevel then
 			return { ok = false, message = "Reach level " .. needLevel .. " to unlock this" }

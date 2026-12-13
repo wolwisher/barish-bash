@@ -186,6 +186,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 		if def then
 			showBanner(def.DisplayName .. (if def.Heal then " +" .. def.Heal .. " health!" else "!"), def.Color)
 		end
+	elseif kind == "SeasonTier" then -- B61-1
+		showBanner("🌧 Monsoon Pass tier " .. tostring(a) .. "!  " .. tostring(b), Color3.fromRGB(150, 210, 255))
 	elseif kind == "Achievement" then -- B57-1
 		showBanner("🏆 " .. tostring(a) .. "!  +" .. tostring(b) .. " coins", Color3.fromRGB(255, 205, 90))
 	elseif kind == "Quest" then
@@ -358,16 +360,20 @@ local function rebuildShop()
 	for _, id in S.UmbrellaOrder do
 		local u = S.Umbrellas[id]
 		local needLevel = u.Level or 1
-		local locked = myLevel < needLevel and umbrellas[id] ~= true
+		local season = u.Season == true and umbrellas[id] ~= true -- B61-1 pass reward, not sold
+		local locked = season or (myLevel < needLevel and umbrellas[id] ~= true)
 		add("Umbrella", id, u.DisplayName,
-			string.format("Umbrella | glide fall speed %d", u.FallSpeed) .. (if locked then " | unlocks at Lv " .. needLevel else ""),
+			string.format("Umbrella | glide fall speed %d", u.FallSpeed)
+				.. (if season then " | Monsoon Pass reward" elseif locked then " | unlocks at Lv " .. needLevel else ""),
 			u.Color, if locked then math.huge else u.Price, umbrellas[id] == true, player:GetAttribute("Umbrella") == id)
 	end
 	for _, id in S.TrailOrder do
 		local t = S.Trails[id]
 		local needLevel = t.Level or 1
-		local locked = myLevel < needLevel and trails[id] ~= true
-		add("Trail", id, t.DisplayName, "Trail" .. (if locked then " | unlocks at Lv " .. needLevel else ""), t.Color,
+		local season = t.Season == true and trails[id] ~= true
+		local locked = season or (myLevel < needLevel and trails[id] ~= true)
+		add("Trail", id, t.DisplayName,
+			"Trail" .. (if season then " | Monsoon Pass reward" elseif locked then " | unlocks at Lv " .. needLevel else ""), t.Color,
 			if locked then math.huge else t.Price, trails[id] == true, player:GetAttribute("Trail") == id)
 	end
 	-- Robux items (hidden until their ids are set in Config.Monetization).

@@ -296,6 +296,24 @@ function Rules.AchievementProgress(stats: { [string]: number }, goal: number, st
 	return math.clamp((stats[stat] or 0) / goal, 0, 1)
 end
 
+-- B61-1 seasons: blocks of `weeks` weeks counted from the first Monday after the epoch.
+function Rules.SeasonId(unixTime: number, weeks: number): number
+	return math.floor(Rules.WeekId(unixTime) / weeks)
+end
+
+function Rules.SeasonEnds(unixTime: number, weeks: number): number
+	return ((Rules.SeasonId(unixTime, weeks) + 1) * weeks) * 7 * 86400 + 4 * 86400
+end
+
+-- Tiers reached with this much pass XP (capped), and progress 0..1 toward the next one.
+function Rules.SeasonTier(xp: number, tierXP: number, tiers: number): (number, number)
+	local reached = math.min(tiers, math.floor(math.max(0, xp) / tierXP))
+	if reached >= tiers then
+		return tiers, 1
+	end
+	return reached, (math.max(0, xp) - reached * tierXP) / tierXP
+end
+
 function Rules.StatText(key: string, stats: { [string]: number }): string
 	if key == "Rate" then
 		local rounds = stats.Rounds or 0

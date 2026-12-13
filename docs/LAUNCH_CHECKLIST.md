@@ -11,6 +11,7 @@ Create each item in Creator Hub → your game → Monetization, then paste its i
 | Config key | Type | Suggested price |
 |---|---|---|
 | `Passes.DoubleCoins` | Game pass | 199 |
+| `Passes.MonsoonPass` (B61-1) | Game pass "Monsoon Pass+" | 249 |
 | `Products.CoinsSmall` | Developer product | 49 |
 | `Products.CoinsLarge` | Developer product | 249 |
 | `Config.SecondChance.ProductId` (B59-1) | Developer product "Second Chance" | 25 |

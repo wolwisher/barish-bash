@@ -188,6 +188,13 @@ do
 end
 
 do
+	check("current: swimmer in the river", Rules.InCurrent(22, 50, 2, 5, 20, 0, 10, 100))
+	check("current: dry feet", not Rules.InCurrent(22, 50, 8, 5, 20, 0, 10, 100))
+	check("current: beside the river", not Rules.InCurrent(35, 50, 2, 5, 20, 0, 10, 100))
+	check("current: past the end", not Rules.InCurrent(22, 120, 2, 5, 20, 0, 10, 100))
+end
+
+do
 	local base = { { Time = 10, Level = 5 }, { Time = 30, Level = 15 } }
 	check("forecast: calm at start", Rules.Forecast(0, base, 5, 6) == nil)
 	check("forecast: warning window", Rules.Forecast(6, base, 5, 6) == 5)

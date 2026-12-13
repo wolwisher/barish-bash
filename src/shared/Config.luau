@@ -309,6 +309,14 @@ Config.SupplyDrop = {
 	Lifetime = 30,
 }
 
+-- B39-1 Riverside current: swimmers above the river (parts tagged River) drift along it; foam shows the flow.
+Config.River = {
+	Speed = 9, -- studs/s downstream (walk speed is 16, so you can still swim across)
+	Blend = 0.12, -- how strongly the push wins over your own swimming each frame
+	FoamCount = 14,
+	FoamSpeed = 9,
+}
+
 -- B37-1 ghost waterline: a pulsing see-through sheet where the water will reach, shown during each warning.
 Config.Forecast = {
 	Color = Color3.fromRGB(120, 200, 255),

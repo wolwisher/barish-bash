@@ -298,4 +298,19 @@ function Rules.Forecast(elapsed: number, stages: { Stage }, warningSeconds: numb
 	return nil
 end
 
+-- B39-1 river current: whether a swimmer at (x, z) with feet at feetY is carried by a river strip centred on
+-- (cx, cz) with half sizes halfX/halfZ: feet in the water and inside the strip.
+function Rules.InCurrent(
+	x: number,
+	z: number,
+	feetY: number,
+	waterLevel: number,
+	cx: number,
+	cz: number,
+	halfX: number,
+	halfZ: number
+): boolean
+	return feetY < waterLevel and math.abs(x - cx) <= halfX and math.abs(z - cz) <= halfZ
+end
+
 return Rules

@@ -130,7 +130,8 @@ def build_map(m):
     extras = []
     if river is not None:
         rx = (river - (n - 1) / 2) * pitch
-        extras.append(part("Riverbed", (pitch, 0.3, span), (rx, 0.2, 0), [0.25, 0.45, 0.6], "Slate"))
+        # tagged River: swimmers above it are carried along +Z by the current (B39-1, Current.client)
+        extras.append(part("Riverbed", (pitch, 0.3, span), (rx, 0.2, 0), [0.25, 0.45, 0.6], "Slate", tags=["River"]))
     model = {"className": "Model", "attributes": {"DisplayName": m["display"]}, "children": extras + [
         part("Streets", (span, 0.2, span), (0, 0.1, 0), [0.3, 0.3, 0.34], "Asphalt"),
         {"name": "Houses", "className": "Folder", "children": buildings},

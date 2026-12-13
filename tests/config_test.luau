@@ -179,6 +179,11 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- River (B39-1)
+check("river current is swimmable", Config.River.Speed > 0 and Config.River.Speed < 16)
+check("river blend in 0..1", Config.River.Blend > 0 and Config.River.Blend < 1)
+check("river foam count", Config.River.FoamCount >= 0 and Config.River.FoamCount <= 40)
+
 -- Forecast (B37-1)
 local Fc = Config.Forecast
 check("ghost waterline is see-through", Fc.MinTransparency >= 0.4 and Fc.MinTransparency < Fc.MaxTransparency and Fc.MaxTransparency < 1)

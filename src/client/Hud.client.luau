@@ -165,14 +165,7 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 	elseif kind == "Blocked" then
 		showBanner("Your raincoat blocked the hit!", Color3.fromRGB(255, 220, 40))
 	elseif kind == "Result" then
-		local coins = tonumber(a) or 0
-		if c then
-			showBanner("LAST ONE DRY! +" .. coins .. " coins", Color3.fromRGB(255, 215, 60))
-		elseif b then
-			showBanner("You survived! +" .. coins .. " coins", Color3.fromRGB(140, 240, 140))
-		else
-			showBanner("+" .. coins .. " coins. Climb higher next time!", Color3.fromRGB(200, 220, 255))
-		end
+		-- shown on the round summary panel (Summary.client)
 	end
 end)
 

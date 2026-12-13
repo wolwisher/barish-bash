@@ -2613,8 +2613,18 @@ local function playRound()
 			if player:GetAttribute("Pass_DoubleCoins") == true then
 				coins *= Config.Monetization.CoinMultiplier -- for the result banner
 			end
-			if events then -- the result banner first; quest and level banners queue after it
-				events:FireClient(player, "Result", coins, survived, survived and lastStanding)
+			local L = Config.Levels
+			local xp = Rules.RoundXP(L.PerRound, L.PerStage, L.SurvivedBonus, stagesSurvived, survived)
+			if events then -- the result first; quest and level banners queue after it
+				events:FireClient(player, "Result", coins, survived, survived and lastStanding, {
+					stages = stagesSurvived,
+					totalStages = #stages,
+					xp = xp,
+					map = ReplicatedStorage:GetAttribute("Map"),
+					cyclone = cyclone,
+					modifier = modifierId,
+					bonus = if survived and modifier then modifier.Bonus else 0,
+				})
 			end
 			DataService.RecordRound(player, survived, survived)
 			-- B14-1 quests
@@ -2642,8 +2652,7 @@ local function playRound()
 				ProgressService.AddWin(player)
 			end
 			-- B11-2 XP and levels.
-			local L = Config.Levels
-			local newLevel = DataService.AddXP(player, Rules.RoundXP(L.PerRound, L.PerStage, L.SurvivedBonus, stagesSurvived, survived))
+			local newLevel = DataService.AddXP(player, xp)
 			if newLevel and events then
 				events:FireClient(player, "LevelUp", newLevel)
 			end
@@ -22156,6 +22165,247 @@ return ProfileStore</string>
       </Item>
       <Item class="Frame" referent="931">
         <Properties>
+          <string name="Name">Summary</string>
+          <Vector2 name="AnchorPoint">
+            <X>0.5</X>
+            <Y>0.5</Y>
+          </Vector2>
+          <Color3 name="BackgroundColor3">
+            <R>0.08</R>
+            <G>0.1</G>
+            <B>0.16</B>
+          </Color3>
+          <float name="BackgroundTransparency">0.08</float>
+          <UDim2 name="Position">
+            <XS>0.5</XS>
+            <XO>0</XO>
+            <YS>0.5</YS>
+            <YO>52</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>300</XO>
+            <YS>0</YS>
+            <YO>180</YO>
+          </UDim2>
+          <bool name="Visible">false</bool>
+        </Properties>
+        <Item class="UICorner" referent="932">
+          <Properties>
+            <string name="Name">Corner</string>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>10</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="TextLabel" referent="933">
+          <Properties>
+            <string name="Name">Title</string>
+            <float name="BackgroundTransparency">1</float>
+            <Font name="FontFace">
+              <Family>
+                <url>rbxasset://fonts/families/GothamSSm.json</url>
+              </Family>
+              <Weight>900</Weight>
+              <Style>Normal</Style>
+            </Font>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>10</XO>
+              <YS>0</YS>
+              <YO>8</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>1</XS>
+              <XO>-20</XO>
+              <YS>0</YS>
+              <YO>34</YO>
+            </UDim2>
+            <string name="Text">You survived!</string>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <bool name="TextScaled">true</bool>
+            <float name="TextStrokeTransparency">0.5</float>
+            <token name="TextXAlignment">2</token>
+          </Properties>
+        </Item>
+        <Item class="TextLabel" referent="934">
+          <Properties>
+            <string name="Name">Map</string>
+            <float name="BackgroundTransparency">1</float>
+            <Font name="FontFace">
+              <Family>
+                <url>rbxasset://fonts/families/GothamSSm.json</url>
+              </Family>
+              <Weight>500</Weight>
+              <Style>Normal</Style>
+            </Font>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>10</XO>
+              <YS>0</YS>
+              <YO>42</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>1</XS>
+              <XO>-20</XO>
+              <YS>0</YS>
+              <YO>20</YO>
+            </UDim2>
+            <string name="Text">Monsoon Town</string>
+            <Color3 name="TextColor3">
+              <R>0.7</R>
+              <G>0.8</G>
+              <B>0.95</B>
+            </Color3>
+            <bool name="TextScaled">true</bool>
+            <float name="TextStrokeTransparency">0.5</float>
+            <token name="TextXAlignment">2</token>
+          </Properties>
+        </Item>
+        <Item class="TextLabel" referent="935">
+          <Properties>
+            <string name="Name">Line1</string>
+            <float name="BackgroundTransparency">1</float>
+            <Font name="FontFace">
+              <Family>
+                <url>rbxasset://fonts/families/GothamSSm.json</url>
+              </Family>
+              <Weight>700</Weight>
+              <Style>Normal</Style>
+            </Font>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>16</XO>
+              <YS>0</YS>
+              <YO>66</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>1</XS>
+              <XO>-32</XO>
+              <YS>0</YS>
+              <YO>24</YO>
+            </UDim2>
+            <string name="Text"></string>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <bool name="TextScaled">true</bool>
+            <float name="TextStrokeTransparency">0.5</float>
+            <token name="TextXAlignment">0</token>
+          </Properties>
+        </Item>
+        <Item class="TextLabel" referent="936">
+          <Properties>
+            <string name="Name">Line2</string>
+            <float name="BackgroundTransparency">1</float>
+            <Font name="FontFace">
+              <Family>
+                <url>rbxasset://fonts/families/GothamSSm.json</url>
+              </Family>
+              <Weight>700</Weight>
+              <Style>Normal</Style>
+            </Font>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>16</XO>
+              <YS>0</YS>
+              <YO>93</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>1</XS>
+              <XO>-32</XO>
+              <YS>0</YS>
+              <YO>24</YO>
+            </UDim2>
+            <string name="Text"></string>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <bool name="TextScaled">true</bool>
+            <float name="TextStrokeTransparency">0.5</float>
+            <token name="TextXAlignment">0</token>
+          </Properties>
+        </Item>
+        <Item class="TextLabel" referent="937">
+          <Properties>
+            <string name="Name">Line3</string>
+            <float name="BackgroundTransparency">1</float>
+            <Font name="FontFace">
+              <Family>
+                <url>rbxasset://fonts/families/GothamSSm.json</url>
+              </Family>
+              <Weight>700</Weight>
+              <Style>Normal</Style>
+            </Font>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>16</XO>
+              <YS>0</YS>
+              <YO>120</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>1</XS>
+              <XO>-32</XO>
+              <YS>0</YS>
+              <YO>24</YO>
+            </UDim2>
+            <string name="Text"></string>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <bool name="TextScaled">true</bool>
+            <float name="TextStrokeTransparency">0.5</float>
+            <token name="TextXAlignment">0</token>
+          </Properties>
+        </Item>
+        <Item class="TextLabel" referent="938">
+          <Properties>
+            <string name="Name">Line4</string>
+            <float name="BackgroundTransparency">1</float>
+            <Font name="FontFace">
+              <Family>
+                <url>rbxasset://fonts/families/GothamSSm.json</url>
+              </Family>
+              <Weight>700</Weight>
+              <Style>Normal</Style>
+            </Font>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>16</XO>
+              <YS>0</YS>
+              <YO>147</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>1</XS>
+              <XO>-32</XO>
+              <YS>0</YS>
+              <YO>24</YO>
+            </UDim2>
+            <string name="Text"></string>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <bool name="TextScaled">true</bool>
+            <float name="TextStrokeTransparency">0.5</float>
+            <token name="TextXAlignment">0</token>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Frame" referent="939">
+        <Properties>
           <string name="Name">Spectate</string>
           <Vector2 name="AnchorPoint">
             <X>0.5</X>
@@ -22181,7 +22431,7 @@ return ProfileStore</string>
           </UDim2>
           <bool name="Visible">false</bool>
         </Properties>
-        <Item class="UICorner" referent="932">
+        <Item class="UICorner" referent="940">
           <Properties>
             <string name="Name">Corner</string>
             <UDim name="CornerRadius">
@@ -22190,7 +22440,7 @@ return ProfileStore</string>
             </UDim>
           </Properties>
         </Item>
-        <Item class="TextButton" referent="933">
+        <Item class="TextButton" referent="941">
           <Properties>
             <string name="Name">Prev</string>
             <Vector2 name="AnchorPoint">
@@ -22230,7 +22480,7 @@ return ProfileStore</string>
             <bool name="TextScaled">true</bool>
             <bool name="Visible">true</bool>
           </Properties>
-          <Item class="UICorner" referent="934">
+          <Item class="UICorner" referent="942">
             <Properties>
               <string name="Name">Corner</string>
               <UDim name="CornerRadius">
@@ -22239,7 +22489,7 @@ return ProfileStore</string>
               </UDim>
             </Properties>
           </Item>
-          <Item class="UIPadding" referent="935">
+          <Item class="UIPadding" referent="943">
             <Properties>
               <string name="Name">Padding</string>
               <UDim name="PaddingBottom">
@@ -22261,7 +22511,7 @@ return ProfileStore</string>
             </Properties>
           </Item>
         </Item>
-        <Item class="TextLabel" referent="936">
+        <Item class="TextLabel" referent="944">
           <Properties>
             <string name="Name">Name</string>
             <float name="BackgroundTransparency">1</float>
@@ -22295,7 +22545,7 @@ return ProfileStore</string>
             <token name="TextXAlignment">2</token>
           </Properties>
         </Item>
-        <Item class="TextButton" referent="937">
+        <Item class="TextButton" referent="945">
           <Properties>
             <string name="Name">Next</string>
             <Vector2 name="AnchorPoint">
@@ -22335,7 +22585,7 @@ return ProfileStore</string>
             <bool name="TextScaled">true</bool>
             <bool name="Visible">true</bool>
           </Properties>
-          <Item class="UICorner" referent="938">
+          <Item class="UICorner" referent="946">
             <Properties>
               <string name="Name">Corner</string>
               <UDim name="CornerRadius">
@@ -22344,7 +22594,7 @@ return ProfileStore</string>
               </UDim>
             </Properties>
           </Item>
-          <Item class="UIPadding" referent="939">
+          <Item class="UIPadding" referent="947">
             <Properties>
               <string name="Name">Padding</string>
               <UDim name="PaddingBottom">
@@ -22368,7 +22618,7 @@ return ProfileStore</string>
         </Item>
       </Item>
     </Item>
-    <Item class="ScreenGui" referent="940">
+    <Item class="ScreenGui" referent="948">
       <Properties>
         <string name="Name">Shop</string>
         <int name="DisplayOrder">5</int>
@@ -22376,7 +22626,7 @@ return ProfileStore</string>
         <bool name="ResetOnSpawn">false</bool>
         <token name="ZIndexBehavior">1</token>
       </Properties>
-      <Item class="Frame" referent="941">
+      <Item class="Frame" referent="949">
         <Properties>
           <string name="Name">Panel</string>
           <Vector2 name="AnchorPoint">
@@ -22402,7 +22652,7 @@ return ProfileStore</string>
             <YO>0</YO>
           </UDim2>
         </Properties>
-        <Item class="UICorner" referent="942">
+        <Item class="UICorner" referent="950">
           <Properties>
             <string name="Name">Corner</string>
             <UDim name="CornerRadius">
@@ -22411,7 +22661,7 @@ return ProfileStore</string>
             </UDim>
           </Properties>
         </Item>
-        <Item class="UISizeConstraint" referent="943">
+        <Item class="UISizeConstraint" referent="951">
           <Properties>
             <string name="Name">SizeLimit</string>
             <Vector2 name="MaxSize">
@@ -22420,7 +22670,7 @@ return ProfileStore</string>
             </Vector2>
           </Properties>
         </Item>
-        <Item class="TextLabel" referent="944">
+        <Item class="TextLabel" referent="952">
           <Properties>
             <string name="Name">Title</string>
             <float name="BackgroundTransparency">1</float>
@@ -22454,7 +22704,7 @@ return ProfileStore</string>
             <token name="TextXAlignment">0</token>
           </Properties>
         </Item>
-        <Item class="TextButton" referent="945">
+        <Item class="TextButton" referent="953">
           <Properties>
             <string name="Name">Close</string>
             <Vector2 name="AnchorPoint">
@@ -22494,7 +22744,7 @@ return ProfileStore</string>
             <bool name="TextScaled">true</bool>
             <bool name="Visible">true</bool>
           </Properties>
-          <Item class="UICorner" referent="946">
+          <Item class="UICorner" referent="954">
             <Properties>
               <string name="Name">Corner</string>
               <UDim name="CornerRadius">
@@ -22503,7 +22753,7 @@ return ProfileStore</string>
               </UDim>
             </Properties>
           </Item>
-          <Item class="UIPadding" referent="947">
+          <Item class="UIPadding" referent="955">
             <Properties>
               <string name="Name">Padding</string>
               <UDim name="PaddingBottom">
@@ -22525,7 +22775,7 @@ return ProfileStore</string>
             </Properties>
           </Item>
         </Item>
-        <Item class="TextLabel" referent="948">
+        <Item class="TextLabel" referent="956">
           <Properties>
             <string name="Name">Message</string>
             <float name="BackgroundTransparency">1</float>
@@ -22559,7 +22809,7 @@ return ProfileStore</string>
             <token name="TextXAlignment">0</token>
           </Properties>
         </Item>
-        <Item class="ScrollingFrame" referent="949">
+        <Item class="ScrollingFrame" referent="957">
           <Properties>
             <string name="Name">List</string>
             <token name="AutomaticCanvasSize">2</token>
@@ -22585,7 +22835,7 @@ return ProfileStore</string>
               <YO>-96</YO>
             </UDim2>
           </Properties>
-          <Item class="UIListLayout" referent="950">
+          <Item class="UIListLayout" referent="958">
             <Properties>
               <string name="Name">Layout</string>
               <UDim name="Padding">
@@ -22596,7 +22846,7 @@ return ProfileStore</string>
             </Properties>
           </Item>
         </Item>
-        <Item class="Frame" referent="951">
+        <Item class="Frame" referent="959">
           <Properties>
             <string name="Name">Template</string>
             <Color3 name="BackgroundColor3">
@@ -22612,7 +22862,7 @@ return ProfileStore</string>
             </UDim2>
             <bool name="Visible">false</bool>
           </Properties>
-          <Item class="UICorner" referent="952">
+          <Item class="UICorner" referent="960">
             <Properties>
               <string name="Name">Corner</string>
               <UDim name="CornerRadius">
@@ -22621,7 +22871,7 @@ return ProfileStore</string>
               </UDim>
             </Properties>
           </Item>
-          <Item class="Frame" referent="953">
+          <Item class="Frame" referent="961">
             <Properties>
               <string name="Name">Swatch</string>
               <Color3 name="BackgroundColor3">
@@ -22642,7 +22892,7 @@ return ProfileStore</string>
                 <YO>44</YO>
               </UDim2>
             </Properties>
-            <Item class="UICorner" referent="954">
+            <Item class="UICorner" referent="962">
               <Properties>
                 <string name="Name">Corner</string>
                 <UDim name="CornerRadius">
@@ -22652,7 +22902,7 @@ return ProfileStore</string>
               </Properties>
             </Item>
           </Item>
-          <Item class="TextLabel" referent="955">
+          <Item class="TextLabel" referent="963">
             <Properties>
               <string name="Name">ItemName</string>
               <float name="BackgroundTransparency">1</float>
@@ -22686,7 +22936,7 @@ return ProfileStore</string>
               <token name="TextXAlignment">0</token>
             </Properties>
           </Item>
-          <Item class="TextLabel" referent="956">
+          <Item class="TextLabel" referent="964">
             <Properties>
               <string name="Name">Detail</string>
               <float name="BackgroundTransparency">1</float>
@@ -22720,7 +22970,7 @@ return ProfileStore</string>
               <token name="TextXAlignment">0</token>
             </Properties>
           </Item>
-          <Item class="TextButton" referent="957">
+          <Item class="TextButton" referent="965">
             <Properties>
               <string name="Name">Action</string>
               <Vector2 name="AnchorPoint">
@@ -22760,7 +23010,7 @@ return ProfileStore</string>
               <bool name="TextScaled">true</bool>
               <bool name="Visible">true</bool>
             </Properties>
-            <Item class="UICorner" referent="958">
+            <Item class="UICorner" referent="966">
               <Properties>
                 <string name="Name">Corner</string>
                 <UDim name="CornerRadius">
@@ -22769,7 +23019,7 @@ return ProfileStore</string>
                 </UDim>
               </Properties>
             </Item>
-            <Item class="UIPadding" referent="959">
+            <Item class="UIPadding" referent="967">
               <Properties>
                 <string name="Name">Padding</string>
                 <UDim name="PaddingBottom">
@@ -22795,19 +23045,19 @@ return ProfileStore</string>
       </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="960">
+  <Item class="StarterPlayer" referent="968">
     <Properties>
       <string name="Name">StarterPlayer</string>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="961">
+    <Item class="StarterPlayerScripts" referent="969">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="Folder" referent="962">
+      <Item class="Folder" referent="970">
         <Properties>
           <string name="Name">Client</string>
         </Properties>
-        <Item class="LocalScript" referent="963">
+        <Item class="LocalScript" referent="971">
           <Properties>
             <string name="Name">Glide</string>
             <string name="Source"><![CDATA[--!strict
@@ -22848,7 +23098,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="964">
+        <Item class="LocalScript" referent="972">
           <Properties>
             <string name="Name">Hud</string>
             <string name="Source"><![CDATA[--!strict
@@ -23018,14 +23268,7 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 	elseif kind == "Blocked" then
 		showBanner("Your raincoat blocked the hit!", Color3.fromRGB(255, 220, 40))
 	elseif kind == "Result" then
-		local coins = tonumber(a) or 0
-		if c then
-			showBanner("LAST ONE DRY! +" .. coins .. " coins", Color3.fromRGB(255, 215, 60))
-		elseif b then
-			showBanner("You survived! +" .. coins .. " coins", Color3.fromRGB(140, 240, 140))
-		else
-			showBanner("+" .. coins .. " coins. Climb higher next time!", Color3.fromRGB(200, 220, 255))
-		end
+		-- shown on the round summary panel (Summary.client)
 	end
 end)
 
@@ -23213,7 +23456,7 @@ end
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="965">
+        <Item class="LocalScript" referent="973">
           <Properties>
             <string name="Name">Invite</string>
             <string name="Source"><![CDATA[--!strict
@@ -23251,7 +23494,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="966">
+        <Item class="LocalScript" referent="974">
           <Properties>
             <string name="Name">Quests</string>
             <string name="Source"><![CDATA[--!strict
@@ -23324,7 +23567,7 @@ refresh()
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="967">
+        <Item class="LocalScript" referent="975">
           <Properties>
             <string name="Name">Sounds</string>
             <string name="Source"><![CDATA[--!strict
@@ -23406,7 +23649,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="968">
+        <Item class="LocalScript" referent="976">
           <Properties>
             <string name="Name">Spectate</string>
             <string name="Source"><![CDATA[--!strict
@@ -23488,7 +23731,79 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="969">
+        <Item class="LocalScript" referent="977">
+          <Properties>
+            <string name="Name">Summary</string>
+            <string name="Source"><![CDATA[--!strict
+-- B20-1 round summary panel. Filled from the server's ("Result", coins, survived, won, details) event and
+-- shown while the Results phase lasts. Opening it closes the Quests panel so nothing is covered.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+
+local player = Players.LocalPlayer
+local hud = player:WaitForChild("PlayerGui"):WaitForChild("HUD")
+local panel = hud:WaitForChild("Summary") :: Frame
+local title = panel:WaitForChild("Title") :: TextLabel
+local mapLabel = panel:WaitForChild("Map") :: TextLabel
+local questsPanel = hud:WaitForChild("Quests") :: Frame
+local events = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RoundEvents") :: RemoteEvent
+
+local lines: { TextLabel } = {}
+for i = 1, 4 do
+	lines[i] = panel:WaitForChild("Line" .. i) :: TextLabel
+end
+
+local scale = Instance.new("UIScale")
+scale.Parent = panel
+
+local function show()
+	questsPanel.Visible = false
+	panel.Visible = true
+	scale.Scale = 0.7
+	TweenService:Create(scale, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+end
+
+events.OnClientEvent:Connect(function(kind: string, coins: any, survived: any, won: any, details: any)
+	if kind ~= "Result" then
+		return
+	end
+	local d = if typeof(details) == "table" then details else {}
+	if won then
+		title.Text = "LAST ONE DRY!"
+		title.TextColor3 = Color3.fromRGB(255, 215, 60)
+	elseif survived then
+		title.Text = "You survived!"
+		title.TextColor3 = Color3.fromRGB(140, 240, 140)
+	else
+		title.Text = "Washed away"
+		title.TextColor3 = Color3.fromRGB(150, 200, 255)
+	end
+	local round = if d.cyclone == true then "Cyclone round"
+		elseif typeof(d.modifier) == "string" and Config.Modifiers.Kinds[d.modifier] then Config.Modifiers.Kinds[d.modifier].DisplayName
+		else "Monsoon round"
+	mapLabel.Text = (if typeof(d.map) == "string" then d.map .. "  |  " else "") .. round
+	local stages, total = tonumber(d.stages) or 0, tonumber(d.totalStages) or 0
+	lines[1].Text = string.format("Water rises survived: %d / %d", stages, total)
+	lines[2].Text = string.format("Coins: +%d", tonumber(coins) or 0)
+		.. (if (tonumber(d.bonus) or 0) > 0 then string.format("  (incl. +%d bonus)", d.bonus) else "")
+	lines[3].Text = string.format("XP: +%d", tonumber(d.xp) or 0)
+	lines[4].Text = if survived then "Great climbing!" else "Tip: climb early, the water never waits."
+	show()
+end)
+
+ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(function()
+	if ReplicatedStorage:GetAttribute("Phase") ~= "Results" then
+		panel.Visible = false
+	end
+end)
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="978">
           <Properties>
             <string name="Name">Tips</string>
             <string name="Source"><![CDATA[--!strict
@@ -23522,7 +23837,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="970">
+        <Item class="LocalScript" referent="979">
           <Properties>
             <string name="Name">Vote</string>
             <string name="Source"><![CDATA[--!strict
@@ -23584,7 +23899,7 @@ refresh()
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="971">
+        <Item class="LocalScript" referent="980">
           <Properties>
             <string name="Name">Weather</string>
             <string name="Source"><![CDATA[--!strict
@@ -23697,17 +24012,17 @@ end)
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="972">
+  <Item class="Workspace" referent="981">
     <Properties>
       <string name="Name">Workspace</string>
       <bool name="FilteringEnabled">true</bool>
       <bool name="NeedsPivotMigration">false</bool>
     </Properties>
-    <Item class="Folder" referent="973">
+    <Item class="Folder" referent="982">
       <Properties>
         <string name="Name">Town</string>
       </Properties>
-      <Item class="Part" referent="974">
+      <Item class="Part" referent="983">
         <Properties>
           <string name="Name">Ground</string>
           <bool name="Anchored">true</bool>
@@ -23727,11 +24042,11 @@ end)
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Folder" referent="975">
+      <Item class="Folder" referent="984">
         <Properties>
           <string name="Name">Walls</string>
         </Properties>
-        <Item class="Part" referent="976">
+        <Item class="Part" referent="985">
           <Properties>
             <string name="Name">WallN</string>
             <bool name="Anchored">true</bool>
@@ -23753,7 +24068,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="977">
+        <Item class="Part" referent="986">
           <Properties>
             <string name="Name">WallS</string>
             <bool name="Anchored">true</bool>
@@ -23775,7 +24090,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="978">
+        <Item class="Part" referent="987">
           <Properties>
             <string name="Name">WallW</string>
             <bool name="Anchored">true</bool>
@@ -23797,7 +24112,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="979">
+        <Item class="Part" referent="988">
           <Properties>
             <string name="Name">WallE</string>
             <bool name="Anchored">true</bool>
@@ -23820,12 +24135,12 @@ end)
           </Properties>
         </Item>
       </Item>
-      <Item class="Model" referent="980">
+      <Item class="Model" referent="989">
         <Properties>
           <string name="Name">Lobby</string>
           <bool name="NeedsPivotMigration">false</bool>
         </Properties>
-        <Item class="Part" referent="981">
+        <Item class="Part" referent="990">
           <Properties>
             <string name="Name">Floor</string>
             <bool name="Anchored">true</bool>
@@ -23845,7 +24160,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="SpawnLocation" referent="982">
+        <Item class="SpawnLocation" referent="991">
           <Properties>
             <string name="Name">Spawn</string>
             <bool name="Anchored">true</bool>
@@ -23866,7 +24181,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="983">
+        <Item class="Part" referent="992">
           <Properties>
             <string name="Name">RailN</string>
             <bool name="Anchored">true</bool>
@@ -23887,7 +24202,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="984">
+        <Item class="Part" referent="993">
           <Properties>
             <string name="Name">RailS</string>
             <bool name="Anchored">true</bool>
@@ -23908,7 +24223,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="985">
+        <Item class="Part" referent="994">
           <Properties>
             <string name="Name">RailW1</string>
             <bool name="Anchored">true</bool>
@@ -23929,7 +24244,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="986">
+        <Item class="Part" referent="995">
           <Properties>
             <string name="Name">RailW2</string>
             <bool name="Anchored">true</bool>
@@ -23950,7 +24265,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="987">
+        <Item class="Part" referent="996">
           <Properties>
             <string name="Name">RailE</string>
             <bool name="Anchored">true</bool>
@@ -23971,7 +24286,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="988">
+        <Item class="Part" referent="997">
           <Properties>
             <string name="Name">Board</string>
             <bool name="Anchored">true</bool>
@@ -23991,7 +24306,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="989">
+        <Item class="Part" referent="998">
           <Properties>
             <string name="Name">WeeklyBoard</string>
             <bool name="Anchored">true</bool>
@@ -24011,12 +24326,12 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Model" referent="990">
+        <Item class="Model" referent="999">
           <Properties>
             <string name="Name">SkyPath</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="991">
+          <Item class="Part" referent="1000">
             <Properties>
               <string name="Name">Step01</string>
               <bool name="Anchored">true</bool>
@@ -24036,7 +24351,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="992">
+          <Item class="Part" referent="1001">
             <Properties>
               <string name="Name">Step02</string>
               <bool name="Anchored">true</bool>
@@ -24056,7 +24371,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="993">
+          <Item class="Part" referent="1002">
             <Properties>
               <string name="Name">Step03</string>
               <bool name="Anchored">true</bool>
@@ -24076,7 +24391,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="994">
+          <Item class="Part" referent="1003">
             <Properties>
               <string name="Name">Step04</string>
               <bool name="Anchored">true</bool>
@@ -24096,7 +24411,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="995">
+          <Item class="Part" referent="1004">
             <Properties>
               <string name="Name">Step05</string>
               <bool name="Anchored">true</bool>
@@ -24116,7 +24431,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="996">
+          <Item class="Part" referent="1005">
             <Properties>
               <string name="Name">Step06</string>
               <bool name="Anchored">true</bool>
@@ -24136,7 +24451,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="997">
+          <Item class="Part" referent="1006">
             <Properties>
               <string name="Name">Step07</string>
               <bool name="Anchored">true</bool>
@@ -24156,7 +24471,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="998">
+          <Item class="Part" referent="1007">
             <Properties>
               <string name="Name">Step08</string>
               <bool name="Anchored">true</bool>
@@ -24176,7 +24491,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="999">
+          <Item class="Part" referent="1008">
             <Properties>
               <string name="Name">Step09</string>
               <bool name="Anchored">true</bool>
@@ -24196,7 +24511,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1000">
+          <Item class="Part" referent="1009">
             <Properties>
               <string name="Name">Goal</string>
               <bool name="Anchored">true</bool>
@@ -24217,7 +24532,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1001">
+          <Item class="Part" referent="1010">
             <Properties>
               <string name="Name">Sign</string>
               <bool name="Anchored">true</bool>

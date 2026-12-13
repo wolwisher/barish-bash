@@ -254,8 +254,18 @@ local function playRound()
 			if player:GetAttribute("Pass_DoubleCoins") == true then
 				coins *= Config.Monetization.CoinMultiplier -- for the result banner
 			end
-			if events then -- the result banner first; quest and level banners queue after it
-				events:FireClient(player, "Result", coins, survived, survived and lastStanding)
+			local L = Config.Levels
+			local xp = Rules.RoundXP(L.PerRound, L.PerStage, L.SurvivedBonus, stagesSurvived, survived)
+			if events then -- the result first; quest and level banners queue after it
+				events:FireClient(player, "Result", coins, survived, survived and lastStanding, {
+					stages = stagesSurvived,
+					totalStages = #stages,
+					xp = xp,
+					map = ReplicatedStorage:GetAttribute("Map"),
+					cyclone = cyclone,
+					modifier = modifierId,
+					bonus = if survived and modifier then modifier.Bonus else 0,
+				})
 			end
 			DataService.RecordRound(player, survived, survived)
 			-- B14-1 quests
@@ -283,8 +293,7 @@ local function playRound()
 				ProgressService.AddWin(player)
 			end
 			-- B11-2 XP and levels.
-			local L = Config.Levels
-			local newLevel = DataService.AddXP(player, Rules.RoundXP(L.PerRound, L.PerStage, L.SurvivedBonus, stagesSurvived, survived))
+			local newLevel = DataService.AddXP(player, xp)
 			if newLevel and events then
 				events:FireClient(player, "LevelUp", newLevel)
 			end

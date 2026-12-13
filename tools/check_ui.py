@@ -45,6 +45,8 @@ NEVER_TOGETHER = {
         ("Tip", "Vote"), ("Tip", "Spectate"), ("Tip", "InviteButton"),  # Tip only while alive in a round
         ("Vote", "Spectate"), ("InviteButton", "Spectate"),            # Spectate only in a round
         ("Quests", "Effect"), ("Quests", "Tip"), ("Quests", "Spectate"),  # player-opened panel on top
+        ("Summary", "Effect"), ("Summary", "Tip"), ("Summary", "Vote"), ("Summary", "Spectate"),  # Summary only in Results
+        ("Summary", "Quests"),         # Summary.client closes the Quests panel when it opens
     ]
 }
 hud_path = os.path.join(root, "HUD.model.json")

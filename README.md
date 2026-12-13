@@ -40,6 +40,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B17-1** Sky Path: a short obby off the west side of the lobby. The gold Goal pays 30 coins once a day (and counts for a quest). Falling off just puts you back on the lobby.
 - **B18-1** Sound hooks: rain loop, thunder, wind, hail, warning, splash, coins, level up, power-up, click. Silent until audio ids are pasted into `Config.Sounds`.
 - **B19-1** INVITE button (Roblox invite prompt; hidden during rounds and where invites aren't allowed).
+- **B20-1** Round summary panel after each round: result, map and round type, water rises survived, coins (with any bonus) and XP.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

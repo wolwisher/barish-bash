@@ -2279,6 +2279,309 @@
    ]
   },
   {
+   "name": "Summary",
+   "className": "Frame",
+   "properties": {
+    "AnchorPoint": {
+     "Vector2": [
+      0.5,
+      0.5
+     ]
+    },
+    "Position": {
+     "UDim2": [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.5,
+       52
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       300
+      ],
+      [
+       0,
+       180
+      ]
+     ]
+    },
+    "Visible": false,
+    "BackgroundColor3": [
+     0.08,
+     0.1,
+     0.16
+    ],
+    "BackgroundTransparency": 0.08
+   },
+   "children": [
+    {
+     "name": "Corner",
+     "className": "UICorner",
+     "properties": {
+      "CornerRadius": {
+       "UDim": [
+        0,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "name": "Title",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         10
+        ],
+        [
+         0,
+         8
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -20
+        ],
+        [
+         0,
+         34
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamBlack",
+      "Text": "You survived!",
+      "TextScaled": true,
+      "TextXAlignment": "Center",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Map",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         10
+        ],
+        [
+         0,
+         42
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -20
+        ],
+        [
+         0,
+         20
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamMedium",
+      "Text": "Monsoon Town",
+      "TextScaled": true,
+      "TextXAlignment": "Center",
+      "TextColor3": [
+       0.7,
+       0.8,
+       0.95
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Line1",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         16
+        ],
+        [
+         0,
+         66
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -32
+        ],
+        [
+         0,
+         24
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamBold",
+      "Text": "",
+      "TextScaled": true,
+      "TextXAlignment": "Left",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Line2",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         16
+        ],
+        [
+         0,
+         93
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -32
+        ],
+        [
+         0,
+         24
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamBold",
+      "Text": "",
+      "TextScaled": true,
+      "TextXAlignment": "Left",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Line3",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         16
+        ],
+        [
+         0,
+         120
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -32
+        ],
+        [
+         0,
+         24
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamBold",
+      "Text": "",
+      "TextScaled": true,
+      "TextXAlignment": "Left",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Line4",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         16
+        ],
+        [
+         0,
+         147
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -32
+        ],
+        [
+         0,
+         24
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamBold",
+      "Text": "",
+      "TextScaled": true,
+      "TextXAlignment": "Left",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    }
+   ]
+  },
+  {
    "name": "Spectate",
    "className": "Frame",
    "properties": {

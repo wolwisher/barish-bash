@@ -58,8 +58,8 @@ Config.Hazards = {
 -- may set the time of day, and pays survivors a bonus.
 Config.Modifiers = {
 	Chance = 0.45,
-	Order = { "NightStorm", "HailDay", "WindyDay" },
-	Weights = { NightStorm = 40, HailDay = 30, WindyDay = 30 } :: { [string]: number },
+	Order = { "NightStorm", "HailDay", "WindyDay", "FlashFlood" },
+	Weights = { NightStorm = 30, HailDay = 25, WindyDay = 25, FlashFlood = 20 } :: { [string]: number },
 	Kinds = {
 		NightStorm = {
 			DisplayName = "Night Storm",
@@ -86,6 +86,17 @@ Config.Modifiers = {
 			GustScale = 1.25,
 			Bonus = 10,
 		},
+		-- B35-1 the river bursts its banks: every rise comes sooner, but fewer hazards fall.
+		FlashFlood = {
+			DisplayName = "Flash Flood",
+			Banner = "FLASH FLOOD! The water rises sooner. Climb fast!",
+			HazardWeights = { Lightning = 40, Hail = 25, Gust = 20, Signboard = 15 },
+			GapScale = 1.2,
+			GustScale = 1,
+			FloodTimeScale = 0.75,
+			WaterColor = Color3.fromRGB(125, 100, 65), -- muddy river water
+			Bonus = 15,
+		},
 	} :: {
 		[string]: {
 			DisplayName: string,
@@ -94,6 +105,8 @@ Config.Modifiers = {
 			GapScale: number,
 			ClockTime: number?,
 			GustScale: number,
+			FloodTimeScale: number?,
+			WaterColor: Color3?,
 			Bonus: number,
 		},
 	},

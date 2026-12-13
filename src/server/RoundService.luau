@@ -148,7 +148,6 @@ end
 local function playRound()
 	local cyclone = forceCyclone or rng:NextNumber() < Config.Cyclone.Chance
 	forceCyclone = false
-	local stages = Rules.PlanStages(F.Stages, cyclone, Config.Cyclone.TimeScale, Config.Cyclone.ExtraLevel)
 	ReplicatedStorage:SetAttribute("Cyclone", cyclone)
 	-- B15-1 round modifier (never on top of a cyclone).
 	local modifierId: string? = forceModifier
@@ -161,6 +160,9 @@ local function playRound()
 	if modifier and modifier.ClockTime then
 		Lighting.ClockTime = modifier.ClockTime
 	end
+	local stages = if modifier and modifier.FloodTimeScale -- B35-1 Flash Flood: rises come sooner
+		then Rules.PlanStages(F.Stages, true, modifier.FloodTimeScale, 0)
+		else Rules.PlanStages(F.Stages, cyclone, Config.Cyclone.TimeScale, Config.Cyclone.ExtraLevel)
 	ReplicatedStorage:SetAttribute("RoundNumber", (tonumber(ReplicatedStorage:GetAttribute("RoundNumber")) or 0) + 1)
 
 	table.clear(entries)
@@ -188,7 +190,7 @@ local function playRound()
 
 	roundActive = true
 	setPhase("Round", R.RoundSeconds)
-	FloodService.Begin(stages)
+	FloodService.Begin(stages, if modifier then modifier.WaterColor else nil)
 	RaftService.Spawn(MapService.Arena()) -- B25-1
 	fireAll(
 		"Banner",

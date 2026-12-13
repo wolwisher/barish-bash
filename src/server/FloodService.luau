@@ -61,8 +61,10 @@ function FloodService.StagesDone(): number
 	return done
 end
 
-function FloodService.Begin(roundStages: { Rules.Stage })
+-- waterColor: a round's own water colour (B35-1 Flash Flood is muddy); the default otherwise.
+function FloodService.Begin(roundStages: { Rules.Stage }, waterColor: Color3?)
 	FloodService.Drain()
+	workspace.Terrain.WaterColor = waterColor or F.WaterColor
 	stages = roundStages
 	startedAt = os.clock()
 	stepConnection = RunService.Heartbeat:Connect(function()

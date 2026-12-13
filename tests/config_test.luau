@@ -66,6 +66,14 @@ for id, mod in Config.Modifiers.Kinds do
 	check("modifier " .. id .. " gust scale", mod.GustScale > 0)
 	check("modifier " .. id .. " clock", mod.ClockTime == nil or (mod.ClockTime >= 0 and mod.ClockTime < 24))
 	check("modifier " .. id .. " bonus", mod.Bonus >= 0)
+	if mod.FloodTimeScale then
+		local scale = mod.FloodTimeScale
+		check("modifier " .. id .. " flood scale", scale > 0.4 and scale < 1)
+		local last = Config.Flood.Stages[#Config.Flood.Stages]
+		check("modifier " .. id .. " last rise inside the round", last.Time * scale + Config.Flood.RiseSeconds < Config.Round.RoundSeconds)
+		local first = Config.Flood.Stages[1]
+		check("modifier " .. id .. " first rise after the drop", first.Time * scale > Config.Flood.WarningSeconds)
+	end
 end
 
 -- Maps

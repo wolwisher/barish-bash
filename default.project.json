@@ -20,6 +20,7 @@
         "$className": "Folder",
         "SkipIntermission": { "$className": "BindableEvent" },
         "ForceCyclone": { "$className": "BindableEvent" },
+        "ForceModifier": { "$className": "BindableEvent" },
         "RunSelfTest": { "$className": "BindableEvent" }
       }
     },

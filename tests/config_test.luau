@@ -1,0 +1,105 @@
+-- Barish Bash! Config consistency checks (run with: python3 tools/test_config.py path/to/luau).
+-- `Config` is provided by tools/test_config.py.
+local passed, failed = 0, 0
+local function check(name: string, ok: boolean)
+	if ok then
+		passed += 1
+	else
+		failed += 1
+		print("FAIL " .. name)
+	end
+end
+
+local function orderMatches(name: string, order: { string }, list: { [string]: any })
+	local seen = {}
+	for _, id in order do
+		check(name .. " order entry " .. id .. " exists", list[id] ~= nil)
+		check(name .. " order entry " .. id .. " unique", not seen[id])
+		seen[id] = true
+	end
+	for id in list do
+		check(name .. " " .. id .. " is in Order", seen[id] == true)
+	end
+end
+
+local function weightsOk(name: string, weights: { [string]: number }, order: { string })
+	local total = 0
+	for id, w in weights do
+		check(name .. " weight " .. id .. " is a known id", table.find(order, id) ~= nil)
+		check(name .. " weight " .. id .. " >= 0", w >= 0)
+		total += w
+	end
+	check(name .. " weights add up to more than 0", total > 0)
+end
+
+-- Hazards
+weightsOk("Hazards", Config.Hazards.Weights, Config.Hazards.Order)
+for _, id in Config.Hazards.Order do
+	check("hazard " .. id .. " has settings", Config.Hazards[id] ~= nil)
+end
+check("hazard gaps", Config.Hazards.MinGap > 0 and Config.Hazards.MaxGap >= Config.Hazards.MinGap)
+
+-- Flood
+local last = -math.huge
+local lastLevel = Config.Flood.StartLevel
+for i, stage in Config.Flood.Stages do
+	check("flood stage " .. i .. " later than the one before", stage.Time > last)
+	check("flood stage " .. i .. " higher than the one before", stage.Level > lastLevel)
+	check("flood stage " .. i .. " ends before the round", stage.Time + Config.Flood.RiseSeconds <= Config.Round.RoundSeconds)
+	last, lastLevel = stage.Time + Config.Flood.RiseSeconds, stage.Level
+end
+
+-- Power-ups
+orderMatches("PowerUps", Config.PowerUps.Order, Config.PowerUps.Kinds)
+weightsOk("PowerUps", Config.PowerUps.Weights, Config.PowerUps.Order)
+for id, def in Config.PowerUps.Kinds do
+	check("power-up " .. id .. " lasts", def.Seconds > 0)
+end
+
+-- Modifiers
+orderMatches("Modifiers", Config.Modifiers.Order, Config.Modifiers.Kinds)
+weightsOk("Modifiers", Config.Modifiers.Weights, Config.Modifiers.Order)
+check("modifier chance in 0..1", Config.Modifiers.Chance >= 0 and Config.Modifiers.Chance <= 1)
+for id, mod in Config.Modifiers.Kinds do
+	weightsOk("Modifier " .. id .. " hazards", mod.HazardWeights, Config.Hazards.Order)
+	check("modifier " .. id .. " gap scale", mod.GapScale > 0)
+	check("modifier " .. id .. " gust scale", mod.GustScale > 0)
+	check("modifier " .. id .. " clock", mod.ClockTime == nil or (mod.ClockTime >= 0 and mod.ClockTime < 24))
+	check("modifier " .. id .. " bonus", mod.Bonus >= 0)
+end
+
+-- Maps
+check("default map is listed", table.find(Config.Maps.Order, Config.Maps.Default) ~= nil)
+for _, id in Config.Maps.Order do
+	check("map " .. id .. " has a display name", typeof(Config.Maps.Display[id]) == "string")
+end
+check("vote closes inside the lobby", Config.Maps.VoteCloseSeconds < Config.Round.IntermissionSeconds)
+check("at most 3 vote buttons", #Config.Maps.Order <= 3)
+
+-- Quests
+local ids = {}
+local stats = { Rounds = true, Survived = true, Stages = true, PowerUps = true, Blocked = true, Votes = true }
+for _, q in Config.Quests.Pool do
+	check("quest " .. q.Id .. " unique", not ids[q.Id])
+	ids[q.Id] = true
+	check("quest " .. q.Id .. " stat is counted", stats[q.Stat] == true)
+	check("quest " .. q.Id .. " goal", q.Goal >= 1)
+	check("quest " .. q.Id .. " coins", q.Coins > 0)
+end
+check("enough quests for a day", #Config.Quests.Pool >= Config.Quests.PerDay)
+check("quest panel has rows for a day", Config.Quests.PerDay <= 3)
+
+-- Shop
+orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)
+check("default umbrella is free", Config.Shop.Umbrellas[Config.Shop.DefaultUmbrella].Price == 0)
+for id, u in Config.Shop.Umbrellas do
+	check("umbrella " .. id .. " level within max", (u.Level or 1) <= Config.Levels.MaxLevel)
+	check("umbrella " .. id .. " falls", u.FallSpeed > 0)
+end
+orderMatches("Trails", Config.Shop.TrailOrder, Config.Shop.Trails)
+check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
+
+print(string.format("config: %d passed, %d failed", passed, failed))
+if failed > 0 then
+	error("config tests failed")
+end

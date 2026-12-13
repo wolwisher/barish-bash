@@ -52,6 +52,51 @@ Config.Hazards = {
 	Gust = { Seconds = 4, Speed = 26 }, -- sideways push, studs/s, applied by each client
 }
 
+-- B15-1 round modifiers: a non-cyclone round may get one. It changes which hazards come and how often,
+-- may set the time of day, and pays survivors a bonus.
+Config.Modifiers = {
+	Chance = 0.45,
+	Order = { "NightStorm", "HailDay", "WindyDay" },
+	Weights = { NightStorm = 40, HailDay = 30, WindyDay = 30 } :: { [string]: number },
+	Kinds = {
+		NightStorm = {
+			DisplayName = "Night Storm",
+			Banner = "NIGHT STORM! Lightning strikes more often.",
+			HazardWeights = { Lightning = 80, Hail = 10, Gust = 10 },
+			GapScale = 0.8,
+			ClockTime = 0.5,
+			GustScale = 1,
+			Bonus = 15,
+		},
+		HailDay = {
+			DisplayName = "Hail Day",
+			Banner = "HAIL DAY! Watch the sky for ice.",
+			HazardWeights = { Lightning = 15, Hail = 70, Gust = 15 },
+			GapScale = 0.85,
+			GustScale = 1,
+			Bonus = 10,
+		},
+		WindyDay = {
+			DisplayName = "Windy Day",
+			Banner = "WINDY DAY! Strong gusts. Hold on to your umbrella!",
+			HazardWeights = { Lightning = 20, Hail = 20, Gust = 60 },
+			GapScale = 0.8,
+			GustScale = 1.25,
+			Bonus = 10,
+		},
+	} :: {
+		[string]: {
+			DisplayName: string,
+			Banner: string,
+			HazardWeights: { [string]: number },
+			GapScale: number,
+			ClockTime: number?,
+			GustScale: number,
+			Bonus: number,
+		},
+	},
+}
+
 -- B5: rewards
 Config.Rewards = {
 	PerStageSurvived = 5,

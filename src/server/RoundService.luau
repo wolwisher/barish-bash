@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
@@ -32,6 +33,8 @@ local entries: { [Player]: Entry } = {}
 local roundActive = false
 local skipIntermission = false
 local forceCyclone = false
+local forceModifier: string? = nil
+local dayClockTime = Lighting.ClockTime
 local rng = Random.new()
 
 local function fireAll(...: any)
@@ -140,6 +143,17 @@ local function playRound()
 	forceCyclone = false
 	local stages = Rules.PlanStages(F.Stages, cyclone, Config.Cyclone.TimeScale, Config.Cyclone.ExtraLevel)
 	ReplicatedStorage:SetAttribute("Cyclone", cyclone)
+	-- B15-1 round modifier (never on top of a cyclone).
+	local modifierId: string? = forceModifier
+	forceModifier = nil
+	if not modifierId and not cyclone and rng:NextNumber() < Config.Modifiers.Chance then
+		modifierId = Rules.WeightedPick(Config.Modifiers.Weights, Config.Modifiers.Order, rng:NextNumber())
+	end
+	local modifier = if modifierId then Config.Modifiers.Kinds[modifierId] else nil
+	ReplicatedStorage:SetAttribute("Modifier", if modifier then modifierId else nil)
+	if modifier and modifier.ClockTime then
+		Lighting.ClockTime = modifier.ClockTime
+	end
 	ReplicatedStorage:SetAttribute("RoundNumber", (tonumber(ReplicatedStorage:GetAttribute("RoundNumber")) or 0) + 1)
 
 	table.clear(entries)
@@ -168,7 +182,12 @@ local function playRound()
 	roundActive = true
 	setPhase("Round", R.RoundSeconds)
 	FloodService.Begin(stages)
-	fireAll("Banner", if cyclone then "CYCLONE ROUND! Water rises faster. Double coins!" else "The monsoon is here! Stay dry!")
+	fireAll(
+		"Banner",
+		if cyclone then "CYCLONE ROUND! Water rises faster. Double coins!"
+			elseif modifier then modifier.Banner
+			else "The monsoon is here! Stay dry!"
+	)
 	task.spawn(PowerUpService.Run, {
 		active = function()
 			return roundActive
@@ -227,6 +246,9 @@ local function playRound()
 			local survived = e.alive
 			local stagesSurvived = if survived then stagesDone else e.stages
 			local coins = Rules.Reward(Config.Rewards, stagesSurvived, survived, survived and lastStanding, cyclone)
+			if survived and modifier then
+				coins += modifier.Bonus
+			end
 			DataService.AddCoins(player, coins, "Round")
 			if player:GetAttribute("Pass_DoubleCoins") == true then
 				coins *= Config.Monetization.CoinMultiplier -- for the result banner
@@ -268,6 +290,8 @@ local function results()
 	task.wait(R.ResultsSeconds)
 	FloodService.Drain()
 	HazardService.Clear()
+	ReplicatedStorage:SetAttribute("Modifier", nil)
+	Lighting.ClockTime = dayClockTime
 	PowerUpService.Clear()
 	-- Everyone back to the lobby.
 	for player in entries do
@@ -297,6 +321,16 @@ function RoundService.Start()
 		if skip and skip:IsA("BindableEvent") then
 			skip.Event:Connect(function()
 				skipIntermission = true
+			end)
+		end
+		local modifierEvent = debugFolder:FindFirstChild("ForceModifier")
+		if modifierEvent and modifierEvent:IsA("BindableEvent") then
+			-- ServerStorage.Debug.ForceModifier:Fire("NightStorm")
+			modifierEvent.Event:Connect(function(id: any)
+				if typeof(id) == "string" and Config.Modifiers.Kinds[id] then
+					forceModifier = id
+					skipIntermission = true
+				end
 			end)
 		end
 		local cyclone = debugFolder:FindFirstChild("ForceCyclone")

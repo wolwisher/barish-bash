@@ -186,7 +186,8 @@ local function gust(_round: Round)
 	local G = H.Gust
 	local angle = rng:NextNumber(0, math.pi * 2)
 	local direction = Vector3.new(math.cos(angle), 0, math.sin(angle))
-	fire("Hazard", "Gust", direction, G.Seconds, G.Speed)
+	local mod = Config.Modifiers.Kinds[ReplicatedStorage:GetAttribute("Modifier") :: any]
+	fire("Hazard", "Gust", direction, G.Seconds, G.Speed * (if mod then mod.GustScale else 1))
 	task.wait(G.Seconds)
 end
 
@@ -196,11 +197,13 @@ local RUN: { [string]: (Round) -> () } = { Lightning = lightning, Hail = hail, G
 function HazardService.Run(round: Round)
 	task.wait(H.FirstAfter)
 	while round.active() do
-		local name = Rules.WeightedPick(H.Weights, H.Order, rng:NextNumber())
+		-- B15-1: a round modifier changes the hazard mix and the gaps.
+		local mod = Config.Modifiers.Kinds[ReplicatedStorage:GetAttribute("Modifier") :: any]
+		local name = Rules.WeightedPick(if mod then mod.HazardWeights else H.Weights, H.Order, rng:NextNumber())
 		xpcall(RUN[name], function(err)
 			warn("[Hazard] " .. name .. " failed: " .. tostring(err) .. "\n" .. debug.traceback())
 		end, round)
-		local gap = rng:NextNumber(H.MinGap, H.MaxGap)
+		local gap = rng:NextNumber(H.MinGap, H.MaxGap) * (if mod then mod.GapScale else 1)
 		local until_ = os.clock() + gap
 		while round.active() and os.clock() < until_ do
 			task.wait(0.5)

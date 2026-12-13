@@ -11,7 +11,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 | `ReplicatedStorage.Shared` | `src/shared` | `Config` (every number) and `Rules` (pure round, water, damage, reward rules) |
 | `ReplicatedStorage.Remotes` | project file | `RoundEvents` (server → clients), `ShopRequest` |
 | `ServerScriptService.Server` | `src/server` | `RoundService`, `FloodService`, `HazardService`, `DataService`, `ShopService`, `CosmeticService` |
-| `ServerStorage.Debug` | project file | `SkipIntermission`, `ForceCyclone` |
+| `ServerStorage.Debug` | project file | `SkipIntermission`, `ForceCyclone`, `ForceModifier`, `RunSelfTest` |
 | `StarterPlayer.StarterPlayerScripts.Client` | `src/client` | HUD and shop, weather, glide, spectate |
 | `StarterGui.HUD` / `Shop` | `src/gui` (made by `tools/gen_gui.py`) | Layouts |
 | `Workspace.Town` | `src/map/Town.model.json` (made by `tools/gen_town.py`) | 36 buildings, 4 towers, lobby, edge walls |
@@ -35,6 +35,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B13-1** Three maps (Monsoon Town, Old Bazaar, Riverside) in ServerStorage.Maps. Vote buttons appear on the right during the lobby; the winning map is loaded into Workspace.Arena 3 s before the round.
 - **B14-1** Daily quests: 3 a day per player (play rounds, survive, stay dry through rises, grab power-ups, block a hit, vote). Coins are paid the moment one is done. QUESTS button on the HUD.
 - **B10-3** Paper Boat power-up: 8 s of no flood damage, with a paper boat welded around your feet.
+- **B15-1** Round modifiers: some normal rounds become a Night Storm (dark, more lightning), Hail Day or Windy Day (stronger gusts). Survivors get a small bonus.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.
 
@@ -49,6 +50,7 @@ game.ServerStorage.Debug.SkipIntermission:Fire()
 
 ```lua
 game.ServerStorage.Debug.ForceCyclone:Fire()
+game.ServerStorage.Debug.ForceModifier:Fire("NightStorm") -- or "HailDay", "WindyDay"
 ```
 
 ```lua

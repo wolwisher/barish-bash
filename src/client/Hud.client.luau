@@ -59,7 +59,8 @@ local function refreshTop()
 			else "Grab an umbrella in the SHOP!"
 	elseif phase == "Round" then
 		local cyclone = ReplicatedStorage:GetAttribute("Cyclone") == true
-		phaseLabel.Text = (if cyclone then "CYCLONE " else "Storm ") .. clock(left) .. "  |  " .. num("Alive") .. " dry"
+		local mod = Config.Modifiers.Kinds[ReplicatedStorage:GetAttribute("Modifier") :: any]
+		phaseLabel.Text = (if cyclone then "CYCLONE " elseif mod then mod.DisplayName .. " " else "Storm ") .. clock(left) .. "  |  " .. num("Alive") .. " dry"
 		local info = string.format("Water %d", math.floor(num("WaterLevel")))
 		if roundStartedAt then
 			local stages = Rules.PlanStages(Config.Flood.Stages, cyclone, Config.Cyclone.TimeScale, Config.Cyclone.ExtraLevel)

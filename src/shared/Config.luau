@@ -45,13 +45,16 @@ Config.Hazards = {
 	FirstAfter = 12,
 	MinGap = 15,
 	MaxGap = 25,
-	Weights = { Lightning = 45, Hail = 25, Gust = 15, Signboard = 15 } :: { [string]: number },
-	Order = { "Lightning", "Hail", "Gust", "Signboard" },
+	Weights = { Lightning = 42, Hail = 23, Gust = 13, Signboard = 12, Whirlpool = 10 } :: { [string]: number },
+	Order = { "Lightning", "Hail", "Gust", "Signboard", "Whirlpool" },
 	Lightning = { Strikes = 3, WarnSeconds = 3, Radius = 9, Damage = 70 },
 	Hail = { Stones = 18, Seconds = 6, Damage = 20, Radius = 3, Size = 1.6 },
 	Gust = { Seconds = 4, Speed = 26 }, -- sideways push, studs/s, applied by each client
 	-- B31-1 a sign flies across the roofs through a player's position (red line warns first)
 	Signboard = { WarnSeconds = 2, Seconds = 3, Distance = 130, Width = 8, Height = 5, Damage = 30 },
+	-- B49-1 a whirlpool opens in the flooded streets: swimmers within Radius are dragged in (each client applies
+	-- the pull), and the inner ring hurts. Needs water: before the first rise a gust comes instead.
+	Whirlpool = { Seconds = 8, Radius = 16, InnerRadius = 5, Pull = 14, Damage = 25, MinDepth = 2 },
 }
 
 -- B15-1 round modifiers: a non-cyclone round may get one. It changes which hazards come and how often,
@@ -90,7 +93,7 @@ Config.Modifiers = {
 		FlashFlood = {
 			DisplayName = "Flash Flood",
 			Banner = "FLASH FLOOD! The water rises sooner. Climb fast!",
-			HazardWeights = { Lightning = 40, Hail = 25, Gust = 20, Signboard = 15 },
+			HazardWeights = { Lightning = 35, Hail = 20, Gust = 15, Signboard = 10, Whirlpool = 20 },
 			GapScale = 1.2,
 			GustScale = 1,
 			FloodTimeScale = 0.75,

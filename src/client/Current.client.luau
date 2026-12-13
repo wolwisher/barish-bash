@@ -15,6 +15,21 @@ local C = Config.River
 
 local player = Players.LocalPlayer
 local rng = Random.new()
+local events = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RoundEvents") :: RemoteEvent
+
+-- B49-1 whirlpools: ("Hazard", "Whirlpool", centre, radius, seconds, pull)
+type Whirl = { center: Vector3, radius: number, pull: number, ends: number }
+local whirls: { Whirl } = {}
+events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: any, e: any)
+	if kind == "Hazard" and a == "Whirlpool" and typeof(b) == "Vector3" then
+		table.insert(whirls, {
+			center = b,
+			radius = tonumber(c) or Config.Hazards.Whirlpool.Radius,
+			pull = tonumber(e) or Config.Hazards.Whirlpool.Pull,
+			ends = os.clock() + (tonumber(d) or Config.Hazards.Whirlpool.Seconds),
+		})
+	end
+end)
 
 local foamFolder = Instance.new("Folder")
 foamFolder.Name = "RiverFoam"
@@ -107,6 +122,25 @@ RunService.Heartbeat:Connect(function(dt: number)
 		return
 	end
 	local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
+	-- whirlpools first: they win over the river
+	local now = os.clock()
+	for i = #whirls, 1, -1 do
+		if now > whirls[i].ends then
+			table.remove(whirls, i)
+		end
+	end
+	if feet < waterY then
+		for _, w in whirls do
+			local vx, vz = Rules.WhirlPull(root.Position.X - w.center.X, root.Position.Z - w.center.Z, w.radius, w.pull)
+			if vx ~= 0 or vz ~= 0 then
+				local v = root.AssemblyLinearVelocity
+				local target = humanoid.MoveDirection * humanoid.WalkSpeed + Vector3.new(vx, 0, vz)
+				local horizontal = Vector3.new(v.X, 0, v.Z):Lerp(target, C.Blend)
+				root.AssemblyLinearVelocity = Vector3.new(horizontal.X, v.Y, horizontal.Z)
+				return
+			end
+		end
+	end
 	for _, river in rivers() do
 		local p, c = root.Position, river.Position
 		if Rules.InCurrent(p.X, p.Z, feet, waterY, c.X, c.Z, river.Size.X / 2, river.Size.Z / 2) then

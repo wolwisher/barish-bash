@@ -38,6 +38,10 @@ for _, id in Config.Hazards.Order do
 	check("hazard " .. id .. " has settings", Config.Hazards[id] ~= nil)
 end
 check("hazard gaps", Config.Hazards.MinGap > 0 and Config.Hazards.MaxGap >= Config.Hazards.MinGap)
+local W = Config.Hazards.Whirlpool
+check("whirlpool inner ring inside it", W.InnerRadius > 0 and W.InnerRadius < W.Radius)
+check("whirlpool pull is escapable (walk speed 16)", W.Pull > 0 and W.Pull < 16)
+check("whirlpool ends before the next hazard", W.Seconds < Config.Hazards.MinGap)
 
 -- Flood
 local last = -math.huge

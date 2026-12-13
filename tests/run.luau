@@ -188,6 +188,16 @@ do
 end
 
 do
+	local vx, vz = Rules.WhirlPull(10, 0, 16, 14)
+	check("whirl: pulls inward", vx < 0)
+	check("whirl: swirls sideways", vz > 0)
+	local ox, oz = Rules.WhirlPull(20, 0, 16, 14)
+	check("whirl: nothing outside", ox == 0 and oz == 0)
+	local nearX = Rules.WhirlPull(2, 0, 16, 14)
+	check("whirl: stronger near the middle", math.abs(nearX) > math.abs(vx))
+end
+
+do
 	local rods = { 10, 10, -10, -10 }
 	check("rod: near the first", Rules.NearestRod(12, 9, rods, 5) == 1)
 	check("rod: near the second", Rules.NearestRod(-8, -11, rods, 5) == 2)

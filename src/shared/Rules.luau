@@ -359,4 +359,17 @@ function Rules.NearestRod(x: number, z: number, rods: { number }, radius: number
 	return best
 end
 
+-- B49-1 whirlpool pull on a swimmer at offset (dx, dz) from the centre: inward (stronger near the middle) plus a
+-- sideways swirl. Returns the velocity (vx, vz); zero outside the radius or right at the centre.
+function Rules.WhirlPull(dx: number, dz: number, radius: number, strength: number): (number, number)
+	local d = math.sqrt(dx * dx + dz * dz)
+	if d > radius or d < 0.5 then
+		return 0, 0
+	end
+	local inward = strength * (0.4 + 0.6 * (1 - d / radius))
+	local swirl = strength * 0.5
+	local ux, uz = dx / d, dz / d
+	return -ux * inward - uz * swirl, -uz * inward + ux * swirl
+end
+
 return Rules

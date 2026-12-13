@@ -320,7 +320,72 @@ local function signboard(round: Round)
 	board:Destroy()
 end
 
-local RUN: { [string]: (Round) -> () } = { Lightning = lightning, Hail = hail, Gust = gust, Signboard = signboard }
+--------------------------------------------------------------------------------
+-- Whirlpool (B49-1): a swirl in the flooded streets. Clients drag their own swimmer in (Current.client); the
+-- server hurts swimmers in the inner ring. Only where the water is at least MinDepth deep.
+--------------------------------------------------------------------------------
+
+local function whirlpool(round: Round)
+	local W = H.Whirlpool
+	local level = round.waterLevel()
+	local spot: Vector3? = nil
+	for _ = 1, 30 do
+		local x, z = rng:NextNumber(-100, 100), rng:NextNumber(-100, 100)
+		if surfaceBelow(x, z) < level - W.MinDepth then
+			spot = Vector3.new(x, 0, z)
+			break
+		end
+	end
+	if not spot then
+		gust(round) -- no water deep enough yet
+		return
+	end
+	local center = spot :: Vector3
+	local outer = neon("Whirlpool", Vector3.new(0.3, W.Radius * 2, W.Radius * 2), CFrame.new(), Color3.fromRGB(60, 110, 160), 0.55, Enum.PartType.Cylinder)
+	outer.Material = Enum.Material.Glass
+	local inner = neon("WhirlpoolEye", Vector3.new(0.35, W.InnerRadius * 2, W.InnerRadius * 2), CFrame.new(), Color3.fromRGB(15, 30, 55), 0.25, Enum.PartType.Cylinder)
+	local swirl = Instance.new("ParticleEmitter")
+	swirl.Color = ColorSequence.new(Color3.fromRGB(220, 235, 255))
+	swirl.Size = NumberSequence.new(0.8, 0)
+	swirl.Lifetime = NumberRange.new(0.8, 1.2)
+	swirl.Rate = 60
+	swirl.Speed = NumberRange.new(4, 8)
+	swirl.SpreadAngle = Vector2.new(180, 0)
+	swirl.RotSpeed = NumberRange.new(200, 360)
+	swirl.Parent = outer
+	fire("Hazard", "Whirlpool", center, W.Radius, W.Seconds, W.Pull)
+	local started = os.clock()
+	local angle = 0
+	while round.active() and os.clock() - started < W.Seconds do
+		local y = round.waterLevel() + 0.1
+		angle += 0.6
+		local spin = CFrame.Angles(0, angle, 0) * CFrame.Angles(0, 0, math.rad(90))
+		outer.CFrame = CFrame.new(center.X, y, center.Z) * spin
+		inner.CFrame = CFrame.new(center.X, y + 0.05, center.Z) * spin
+		for _, player in round.alive() do
+			local root = rootOf(player)
+			local humanoid = humanoidOf(player)
+			if root and humanoid and player:GetAttribute("Boat") ~= true then
+				local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
+				local d = root.Position - center
+				if feet < y and Rules.InRadius(d.X, d.Z, W.InnerRadius) then
+					humanoid:TakeDamage(W.Damage * 0.2)
+				end
+			end
+		end
+		task.wait(0.2)
+	end
+	outer:Destroy()
+	inner:Destroy()
+end
+
+local RUN: { [string]: (Round) -> () } = {
+	Lightning = lightning,
+	Hail = hail,
+	Gust = gust,
+	Signboard = signboard,
+	Whirlpool = whirlpool,
+}
 
 -- Runs hazards until the round ends. Call in its own thread.
 function HazardService.Run(round: Round)

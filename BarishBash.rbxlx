@@ -110,13 +110,16 @@ Config.Hazards = {
 	FirstAfter = 12,
 	MinGap = 15,
 	MaxGap = 25,
-	Weights = { Lightning = 45, Hail = 25, Gust = 15, Signboard = 15 } :: { [string]: number },
-	Order = { "Lightning", "Hail", "Gust", "Signboard" },
+	Weights = { Lightning = 42, Hail = 23, Gust = 13, Signboard = 12, Whirlpool = 10 } :: { [string]: number },
+	Order = { "Lightning", "Hail", "Gust", "Signboard", "Whirlpool" },
 	Lightning = { Strikes = 3, WarnSeconds = 3, Radius = 9, Damage = 70 },
 	Hail = { Stones = 18, Seconds = 6, Damage = 20, Radius = 3, Size = 1.6 },
 	Gust = { Seconds = 4, Speed = 26 }, -- sideways push, studs/s, applied by each client
 	-- B31-1 a sign flies across the roofs through a player's position (red line warns first)
 	Signboard = { WarnSeconds = 2, Seconds = 3, Distance = 130, Width = 8, Height = 5, Damage = 30 },
+	-- B49-1 a whirlpool opens in the flooded streets: swimmers within Radius are dragged in (each client applies
+	-- the pull), and the inner ring hurts. Needs water: before the first rise a gust comes instead.
+	Whirlpool = { Seconds = 8, Radius = 16, InnerRadius = 5, Pull = 14, Damage = 25, MinDepth = 2 },
 }
 
 -- B15-1 round modifiers: a non-cyclone round may get one. It changes which hazards come and how often,
@@ -155,7 +158,7 @@ Config.Modifiers = {
 		FlashFlood = {
 			DisplayName = "Flash Flood",
 			Banner = "FLASH FLOOD! The water rises sooner. Climb fast!",
-			HazardWeights = { Lightning = 40, Hail = 25, Gust = 20, Signboard = 15 },
+			HazardWeights = { Lightning = 35, Hail = 20, Gust = 15, Signboard = 10, Whirlpool = 20 },
 			GapScale = 1.2,
 			GustScale = 1,
 			FloodTimeScale = 0.75,
@@ -929,6 +932,19 @@ function Rules.NearestRod(x: number, z: number, rods: { number }, radius: number
 		end
 	end
 	return best
+end
+
+-- B49-1 whirlpool pull on a swimmer at offset (dx, dz) from the centre: inward (stronger near the middle) plus a
+-- sideways swirl. Returns the velocity (vx, vz); zero outside the radius or right at the centre.
+function Rules.WhirlPull(dx: number, dz: number, radius: number, strength: number): (number, number)
+	local d = math.sqrt(dx * dx + dz * dz)
+	if d > radius or d < 0.5 then
+		return 0, 0
+	end
+	local inward = strength * (0.4 + 0.6 * (1 - d / radius))
+	local swirl = strength * 0.5
+	local ux, uz = dx / d, dz / d
+	return -ux * inward - uz * swirl, -uz * inward + ux * swirl
 end
 
 return Rules
@@ -2523,7 +2539,72 @@ local function signboard(round: Round)
 	board:Destroy()
 end
 
-local RUN: { [string]: (Round) -> () } = { Lightning = lightning, Hail = hail, Gust = gust, Signboard = signboard }
+--------------------------------------------------------------------------------
+-- Whirlpool (B49-1): a swirl in the flooded streets. Clients drag their own swimmer in (Current.client); the
+-- server hurts swimmers in the inner ring. Only where the water is at least MinDepth deep.
+--------------------------------------------------------------------------------
+
+local function whirlpool(round: Round)
+	local W = H.Whirlpool
+	local level = round.waterLevel()
+	local spot: Vector3? = nil
+	for _ = 1, 30 do
+		local x, z = rng:NextNumber(-100, 100), rng:NextNumber(-100, 100)
+		if surfaceBelow(x, z) < level - W.MinDepth then
+			spot = Vector3.new(x, 0, z)
+			break
+		end
+	end
+	if not spot then
+		gust(round) -- no water deep enough yet
+		return
+	end
+	local center = spot :: Vector3
+	local outer = neon("Whirlpool", Vector3.new(0.3, W.Radius * 2, W.Radius * 2), CFrame.new(), Color3.fromRGB(60, 110, 160), 0.55, Enum.PartType.Cylinder)
+	outer.Material = Enum.Material.Glass
+	local inner = neon("WhirlpoolEye", Vector3.new(0.35, W.InnerRadius * 2, W.InnerRadius * 2), CFrame.new(), Color3.fromRGB(15, 30, 55), 0.25, Enum.PartType.Cylinder)
+	local swirl = Instance.new("ParticleEmitter")
+	swirl.Color = ColorSequence.new(Color3.fromRGB(220, 235, 255))
+	swirl.Size = NumberSequence.new(0.8, 0)
+	swirl.Lifetime = NumberRange.new(0.8, 1.2)
+	swirl.Rate = 60
+	swirl.Speed = NumberRange.new(4, 8)
+	swirl.SpreadAngle = Vector2.new(180, 0)
+	swirl.RotSpeed = NumberRange.new(200, 360)
+	swirl.Parent = outer
+	fire("Hazard", "Whirlpool", center, W.Radius, W.Seconds, W.Pull)
+	local started = os.clock()
+	local angle = 0
+	while round.active() and os.clock() - started < W.Seconds do
+		local y = round.waterLevel() + 0.1
+		angle += 0.6
+		local spin = CFrame.Angles(0, angle, 0) * CFrame.Angles(0, 0, math.rad(90))
+		outer.CFrame = CFrame.new(center.X, y, center.Z) * spin
+		inner.CFrame = CFrame.new(center.X, y + 0.05, center.Z) * spin
+		for _, player in round.alive() do
+			local root = rootOf(player)
+			local humanoid = humanoidOf(player)
+			if root and humanoid and player:GetAttribute("Boat") ~= true then
+				local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
+				local d = root.Position - center
+				if feet < y and Rules.InRadius(d.X, d.Z, W.InnerRadius) then
+					humanoid:TakeDamage(W.Damage * 0.2)
+				end
+			end
+		end
+		task.wait(0.2)
+	end
+	outer:Destroy()
+	inner:Destroy()
+end
+
+local RUN: { [string]: (Round) -> () } = {
+	Lightning = lightning,
+	Hail = hail,
+	Gust = gust,
+	Signboard = signboard,
+	Whirlpool = whirlpool,
+}
 
 -- Runs hazards until the round ends. Call in its own thread.
 function HazardService.Run(round: Round)
@@ -33148,6 +33229,21 @@ local C = Config.River
 
 local player = Players.LocalPlayer
 local rng = Random.new()
+local events = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RoundEvents") :: RemoteEvent
+
+-- B49-1 whirlpools: ("Hazard", "Whirlpool", centre, radius, seconds, pull)
+type Whirl = { center: Vector3, radius: number, pull: number, ends: number }
+local whirls: { Whirl } = {}
+events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: any, e: any)
+	if kind == "Hazard" and a == "Whirlpool" and typeof(b) == "Vector3" then
+		table.insert(whirls, {
+			center = b,
+			radius = tonumber(c) or Config.Hazards.Whirlpool.Radius,
+			pull = tonumber(e) or Config.Hazards.Whirlpool.Pull,
+			ends = os.clock() + (tonumber(d) or Config.Hazards.Whirlpool.Seconds),
+		})
+	end
+end)
 
 local foamFolder = Instance.new("Folder")
 foamFolder.Name = "RiverFoam"
@@ -33240,6 +33336,25 @@ RunService.Heartbeat:Connect(function(dt: number)
 		return
 	end
 	local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
+	-- whirlpools first: they win over the river
+	local now = os.clock()
+	for i = #whirls, 1, -1 do
+		if now > whirls[i].ends then
+			table.remove(whirls, i)
+		end
+	end
+	if feet < waterY then
+		for _, w in whirls do
+			local vx, vz = Rules.WhirlPull(root.Position.X - w.center.X, root.Position.Z - w.center.Z, w.radius, w.pull)
+			if vx ~= 0 or vz ~= 0 then
+				local v = root.AssemblyLinearVelocity
+				local target = humanoid.MoveDirection * humanoid.WalkSpeed + Vector3.new(vx, 0, vz)
+				local horizontal = Vector3.new(v.X, 0, v.Z):Lerp(target, C.Blend)
+				root.AssemblyLinearVelocity = Vector3.new(horizontal.X, v.Y, horizontal.Z)
+				return
+			end
+		end
+	end
 	for _, river in rivers() do
 		local p, c = root.Position, river.Position
 		if Rules.InCurrent(p.X, p.Z, feet, waterY, c.X, c.Z, river.Size.X / 2, river.Size.Z / 2) then
@@ -33663,6 +33778,7 @@ local HAZARD_TEXT: { [string]: string } = {
 	Hail = "Hailstorm! Keep moving!",
 	Gust = "Gust of wind! Hold on!",
 	Signboard = "Flying signboard! Jump or step off the red line!",
+	Whirlpool = "Whirlpool! Swim away or climb out!",
 }
 
 events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
@@ -34369,6 +34485,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any)
 			play("Wind")
 		elseif a == "Hail" then
 			play("Hail")
+		elseif a == "Whirlpool" then
+			play("Splash")
 		end
 	elseif kind == "Banner" and typeof(a) == "string" and string.find(a, "Water rising", 1, true) then
 		play("Warning")

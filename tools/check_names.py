@@ -43,10 +43,21 @@ sounds_block = re.search(r"Config\.Sounds = \{(.*?)\n\}", config_text, re.S)
 if sounds_block:
     created.update("BB_" + k for k in re.findall(r"^\s*(\w+) = \{ Id", sounds_block.group(1), re.M))
 
+# Every hazard in Config.Hazards.Order needs a banner line in Hud.client's HAZARD_TEXT.
+hud_text = open(os.path.join(ROOT, "src", "client", "Hud.client.luau")).read()
+hazard_text = re.search(r"HAZARD_TEXT[^=]*= \{(.*?)\n\}", hud_text, re.S)
+order = re.search(r'Order = \{([^}]*)\}', config_text[config_text.index("Config.Hazards"):])
+no_banner = []
+if hazard_text and order:
+    keys = set(re.findall(r"^\s*(\w+) =", hazard_text.group(1), re.M))
+    no_banner = [h for h in re.findall(r'"(\w+)"', order.group(1)) if h not in keys]
+    for h in no_banner:
+        print(f"missing: hazard {h} has no HAZARD_TEXT banner in Hud.client")
+
 missing = {n: f for n, f in used.items() if n not in names and n not in created and n not in STANDARD}
 for n, files in sorted(missing.items()):
     print(f"missing: {n!r} used in {', '.join(sorted(files))}")
-print(f"Name check: {len(used)} names looked up, {len(missing)} missing")
+print(f"Name check: {len(used)} names looked up, {len(missing) + len(no_banner)} missing")
 
 # Path check: follow `local v = base:WaitForChild("A"):WaitForChild("B")` chains from known roots and
 # make sure each child really is under that parent in the place file.
@@ -102,4 +113,4 @@ for path in glob.glob(os.path.join(ROOT, "src", "**", "*.luau"), recursive=True)
         if ok:
             known[var] = where
 print(f"Path check: {bad} problems")
-sys.exit(1 if missing or bad else 0)
+sys.exit(1 if missing or bad or no_banner else 0)

@@ -249,6 +249,14 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B30-1 redeem codes (case-insensitive). Each player can use each code once. Add or retire codes here;
+-- set Active = false to switch one off without forgetting who used it.
+Config.Codes = {
+	MONSOON = { Coins = 100, Active = true },
+	STAYDRY = { Coins = 150, Active = true },
+	BARISH = { Coins = 50, Active = true },
+} :: { [string]: { Coins: number, Active: boolean } }
+
 -- B29-1 titles shown on the overhead name tag, by level (highest reached wins).
 Config.Titles = {
 	{ Level = 1, Name = "Puddle Jumper", Color = Color3.fromRGB(200, 220, 255) },

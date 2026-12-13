@@ -54,6 +54,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B27-1 | Rounds | As a player, I want a reason to race across roofs | Two supply drops a round: coins + random power-up for the first to grab it; quest | v1.2 |
 | B28-1 | Social | As a player, I want playing with friends to pay off | +10% round coins with a friend in the round | v1.2 |
 | B29-1 | Status | As a player, I want others to see how far I've come | Name tag with level and a title that changes with level | v1.2 |
+| B30-1 | Community | As a fan, I want codes from the game's socials | Codes box in Settings; once per player; server-checked | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

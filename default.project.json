@@ -10,7 +10,8 @@
         "ShopRequest": { "$className": "RemoteFunction" },
         "MapVote": { "$className": "RemoteEvent" },
         "SettingsRequest": { "$className": "RemoteEvent" },
-        "Cheer": { "$className": "RemoteEvent" }
+        "Cheer": { "$className": "RemoteEvent" },
+        "RedeemCode": { "$className": "RemoteFunction" }
       }
     },
     "ServerScriptService": {

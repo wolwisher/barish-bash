@@ -145,6 +145,12 @@ for i = 2, #Config.Titles do
 	check("title " .. i .. " within max level", Config.Titles[i].Level <= Config.Levels.MaxLevel)
 end
 
+-- Codes
+for code, def in Config.Codes do
+	check("code " .. code .. " is upper case, no spaces", code == string.upper(code) and not string.find(code, "%s"))
+	check("code " .. code .. " coins", def.Coins > 0 and def.Coins <= 1000)
+end
+
 -- Shop
 orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)
 check("default umbrella is free", Config.Shop.Umbrellas[Config.Shop.DefaultUmbrella].Price == 0)

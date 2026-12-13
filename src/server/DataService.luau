@@ -32,6 +32,7 @@ export type Data = {
 	ObbyDay: number,
 	Settings: { [string]: boolean },
 	BestStages: number,
+	Codes: { [string]: boolean },
 }
 
 export type QuestState = { Day: number, Progress: { [string]: number }, Done: { [string]: boolean } }
@@ -54,6 +55,7 @@ local TEMPLATE: Data = {
 	ObbyDay = -1,
 	Settings = {},
 	BestStages = 0,
+	Codes = {},
 }
 
 local store: any
@@ -120,6 +122,9 @@ local function sanitize(data: Data)
 		if not S.Trails[id] then
 			data.Trails[id] = nil
 		end
+	end
+	if typeof(data.Codes) ~= "table" then
+		data.Codes = {}
 	end
 	if typeof(data.Settings) ~= "table" then
 		data.Settings = {}
@@ -343,6 +348,25 @@ function DataService.ClaimDaily(player: Player): (number, number)
 	return coins, data.Streak
 end
 
+-- B30-1: redeem a code. Returns (ok, message).
+function DataService.RedeemCode(player: Player, raw: string): (boolean, string)
+	local data = dataOf(player)
+	if not data then
+		return false, "Your data is still loading"
+	end
+	local code = string.upper((string.gsub(raw, "%s", "")))
+	local def = Config.Codes[code]
+	if not def or not def.Active then
+		return false, "That code doesn't work"
+	end
+	if data.Codes[code] then
+		return false, "You already used this code"
+	end
+	data.Codes[code] = true
+	DataService.AddCoins(player, def.Coins, "Code")
+	return true, string.format("Code redeemed! +%d coins", def.Coins)
+end
+
 -- B23-1: personal best of water rises survived in one round. Returns true if this is a new best.
 function DataService.RecordBest(player: Player, stages: number): boolean
 	local data = dataOf(player)
@@ -420,6 +444,23 @@ end
 
 function DataService.Start()
 	store = ProfileStore.New(Config.Data.StoreName, TEMPLATE)
+	local codeRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RedeemCode") :: RemoteFunction
+	local lastCode: { [Player]: number } = {}
+	codeRemote.OnServerInvoke = function(player: Player, raw: any)
+		if typeof(raw) ~= "string" or #raw > 40 then
+			return { ok = false, message = "That code doesn't work" }
+		end
+		local now = os.clock()
+		if lastCode[player] and now - lastCode[player] < 2 then
+			return { ok = false, message = "Slow down a little" }
+		end
+		lastCode[player] = now
+		local ok, message = DataService.RedeemCode(player, raw)
+		return { ok = ok, message = message }
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		lastCode[player] = nil
+	end)
 	local settingsRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SettingsRequest") :: RemoteEvent
 	local lastSet: { [Player]: number } = {}
 	settingsRemote.OnServerEvent:Connect(function(player: Player, key: any, value: any)

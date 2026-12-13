@@ -50,6 +50,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B27-1** Supply drops: at 0:50 and 1:40 into a round a crate parachutes onto a dry roof under a light beam. First to touch it gets 20 coins and a random power-up.
 - **B28-1** Friends bonus: +10% round coins when a Roblox friend played the same round (shown on the summary).
 - **B29-1** Overhead name tag with level and title (Puddle Jumper → Roof Runner → Monsoon Veteran → Storm Chaser → Cyclone Legend).
+- **B30-1** Redeem codes in the Settings panel (each once per player): MONSOON, STAYDRY, BARISH to start. Add more in `Config.Codes`.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

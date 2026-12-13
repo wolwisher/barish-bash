@@ -17,6 +17,10 @@ local close = panel:WaitForChild("Close") :: TextButton
 local questsPanel = hud:WaitForChild("Quests") :: Frame
 local shopGui = playerGui:WaitForChild("Shop") :: ScreenGui
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SettingsRequest") :: RemoteEvent
+local codeRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RedeemCode") :: RemoteFunction
+local codes = panel:WaitForChild("Codes") :: Frame
+local codeBox = codes:WaitForChild("Box") :: TextBox
+local redeem = codes:WaitForChild("Redeem") :: TextButton
 
 local function value(key: string): boolean
 	local v = player:GetAttribute("Set_" .. key)
@@ -54,6 +58,33 @@ for i = 1, 3 do
 		end
 	end)
 end
+
+-- B30-1 codes
+local busy = false
+local function submit()
+	if busy or codeBox.Text == "" then
+		return
+	end
+	busy = true
+	redeem.Text = "..."
+	local ok, result = pcall(codeRemote.InvokeServer, codeRemote, codeBox.Text)
+	local good = ok and typeof(result) == "table" and result.ok == true
+	codeBox.Text = ""
+	codeBox.PlaceholderText = if ok and typeof(result) == "table" then tostring(result.message) else "Try again"
+	codeBox.PlaceholderColor3 = if good then Color3.fromRGB(40, 150, 70) else Color3.fromRGB(190, 60, 50)
+	redeem.Text = "REDEEM"
+	task.delay(4, function()
+		codeBox.PlaceholderText = "Enter code"
+		codeBox.PlaceholderColor3 = Color3.fromRGB(140, 140, 150)
+	end)
+	busy = false
+end
+redeem.Activated:Connect(submit)
+codeBox.FocusLost:Connect(function(enter)
+	if enter then
+		submit()
+	end
+end)
 
 openButton.Activated:Connect(function()
 	panel.Visible = not panel.Visible

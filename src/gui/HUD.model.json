@@ -954,7 +954,7 @@
       ],
       [
        0,
-       236
+       296
       ]
      ]
     },
@@ -1636,6 +1636,216 @@
         ],
         "Font": "GothamBold",
         "Text": "ON",
+        "TextScaled": true,
+        "TextColor3": [
+         0.1,
+         0.1,
+         0.1
+        ]
+       },
+       "children": [
+        {
+         "name": "Corner",
+         "className": "UICorner",
+         "properties": {
+          "CornerRadius": {
+           "UDim": [
+            0,
+            10
+           ]
+          }
+         }
+        },
+        {
+         "name": "Padding",
+         "className": "UIPadding",
+         "properties": {
+          "PaddingTop": {
+           "UDim": [
+            0.18,
+            0
+           ]
+          },
+          "PaddingBottom": {
+           "UDim": [
+            0.18,
+            0
+           ]
+          },
+          "PaddingLeft": {
+           "UDim": [
+            0,
+            6
+           ]
+          },
+          "PaddingRight": {
+           "UDim": [
+            0,
+            6
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Codes",
+     "className": "Frame",
+     "properties": {
+      "AnchorPoint": {
+       "Vector2": [
+        0,
+        0
+       ]
+      },
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         8
+        ],
+        [
+         0,
+         236
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -16
+        ],
+        [
+         0,
+         52
+        ]
+       ]
+      },
+      "Visible": true,
+      "BackgroundColor3": [
+       0.16,
+       0.18,
+       0.26
+      ],
+      "BackgroundTransparency": 0
+     },
+     "children": [
+      {
+       "name": "Corner",
+       "className": "UICorner",
+       "properties": {
+        "CornerRadius": {
+         "UDim": [
+          0,
+          10
+         ]
+        }
+       }
+      },
+      {
+       "name": "Box",
+       "className": "TextBox",
+       "properties": {
+        "Position": {
+         "UDim2": [
+          [
+           0,
+           6
+          ],
+          [
+           0.5,
+           -22
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           1,
+           -110
+          ],
+          [
+           0,
+           44
+          ]
+         ]
+        },
+        "BackgroundColor3": [
+         0.95,
+         0.95,
+         0.97
+        ],
+        "Font": "GothamBold",
+        "Text": "",
+        "PlaceholderText": "Enter code",
+        "TextScaled": true,
+        "ClearTextOnFocus": false,
+        "TextColor3": [
+         0.1,
+         0.1,
+         0.1
+        ]
+       },
+       "children": [
+        {
+         "name": "Corner",
+         "className": "UICorner",
+         "properties": {
+          "CornerRadius": {
+           "UDim": [
+            0,
+            8
+           ]
+          }
+         }
+        }
+       ]
+      },
+      {
+       "name": "Redeem",
+       "className": "TextButton",
+       "properties": {
+        "AnchorPoint": {
+         "Vector2": [
+          1,
+          0.5
+         ]
+        },
+        "Position": {
+         "UDim2": [
+          [
+           1,
+           -6
+          ],
+          [
+           0.5,
+           0
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           0,
+           90
+          ],
+          [
+           0,
+           44
+          ]
+         ]
+        },
+        "Visible": true,
+        "BackgroundColor3": [
+         1,
+         0.77,
+         0
+        ],
+        "Font": "GothamBold",
+        "Text": "REDEEM",
         "TextScaled": true,
         "TextColor3": [
          0.1,

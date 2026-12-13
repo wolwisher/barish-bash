@@ -33,5 +33,9 @@ The game is silent until you add audio. Pick sounds in the Creator Store (Toolbo
 into `Config.Sounds` (none are bundled, as only the owner can choose licensed audio):
 RainLoop (looped during a round), Thunder, Wind, Hail, Warning, Splash, Coins, LevelUp, PowerUp, Click.
 
+## Codes
+Starter codes are MONSOON (100), STAYDRY (150) and BARISH (50). Post new ones on your socials and add them to
+`Config.Codes`; set `Active = false` to retire one.
+
 ## Store page
 Icon, thumbnails and a short trailer of a cyclone round; fill in the maturity questionnaire.

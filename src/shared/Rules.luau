@@ -339,4 +339,10 @@ function Rules.StreakBonus(streak: number, perRound: number, maxBonus: number): 
 	return math.min(maxBonus, perRound * (streak - 1))
 end
 
+-- B44-1 mist density at height y: lowDensity at or below lowY, highDensity at or above highY, linear between.
+function Rules.MistDensity(y: number, lowY: number, highY: number, lowDensity: number, highDensity: number): number
+	local t = math.clamp((y - lowY) / (highY - lowY), 0, 1)
+	return lowDensity + (highDensity - lowDensity) * t
+end
+
 return Rules

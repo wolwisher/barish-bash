@@ -188,6 +188,12 @@ do
 end
 
 do
+	check("mist: low", Rules.MistDensity(0, 15, 55, 0.5, 0.1) == 0.5)
+	check("mist: high", math.abs(Rules.MistDensity(90, 15, 55, 0.5, 0.1) - 0.1) < 1e-9)
+	check("mist: halfway", math.abs(Rules.MistDensity(35, 15, 55, 0.5, 0.1) - 0.3) < 1e-9)
+end
+
+do
 	check("streak: first survival", Rules.StreakBonus(1, 5, 25) == 0)
 	check("streak: none", Rules.StreakBonus(0, 5, 25) == 0)
 	check("streak: third", Rules.StreakBonus(3, 5, 25) == 10)

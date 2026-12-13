@@ -182,6 +182,16 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B44-1 hill mist (Tea Gardens, during a round): thick near the ground, clearing as the camera climbs.
+Config.Mist = {
+	Maps = { "TeaGardens" },
+	LowY = 15, -- at or below: full mist
+	HighY = 55, -- at or above: clear
+	LowDensity = 0.5,
+	HighDensity = 0.12,
+	Color = Color3.fromRGB(210, 225, 215),
+}
+
 -- B43-1 dry streak (rounds survived in a row this session): bonus coins, a 🔥 on your name tag from ShowFrom,
 -- and a feed shout-out at each Announce count.
 Config.DryStreak = { PerRound = 5, MaxBonus = 25, ShowFrom = 2, Announce = { 3, 5, 10, 15, 20 } }

@@ -179,6 +179,14 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Mist (B44-1)
+local Mi = Config.Mist
+check("mist band", Mi.LowY < Mi.HighY)
+check("mist thins as you climb", Mi.LowDensity > Mi.HighDensity and Mi.HighDensity >= 0 and Mi.LowDensity <= 0.7)
+for _, id in Mi.Maps do
+	check("mist map " .. id .. " exists", table.find(Config.Maps.Order, id) ~= nil)
+end
+
 -- Dry streak (B43-1)
 local DS = Config.DryStreak
 check("dry streak bonus is modest", DS.PerRound > 0 and DS.MaxBonus >= DS.PerRound and DS.MaxBonus <= 50)

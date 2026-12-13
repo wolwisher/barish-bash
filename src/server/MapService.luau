@@ -68,6 +68,7 @@ function MapService.Load(name: string): boolean
 	arena.Parent = workspace
 	currentName = template.Name
 	ReplicatedStorage:SetAttribute("Map", M.Display[template.Name] or template.Name)
+	ReplicatedStorage:SetAttribute("MapId", template.Name) -- for map-specific client effects (B44-1 mist)
 	ReplicatedStorage:SetAttribute("MapId", template.Name)
 	return true
 end

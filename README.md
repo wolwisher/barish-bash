@@ -32,7 +32,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B11-1** Daily login bonus: 25 coins, +10 per streak day up to 7 days.
 - **B11-2** Levels from round XP (level bar on the HUD). Lotus umbrella unlocks at Lv 3, Peacock at Lv 6.
 - **B12-1** Tips at the bottom of the screen during a new player's first 3 rounds.
-- **B13-1** Three maps (Monsoon Town, Old Bazaar, Riverside) in ServerStorage.Maps. Vote buttons appear on the right during the lobby; the winning map is loaded into Workspace.Arena 3 s before the round.
+- **B13-1** Three maps (top-down previews in docs/maps/, drawn by `tools/preview_maps.py`) (Monsoon Town, Old Bazaar, Riverside with a river and long bridges) in ServerStorage.Maps. Vote buttons appear on the right during the lobby; the winning map is loaded into Workspace.Arena 3 s before the round.
 - **B14-1** Daily quests: 3 a day per player (play rounds, survive, stay dry through rises, grab power-ups, block a hit, vote). Coins are paid the moment one is done. QUESTS button on the HUD.
 - **B10-3** Paper Boat power-up: 8 s of no flood damage, with a paper boat welded around your feet.
 - **B15-1** Round modifiers: some normal rounds become a Night Storm (dark, more lightning), Hail Day or Windy Day (stronger gusts). Survivors get a small bonus.

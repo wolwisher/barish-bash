@@ -20,9 +20,9 @@ MAPS = [
     dict(name="OldBazaar", display="Old Bazaar", seed=23, grid=7, foot=16, street=12,
          heights=[8, 10, 12, 16, 20, 24, 28, 34, 40, 48, 56, 62], towers=[(3, 3), (1, 5), (5, 1)], tower_h=74,
          empty=0, roof=[0.85, 0.72, 0.55], tower_color=[0.78, 0.62, 0.42]),
-    dict(name="Riverside", display="Riverside", seed=37, grid=6, foot=22, street=12,
-         heights=[10, 14, 20, 28, 36, 44, 52, 60, 64], towers=[(0, 0), (5, 5)], tower_h=76,
-         empty=6, roof=[0.7, 0.78, 0.82], tower_color=[0.45, 0.55, 0.62]),
+    dict(name="Riverside", display="Riverside", seed=37, grid=7, foot=20, street=10,
+         heights=[10, 14, 20, 28, 36, 44, 52, 60, 64], towers=[(0, 0), (6, 6)], tower_h=76,
+         empty=0, river=3, bridge_chance=0.75, roof=[0.7, 0.78, 0.82], tower_color=[0.45, 0.55, 0.62]),
 ]
 
 def v3(x, y, z): return [round(x, 3), round(y, 3), round(z, 3)]
@@ -55,7 +55,10 @@ def build_map(m):
     pitch = foot + street
     assert n * pitch / 2 + foot / 2 < HALF - 4, m["name"] + " does not fit inside the walls"
     cells = [(i, j) for j in range(n) for i in range(n)]
-    empty = set(rng.sample([c for c in cells if c not in m["towers"]], m["empty"]))
+    river = m.get("river")
+    empty = set(rng.sample([c for c in cells if c not in m["towers"] and c[0] != river], m["empty"]))
+    if river is not None:
+        empty |= {c for c in cells if c[0] == river}   # a river runs down this column
     heights = {c: rng.choice(m["heights"]) for c in cells}
     for c in rng.sample([c for c in cells if c not in m["towers"] and c not in empty], 6):
         heights[c] = max(heights[c], 56 + 6 * (c[0] % 2))   # enough high roofs for late stages
@@ -87,25 +90,37 @@ def build_map(m):
         grid[(i, j)] = (bx, h + 1, bz)
 
     bridges, edge = [], foot / 2 + 0.5
+    chance = m.get("bridge_chance", 0.5)
     for (i, j), (x, top, z) in sorted(grid.items()):
-        for di, dj in ((1, 0), (0, 1)):
+        links = [(1, 0), (0, 1)]
+        if river is not None and i == river - 1:
+            links.append((2, 0))   # long bridge across the river
+        for di, dj in links:
             other = grid.get((i + di, j + dj))
-            if not other or top < 12 or other[1] < 12 or abs(top - other[1]) > 8 or rng.random() > 0.5:
+            across = di == 2
+            if not other or top < 12 or other[1] < 12 or abs(top - other[1]) > (12 if across else 8):
+                continue
+            if not across and rng.random() > chance:
                 continue
             ox, otop, oz = other
-            a = (x + di * edge, top, z + dj * edge)
-            b = (ox - di * edge, otop, oz - dj * edge)
+            ux, uz = (1 if di else 0), (1 if dj else 0)   # unit direction (di is 2 across the river)
+            a = (x + ux * edge, top, z + uz * edge)
+            b = (ox - ux * edge, otop, oz - uz * edge)
             kids = [plank("Plank", a, b, 3, 0.5, [0.55, 0.4, 0.25], "WoodPlanks")]
             for rope_name, sgn in (("RopeL", 1), ("RopeR", -1)):
-                ra = (a[0] + dj * 1.6 * sgn, a[1] + 2.2, a[2] + di * 1.6 * sgn)
-                rb = (b[0] + dj * 1.6 * sgn, b[1] + 2.2, b[2] + di * 1.6 * sgn)
+                ra = (a[0] + uz * 1.6 * sgn, a[1] + 2.2, a[2] + ux * 1.6 * sgn)
+                rb = (b[0] + uz * 1.6 * sgn, b[1] + 2.2, b[2] + ux * 1.6 * sgn)
                 rope = plank(rope_name, ra, rb, 0.2, 0.2, [0.75, 0.65, 0.45], "Fabric")
                 rope["properties"]["CanCollide"] = False
                 kids.append(rope)
             bridges.append({"name": f"Bridge{len(bridges)+1:02d}", "className": "Model", "children": kids})
 
     span = n * pitch + street
-    model = {"className": "Model", "attributes": {"DisplayName": m["display"]}, "children": [
+    extras = []
+    if river is not None:
+        rx = (river - (n - 1) / 2) * pitch
+        extras.append(part("Riverbed", (pitch, 0.3, span), (rx, 0.2, 0), [0.25, 0.45, 0.6], "Slate"))
+    model = {"className": "Model", "attributes": {"DisplayName": m["display"]}, "children": extras + [
         part("Streets", (span, 0.2, span), (0, 0.1, 0), [0.3, 0.3, 0.34], "Asphalt"),
         {"name": "Houses", "className": "Folder", "children": buildings},
         {"name": "Bridges", "className": "Folder", "children": bridges},

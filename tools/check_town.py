@@ -32,6 +32,35 @@ for map_name, m in maps.items():
             problems.append(f"{map_name}/{b['name']} has no ladder")
         if max(abs(x), abs(z)) + kids["Building"]["properties"]["Size"][0] / 2 > HALF - 2:
             problems.append(f"{map_name}/{b['name']} is outside the walls")
+    # Crates and ladders must not sink into any building (AABB overlap deeper than 0.6 studs).
+    boxes = []
+    for b in next(c for c in m["children"] if c["name"] == "Houses")["children"]:
+        kids = {k["name"]: k["properties"] for k in b["children"]}
+        boxes.append((b["name"], kids["Building"]["Position"], kids["Building"]["Size"]))
+    def overlap(p1, s1, p2, s2):
+        return all(min(p1[i] + s1[i] / 2, p2[i] + s2[i] / 2) - max(p1[i] - s1[i] / 2, p2[i] - s2[i] / 2) > 0.6 for i in range(3))
+    for b in next(c for c in m["children"] if c["name"] == "Houses")["children"]:
+        for k in b["children"]:
+            if k["name"].startswith("Crate") or k["name"] == "Ladder":
+                for other, bp, bs in boxes:
+                    if overlap(k["properties"]["Position"], k["properties"]["Size"], bp, bs):
+                        problems.append(f"{map_name}/{b['name']}/{k['name']} sinks into {other}")
+    # Both ends of every bridge plank must rest on a roof edge (within 1.5 studs, at roof height).
+    tops = []
+    for b in next(c for c in m["children"] if c["name"] == "Houses")["children"]:
+        kids = {k["name"]: k["properties"] for k in b["children"]}
+        (bx, _, bz), (sx, sy, sz) = kids["Building"]["Position"], kids["Building"]["Size"]
+        tops.append((bx, bz, sx / 2 + 0.5, sy + 1))
+    for br in next(c for c in m["children"] if c["name"] == "Bridges")["children"]:
+        plank = br["children"][0]["properties"]
+        cf = plank["CFrame"]["CFrame"]
+        (cx, cy, cz), rot = cf["position"], cf["orientation"]
+        f = (-rot[0][2], -rot[1][2], -rot[2][2])
+        half = plank["Size"][2] / 2
+        for sgn in (-1, 1):
+            ex, ey, ez = cx + sgn * f[0] * half, cy + sgn * f[1] * half, cz + sgn * f[2] * half
+            if not any(abs(ex - tx) <= r + 1.5 and abs(ez - tz) <= r + 1.5 and abs(ey - ty) <= 1.5 for tx, tz, r, ty in tops):
+                problems.append(f"{map_name}/{br['name']}: an end is not on a roof ({ex:.1f}, {ey:.1f}, {ez:.1f})")
     if fair < 4:
         problems.append(f"{map_name}: only {fair} fair drop roofs")
     total += len(roofs)

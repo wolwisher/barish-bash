@@ -24,6 +24,8 @@
 - Fixed: the client read the gust event's seconds as its speed (pushes were 4 studs/s instead of 26).
 - Fixed: round-end banners overwrote each other (personal coins banner was replaced by the server-wide one
   in the same frame). The HUD now queues banners (2.2 s each, up to 6).
+- Fixed: long river bridges started 10 studs off the roofs (edge offset multiplied by the 2-cell step).
+  check_town.py now checks both bridge ends rest on a roof and that crates/ladders don't sink into buildings.
 - No GitHub remote: committed locally; backups are zipped to the owner.
 
 ## Tooling used offline

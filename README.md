@@ -26,6 +26,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B7-1** Shop: 4 umbrellas (lower glide fall speed = better) and 3 trails. Auto-glide while falling (GLIDE on/off button).
 - **B8-1** All buttons ≥ 44 px on a 667×375 phone (`tools/check_ui.py`).
 - **B9-2** Lobby board: driest players in the server (wins this session / all time). Players who fall off the lobby are put back.
+- Monetization: a 2x Coins pass and coin packs (ProcessReceipt with a saved purchase-id history). Hidden until ids are set; see [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.
 
 ## Testing in Studio

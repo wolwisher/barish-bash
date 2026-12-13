@@ -76,6 +76,22 @@ Config.Lobby = {
 	FallRescueDepth = 30, -- players not in the round who fall this far below the lobby are put back
 }
 
+-- Monetization. Create items in Creator Hub and paste the ids; anything with Id = 0 stays hidden.
+Config.Monetization = {
+	Passes = {
+		DoubleCoins = { Id = 0, DisplayName = "2x Coins", Description = "Double coins from every round", Robux = 199 },
+	} :: { [string]: { Id: number, DisplayName: string, Description: string, Robux: number } },
+	PassOrder = { "DoubleCoins" },
+	Products = {
+		CoinsSmall = { Id = 0, DisplayName = "Coin Pouch", Coins = 300, Robux = 49 },
+		CoinsLarge = { Id = 0, DisplayName = "Coin Chest", Coins = 2000, Robux = 249 },
+	} :: { [string]: { Id: number, DisplayName: string, Coins: number, Robux: number } },
+	ProductOrder = { "CoinsSmall", "CoinsLarge" },
+	CoinMultiplier = 2,
+	ReceiptHistory = 50,
+	SaveWaitSeconds = 10,
+}
+
 -- B6: data
 Config.Data = {
 	StoreName = "BarishBashData_v1",

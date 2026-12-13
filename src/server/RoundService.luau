@@ -206,7 +206,10 @@ local function playRound()
 			local survived = e.alive
 			local stagesSurvived = if survived then stagesDone else e.stages
 			local coins = Rules.Reward(Config.Rewards, stagesSurvived, survived, survived and lastStanding, cyclone)
-			DataService.AddCoins(player, coins)
+			DataService.AddCoins(player, coins, "Round")
+			if player:GetAttribute("Pass_DoubleCoins") == true then
+				coins *= Config.Monetization.CoinMultiplier -- for the result banner
+			end
 			DataService.RecordRound(player, survived, survived)
 			if survived then
 				LobbyService.AddSessionWin(player)

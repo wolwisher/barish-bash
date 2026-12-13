@@ -22,6 +22,7 @@ export type Data = {
 	Trails: { [string]: boolean },
 	Umbrella: string,
 	Trail: string,
+	PurchaseIds: { string },
 }
 
 local TEMPLATE: Data = {
@@ -33,6 +34,7 @@ local TEMPLATE: Data = {
 	Trails = { [S.DefaultTrail] = true },
 	Umbrella = S.DefaultUmbrella,
 	Trail = S.DefaultTrail,
+	PurchaseIds = {},
 }
 
 local store: any
@@ -96,10 +98,14 @@ function DataService.IsLoaded(player: Player): boolean
 	return profiles[player] ~= nil
 end
 
-function DataService.AddCoins(player: Player, amount: number)
+-- reason "Round" coins are doubled by the 2x Coins pass; "Purchase" coins are not.
+function DataService.AddCoins(player: Player, amount: number, reason: string?)
 	local data = dataOf(player)
 	if not data or amount == 0 then
 		return
+	end
+	if amount > 0 and reason == "Round" and player:GetAttribute("Pass_DoubleCoins") == true then
+		amount *= Config.Monetization.CoinMultiplier
 	end
 	data.Coins = math.max(0, data.Coins + math.floor(amount))
 	publish(player)
@@ -166,6 +172,38 @@ function DataService.RecordRound(player: Player, survived: boolean, won: boolean
 		data.Wins += 1
 	end
 	publish(player)
+end
+
+-- Grant a developer product once per purchase id, and confirm only after it is saved.
+function DataService.HandlePurchase(player: Player, purchaseId: string, grant: () -> ()): boolean
+	local profile = profiles[player]
+	if not profile then
+		return false
+	end
+	local data = profile.Data :: Data
+	if not table.find(data.PurchaseIds, purchaseId) then
+		grant()
+		table.insert(data.PurchaseIds, purchaseId)
+		while #data.PurchaseIds > Config.Monetization.ReceiptHistory do
+			table.remove(data.PurchaseIds, 1)
+		end
+	end
+	local function saved(): boolean
+		local last = profile.LastSavedData
+		return last ~= nil and typeof(last.PurchaseIds) == "table" and table.find(last.PurchaseIds, purchaseId) ~= nil
+	end
+	if saved() then
+		return true
+	end
+	profile:Save()
+	local deadline = os.clock() + Config.Monetization.SaveWaitSeconds
+	while os.clock() < deadline and profile:IsActive() do
+		if saved() then
+			return true
+		end
+		task.wait(0.5)
+	end
+	return saved()
 end
 
 local function addLeaderstats(player: Player)

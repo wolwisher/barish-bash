@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
+local MarketplaceService = game:GetService("MarketplaceService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
@@ -219,6 +220,45 @@ local function rebuildShop()
 		local t = S.Trails[id]
 		add("Trail", id, t.DisplayName, "Trail", t.Color, t.Price, trails[id] == true, player:GetAttribute("Trail") == id)
 	end
+	-- Robux items (hidden until their ids are set in Config.Monetization).
+	local M = Config.Monetization
+	local function robuxRow(name: string, detail: string, buttonText: string, enabled: boolean, prompt: () -> ())
+		order += 1
+		local row = template:Clone()
+		row.Name = "Robux" .. name
+		row.LayoutOrder = order
+		row.Visible = true
+		;(row:WaitForChild("Swatch") :: Frame).BackgroundColor3 = Color3.fromRGB(0, 176, 111)
+		;(row:WaitForChild("ItemName") :: TextLabel).Text = name
+		;(row:WaitForChild("Detail") :: TextLabel).Text = detail
+		local action = row:WaitForChild("Action") :: TextButton
+		action.Text = buttonText
+		action.AutoButtonColor = enabled
+		action.BackgroundColor3 = if enabled then Color3.fromRGB(0, 200, 120) else Color3.fromRGB(120, 125, 140)
+		action.Activated:Connect(function()
+			if enabled then
+				prompt()
+			end
+		end)
+		row.Parent = list
+	end
+	for _, key in M.PassOrder do
+		local pass = M.Passes[key]
+		if pass.Id ~= 0 then
+			local has = player:GetAttribute("Pass_" .. key) == true
+			robuxRow(pass.DisplayName, pass.Description, if has then "OWNED" else "R$ " .. pass.Robux, not has, function()
+				MarketplaceService:PromptGamePassPurchase(player, pass.Id)
+			end)
+		end
+	end
+	for _, key in M.ProductOrder do
+		local product = M.Products[key]
+		if product.Id ~= 0 then
+			robuxRow(product.DisplayName, product.Coins .. " coins", "R$ " .. product.Robux, true, function()
+				MarketplaceService:PromptProductPurchase(player, product.Id)
+			end)
+		end
+	end
 end
 
 shopButton.Activated:Connect(function()
@@ -230,6 +270,6 @@ end)
 close.Activated:Connect(function()
 	shopGui.Enabled = false
 end)
-for _, name in { "Coins", "Umbrellas", "Trails", "Umbrella", "Trail" } do
+for _, name in { "Coins", "Umbrellas", "Trails", "Umbrella", "Trail", "Pass_DoubleCoins" } do
 	player:GetAttributeChangedSignal(name):Connect(rebuildShop)
 end

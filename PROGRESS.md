@@ -2,8 +2,8 @@
 
 ## Status (2026-12-13)
 - Started on its own after Bo Kata! was finished (the owner asked for a new game once that one was done and tested).
-- Done: B1-1, B1-2, B2-1, B3-1, B3-2, B4-1, B4-2, B5-1, B5-2, B6-1, B7-1, B8-1, B9-1, B9-2, in-Studio self-test.
-- Next: sounds (need audio asset IDs from the owner), playtest tuning, a weekly global board, game passes.
+- Done: B1-1, B1-2, B2-1, B3-1, B3-2, B4-1, B4-2, B5-1, B5-2, B6-1, B7-1, B8-1, B9-1, B9-2, in-Studio self-test, monetization (2x Coins pass, coin packs; needs ids).
+- Next: sounds (need audio asset IDs from the owner), playtest tuning, a weekly global board.
 - Not tested in a live Studio session yet: built, type-checked, unit-tested and map-checked offline only.
 
 ## Decisions

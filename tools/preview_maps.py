@@ -32,6 +32,10 @@ for f in sorted(os.listdir(maps_dir)):
     d = ImageDraw.Draw(img)
     rect(d, (0, 0, 0), (HALF * 2, 0, HALF * 2), outline=(255, 255, 255), width=2)
     dry = 0
+    for folder in (c for c in m["children"] if c.get("name") == "Docks"):  # B62-1 floating docks
+        for dock in folder["children"]:
+            p = dock["properties"]
+            rect(d, p["Position"], p["Size"], fill=(120, 88, 55), outline=(200, 160, 110), width=2)
     for b in next(c for c in m["children"] if c["name"] == "Houses")["children"]:
         kids = {k["name"]: k["properties"] for k in b["children"]}
         h = kids["Building"]["Size"][1]

@@ -317,6 +317,7 @@ Config.Tips = {
 		"In Monsoon Town, the tower lightning rods catch any strike nearby!",
 		"Got Sandbags? Jump, then press E at the top to climb higher!",
 		"A roof flickering blue is about to go live. Jump to the next roof!",
+		"In Fishing Harbour the wooden docks float up with the flood, until their ropes run out!",
 		"Knocked out early? Grab a Second Chance before the timer runs out.",
 	},
 	EverySeconds = 9,
@@ -626,9 +627,18 @@ Config.Badges = {
 } :: { [string]: { Id: number, Name: string } }
 
 -- B13-1 map rotation: the maps live in ServerStorage.Maps (tools/gen_town.py). Players vote during the lobby.
+-- B62-1 Fishing Harbour docks float up with the water (Offset studs above it) until they reach RiseUntil.
+Config.Docks = { Offset = 0.7, RiseUntil = 30 }
+
 Config.Maps = {
-	Order = { "MonsoonTown", "OldBazaar", "Riverside", "TeaGardens" },
-	Display = { MonsoonTown = "Monsoon Town", OldBazaar = "Old Bazaar", Riverside = "Riverside", TeaGardens = "Tea Gardens" },
+	Order = { "MonsoonTown", "OldBazaar", "Riverside", "TeaGardens", "Harbour" },
+	Display = {
+		MonsoonTown = "Monsoon Town",
+		OldBazaar = "Old Bazaar",
+		Riverside = "Riverside",
+		TeaGardens = "Tea Gardens",
+		Harbour = "Fishing Harbour",
+	},
 	Options = 3, -- maps offered in each vote (the HUD has 3 buttons)
 	Default = "MonsoonTown",
 	ArenaName = "Arena",

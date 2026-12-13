@@ -27,6 +27,11 @@ MAPS = [
     dict(name="TeaGardens", display="Tea Gardens", seed=53, grid=5, foot=28, street=16,
          heights=[12, 18, 24, 30, 38, 46, 54, 60], towers=[(2, 2)], tower_h=80,
          empty=0, bridge_chance=0.9, max_rise=12, hill=[[26, 30, 34, 38], [60, 62, 64]], roof=[0.55, 0.72, 0.45], tower_color=[0.42, 0.55, 0.38]),
+    # B62-1 fishing harbour: empty lots hold wooden docks that float up with the flood (DockService) until their
+    # ropes run out; a lighthouse in one corner is the highest roof.
+    dict(name="Harbour", display="Fishing Harbour", seed=71, grid=6, foot=18, street=14,
+         heights=[8, 10, 14, 18, 22, 28, 34, 40, 48, 56, 62], towers=[(5, 0)], tower_h=82,
+         empty=4, docks=True, lighthouse=True, roof=[0.62, 0.42, 0.32], tower_color=[0.95, 0.95, 0.95]),
 ]
 
 AWNING_COLORS = [[0.85, 0.2, 0.2], [0.95, 0.55, 0.1], [0.1, 0.6, 0.6], [0.8, 0.2, 0.55], [0.95, 0.8, 0.15]]
@@ -112,6 +117,12 @@ def build_map(m):
             size = (depth, 0.6, length) if nx != 0 else (length, 0.6, depth)
             kids.append(part("Awning", size, (cx, ay, cz), AWNING_COLORS[idx % len(AWNING_COLORS)], "Fabric",
                              tags=["Bouncer"]))
+        # B62-1 lighthouse lamp on top of the harbour tower (decoration, not solid)
+        if m.get("lighthouse") and is_tower:
+            kids.append(part("Lamp", (6, 4, 6), (bx, h + 1 + 2, bz), [1, 0.9, 0.5], "Neon", extra={"CanCollide": False, "CanQuery": False}))
+            for k in range(3):
+                kids.append(part(f"Stripe{k+1}", (foot + 0.2, 4, foot + 0.2), (bx, 12 + k * 22, bz), [0.85, 0.15, 0.15], "SmoothPlastic",
+                                 extra={"CanCollide": False, "CanQuery": False}))
         name = ("Tower" if is_tower else "House") + f"{idx:02d}"
         buildings.append({"name": name, "className": "Model", "children": kids})
         grid[(i, j)] = (bx, h + 1, bz)
@@ -144,6 +155,14 @@ def build_map(m):
 
     span = n * pitch + street
     extras = []
+    if m.get("docks"):
+        # B62-1 floating docks on the empty lots; tagged FloatingDock (DockService lifts them with the water)
+        docks = []
+        for k, (i, j) in enumerate(sorted(empty), 1):
+            dx, dz = (i - (n - 1) / 2) * pitch, (j - (n - 1) / 2) * pitch
+            docks.append(part(f"Dock{k}", (foot + 4, 1.2, foot + 4), (dx, 1.0, dz), [0.55, 0.4, 0.25], "WoodPlanks",
+                              tags=["FloatingDock"]))
+        extras.append({"name": "Docks", "className": "Folder", "children": docks})
     if river is not None:
         rx = (river - (n - 1) / 2) * pitch
         # tagged River: swimmers above it are carried along +Z by the current (B39-1, Current.client)

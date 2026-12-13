@@ -86,6 +86,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B59-1 | Monetization | As a player, I want one more go after a bad fall | Revive once per round within 10 s for coins or Robux; lands above water; server-checked | v1.2 |
 | B60-1 | Hazards | As a player, I want hazards that make me move between roofs | Live wire: warned, then damaging roof; only with 4+ other dry roofs | v1.2 |
 | B61-1 | Progression | As a player, I want a season track with rewards I can't buy | 20-tier, 4-week pass from XP; exclusive trail and umbrella; optional Pass+ | v1.2 |
+| B62-1 | Maps | As a player, I want a new map with its own trick | Fishing Harbour: floating docks rise with the water to a limit; lighthouse; passes the town check | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

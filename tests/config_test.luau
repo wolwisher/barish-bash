@@ -347,6 +347,13 @@ do
 	check("High Ground goal is every flood stage", A.List.HighGround.Goal == #Config.Flood.Stages)
 end
 
+-- B58-1 emotes: they share the four quick-chat buttons
+check("emotes fit the 4 buttons", #Config.Emotes.List >= 1 and #Config.Emotes.List <= 4)
+for i, e in Config.Emotes.List do
+	check("emote " .. i .. " has a name and id", #e.Name > 0 and e.Id > 0)
+end
+check("emote loop time and stop speed", Config.Emotes.LoopSeconds > 0 and Config.Emotes.StopSpeed > 0)
+
 print(string.format("config: %d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("config tests failed")

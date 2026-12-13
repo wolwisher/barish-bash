@@ -204,6 +204,20 @@ Config.QuickChat = {
 	Cooldown = 3,
 }
 
+-- B58-1 emotes, from the same 💬 popover (EMOTES swaps the phrases for these). Ids are Roblox's default R15
+-- character animations; they play on your own character (character animations replicate to everyone).
+-- Moving or jumping stops an emote; Loop ones also stop after LoopSeconds.
+Config.Emotes = {
+	List = {
+		{ Name = "👋 Wave", Id = 507770239, Loop = false },
+		{ Name = "👉 Point", Id = 507770453, Loop = false },
+		{ Name = "🎉 Cheer", Id = 507770677, Loop = false },
+		{ Name = "💃 Dance", Id = 507771019, Loop = true },
+	} :: { { Name: string, Id: number, Loop: boolean } },
+	LoopSeconds = 8,
+	StopSpeed = 2, -- studs/s of walking that cancels an emote
+}
+
 -- B53-1 weekly challenge: one per week for everyone (weeks start Monday 00:00 UTC), counted from the same
 -- stats as daily quests, with a bigger reward.
 Config.Weekly = {

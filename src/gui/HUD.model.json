@@ -2120,7 +2120,7 @@
       ],
       [
        0,
-       216
+       268
       ]
      ]
     },
@@ -2469,6 +2469,100 @@
       ],
       "Font": "GothamBold",
       "Text": "...",
+      "TextScaled": true,
+      "TextColor3": [
+       0.1,
+       0.1,
+       0.1
+      ]
+     },
+     "children": [
+      {
+       "name": "Corner",
+       "className": "UICorner",
+       "properties": {
+        "CornerRadius": {
+         "UDim": [
+          0,
+          10
+         ]
+        }
+       }
+      },
+      {
+       "name": "Padding",
+       "className": "UIPadding",
+       "properties": {
+        "PaddingTop": {
+         "UDim": [
+          0.18,
+          0
+         ]
+        },
+        "PaddingBottom": {
+         "UDim": [
+          0.18,
+          0
+         ]
+        },
+        "PaddingLeft": {
+         "UDim": [
+          0,
+          6
+         ]
+        },
+        "PaddingRight": {
+         "UDim": [
+          0,
+          6
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Mode",
+     "className": "TextButton",
+     "properties": {
+      "AnchorPoint": {
+       "Vector2": [
+        0,
+        0
+       ]
+      },
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         8
+        ],
+        [
+         0,
+         216
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -16
+        ],
+        [
+         0,
+         46
+        ]
+       ]
+      },
+      "Visible": true,
+      "BackgroundColor3": [
+       1,
+       0.8,
+       0.45
+      ],
+      "Font": "GothamBold",
+      "Text": "\ud83d\udd7a EMOTES",
       "TextScaled": true,
       "TextColor3": [
        0.1,

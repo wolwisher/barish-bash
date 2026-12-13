@@ -1371,7 +1371,9 @@ local function fillTo(target: number)
 	if target <= filledTo + F.FillStep then
 		return
 	end
-	local bottom = math.max(filledTo, F.FloorLevel)
+	-- Terrain stores water in 4-stud voxels; start at the bottom of the voxel we are in so a thin new slab never
+	-- leaves that voxel only partly filled.
+	local bottom = math.max(math.floor(filledTo / 4) * 4, F.FloorLevel)
 	local height = target - bottom
 	if height > 0 then
 		workspace.Terrain:FillBlock(
@@ -1383,8 +1385,14 @@ local function fillTo(target: number)
 	filledTo = target
 end
 
-local function publish()
-	ReplicatedStorage:SetAttribute("WaterLevel", level)
+-- The HUD and hazards read WaterLevel; 10 updates a second is plenty and keeps network traffic low.
+local lastPublish = 0
+local function publish(force: boolean?)
+	local now = os.clock()
+	if force or now - lastPublish >= 0.1 then
+		lastPublish = now
+		ReplicatedStorage:SetAttribute("WaterLevel", math.floor(level * 10 + 0.5) / 10)
+	end
 end
 
 function FloodService.Level(): number
@@ -1421,7 +1429,7 @@ function FloodService.Drain()
 	workspace.Terrain:Clear()
 	level = F.StartLevel
 	filledTo = F.StartLevel
-	publish()
+	publish(true)
 end
 
 function FloodService.Start()

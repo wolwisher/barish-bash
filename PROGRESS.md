@@ -27,6 +27,8 @@
 - Fixed: long river bridges started 10 studs off the roofs (edge offset multiplied by the 2-cell step).
   check_town.py now checks both bridge ends rest on a roof and that crates/ladders don't sink into buildings.
 - Fixed: each trail re-equip left two attachments on the root part; old ones are now removed.
+- Smoothness: the flood fills from the bottom of the current 4-stud terrain voxel (no half-filled voxels),
+  and WaterLevel is published 10 times a second instead of every frame.
 - No GitHub remote: committed locally; backups are zipped to the owner.
 
 ## Tooling used offline

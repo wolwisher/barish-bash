@@ -29,7 +29,7 @@
 - Fixed: each trail re-equip left two attachments on the root part; old ones are now removed.
 - Smoothness: the flood fills from the bottom of the current 4-stud terrain voxel (no half-filled voxels),
   and WaterLevel is published 10 times a second instead of every frame.
-- No GitHub remote: committed locally; backups are zipped to the owner.
+- Pushed to GitHub: https://github.com/wolwisher/barish-bash (private), branch main.
 
 ## Tooling used offline
 - Rojo 7.4.4, luau-lsp analyze (clean), `luau tests/run.luau` (68 tests),

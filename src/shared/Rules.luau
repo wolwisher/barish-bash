@@ -119,6 +119,23 @@ function Rules.DailyBonus(lastDay: number, today: number, streak: number, base: 
 	return newStreak, base + perDay * (math.min(newStreak, maxDays) - 1)
 end
 
+-- B42-1 the 7 tiles of the streak calendar: the week of days the streak is in (days 1-7, 8-14, ...), each with
+-- its coins and whether it is collected, today, or still to come.
+export type CalendarTile = { day: number, coins: number, state: string }
+function Rules.DailyCalendar(streak: number, base: number, perDay: number, maxDays: number): { CalendarTile }
+	local s = math.max(1, streak)
+	local first = math.floor((s - 1) / 7) * 7 + 1
+	local tiles: { CalendarTile } = {}
+	for day = first, first + 6 do
+		table.insert(tiles, {
+			day = day,
+			coins = base + perDay * (math.min(day, maxDays) - 1),
+			state = if day < s then "done" elseif day == s then "today" else "next",
+		})
+	end
+	return tiles
+end
+
 function Rules.UtcDay(unixTime: number): number
 	return math.floor(unixTime / 86400)
 end

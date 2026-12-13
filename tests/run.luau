@@ -188,6 +188,16 @@ do
 end
 
 do
+	local cal = Rules.DailyCalendar(3, 25, 10, 7)
+	check("calendar: 7 tiles", #cal == 7 and cal[1].day == 1 and cal[7].day == 7)
+	check("calendar: states", cal[2].state == "done" and cal[3].state == "today" and cal[4].state == "next")
+	check("calendar: coins match the bonus", cal[3].coins == select(2, Rules.DailyBonus(5, 6, 2, 25, 10, 7)))
+	local wk2 = Rules.DailyCalendar(9, 25, 10, 7)
+	check("calendar: second week", wk2[1].day == 8 and wk2[2].state == "today" and wk2[1].coins == 85)
+	check("calendar: no streak yet", Rules.DailyCalendar(0, 25, 10, 7)[1].state == "today")
+end
+
+do
 	check("current: swimmer in the river", Rules.InCurrent(22, 50, 2, 5, 20, 0, 10, 100))
 	check("current: dry feet", not Rules.InCurrent(22, 50, 8, 5, 20, 0, 10, 100))
 	check("current: beside the river", not Rules.InCurrent(35, 50, 2, 5, 20, 0, 10, 100))

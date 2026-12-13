@@ -60,6 +60,9 @@ NEVER_TOGETHER = {
         *[("Countdown", x) for x in ("Quests", "Settings", "Summary", "Effect")],
         # SpiritButton (B41-1): only for players out of the round, like CheerButton
         *[("SpiritButton", x) for x in ("Tip", "Quests", "Settings", "Summary", "Stats", "Welcome", "Effect", "Vote")],
+        # Calendar (B42-1): lobby-only card; Calendar.client waits for Welcome, closes other panels, hides at countdown
+        *[("Calendar", x) for x in ("CheerButton", "Countdown", "Effect", "Quests", "Settings", "Spectate", "SpiritButton",
+                                    "Stats", "Summary", "Tip", "Welcome")],
         # Stats (B34-1) is a player-opened modal like Settings: Stats.client keeps it the only open panel
         *[("Stats", x) for x in ("Quests", "Settings", "Summary", "Welcome", "Effect", "Tip", "Vote", "Spectate", "Top",
                                  "CheerButton", "Countdown", "Feed")],

@@ -182,6 +182,8 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B42-1 the streak calendar card: shown for Seconds; waits up to MaxWait for the lobby if you join mid-round.
+Config.Calendar = { Seconds = 10, MaxWait = 240 }
 
 -- B11-2: levels from XP earned each round.
 Config.Levels = {

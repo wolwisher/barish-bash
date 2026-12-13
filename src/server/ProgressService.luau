@@ -128,8 +128,11 @@ end
 
 local function claimDaily(player: Player)
 	local coins, streak = DataService.ClaimDaily(player)
-	if coins > 0 and events then
-		events:FireClient(player, "Daily", coins, streak)
+	if coins > 0 then
+		player:SetAttribute("DailyPaid", streak) -- B42-1 the calendar card reads this (it can't miss it)
+		if events then
+			events:FireClient(player, "Daily", coins, streak)
+		end
 	end
 	if streak >= 7 then
 		BadgeAwardService.Award(player, "Streak7")

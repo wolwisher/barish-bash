@@ -179,6 +179,10 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Calendar (B42-1)
+check("calendar shows long enough to read", Config.Calendar.Seconds >= 4 and Config.Calendar.Seconds <= 30)
+check("calendar waits about a round", Config.Calendar.MaxWait >= Config.Round.RoundSeconds)
+
 -- Spirit (B41-1)
 local Sp = Config.Spirit
 check("spirit charge needs a few presses", Sp.ChargeNeeded >= 1 and Sp.ChargeNeeded <= 10)

@@ -115,6 +115,20 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
                                  "Last one dry wins. Coins buy umbrellas!"], 1)],
         button("Play", U2(0.5, 0, 1, -10), U2(0, 160, 0, 48), "LET'S GO!", (0.45, 0.9, 0.55), anchor=(0.5, 1)),
     ]),
+    # B42-1 daily streak calendar: 4 + 3 tiles, kept between the left buttons and the Vote panel
+    frame("Calendar", U2(0.5, -14, 0.5, 24), U2(0, 236, 0, 230), anchor=(0.5, 0.5), visible=False,
+          color=(0.08, 0.1, 0.16), transparency=0.04, children=[
+        label("Title", U2(0, 10, 0, 8), U2(1, -66, 0, 30), "Day 1 streak!", "GothamBlack", "Left"),
+        button("Close", U2(1, -4, 0, 4), U2(0, 48, 0, 48), "X", (0.95, 0.35, 0.3), anchor=(1, 0)),
+        *[frame(f"Day{i}", U2(0, (8 + (i - 1) * 56) if i <= 4 else (36 + (i - 5) * 56), 0, 56 if i <= 4 else 132),
+                U2(0, 52, 0, 72), color=(0.16, 0.18, 0.26), transparency=0, children=[
+            label("Day", U2(0, 2, 0, 4), U2(1, -4, 0, 18), f"Day {i}", "GothamBold"),
+            label("Coins", U2(0, 2, 0, 24), U2(1, -4, 0, 24), "25", "GothamBlack", color=(1, 0.85, 0.3)),
+            label("Mark", U2(0, 2, 0, 50), U2(1, -4, 0, 18), "", "GothamBold", color=(0.6, 1, 0.65)),
+        ]) for i in range(1, 8)],
+        label("Hint", U2(0, 8, 1, -24), U2(1, -16, 0, 20), "Come back tomorrow for more!", "GothamMedium",
+              color=(0.75, 0.88, 1)),
+    ]),
     frame("Spectate", U2(0.5, 0, 1, -12), U2(0, 360, 0, 64), anchor=(0.5, 1), visible=False, children=[
         button("Prev", U2(0, 8, 0.5, 0), U2(0, 56, 0, 48), "<", (0.85, 0.85, 0.9), anchor=(0, 0.5)),
         label("Name", U2(0, 70, 0, 8), U2(1, -140, 1, -16), "Spectating"),

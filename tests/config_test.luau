@@ -135,6 +135,9 @@ for i, t in Config.SupplyDrop.Times do
 end
 check("supply drop coins", Config.SupplyDrop.Coins > 0)
 
+-- Friends
+check("friends bonus 0..1", Config.Friends.Bonus >= 0 and Config.Friends.Bonus <= 1)
+
 -- Shop
 orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)
 check("default umbrella is free", Config.Shop.Umbrellas[Config.Shop.DefaultUmbrella].Price == 0)

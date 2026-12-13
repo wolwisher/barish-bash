@@ -176,6 +176,7 @@ Config.Tips = {
 		"Glowing pickups are power-ups. A Paper Boat keeps you safe in the water!",
 		"Falling? Your umbrella lets you glide down slowly.",
 		"Between rounds, climb the Sky Path off the lobby for free coins!",
+		"Playing with a friend gives you extra coins. Tap INVITE!",
 	},
 	EverySeconds = 9,
 }
@@ -247,6 +248,9 @@ Config.Quests = {
 		{ Id = "Drop1", Text = "Grab a supply drop", Stat = "Drops", Goal = 1, Coins = 40 },
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
+
+-- B28-1 friends bonus: extra round coins (fraction) when a Roblox friend played the same round.
+Config.Friends = { Bonus = 0.1 }
 
 -- B27-1 supply drops: at these round times a crate parachutes onto a dry roof; first to touch it gets Coins
 -- and a random power-up. A light beam marks it so everyone can race for it.

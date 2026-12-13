@@ -20,6 +20,7 @@ local QuestService = require(script.Parent:WaitForChild("QuestService"))
 local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"))
 local RaftService = require(script.Parent:WaitForChild("RaftService"))
 local SupplyDropService = require(script.Parent:WaitForChild("SupplyDropService"))
+local FriendService = require(script.Parent:WaitForChild("FriendService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
 local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
 local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
@@ -251,6 +252,10 @@ local function playRound()
 	-- Results (B5-1).
 	local survivors = aliveList()
 	local weekend = Rules.WeekendMultiplier(os.time(), Config.Weekend.Days, Config.Weekend.Multiplier)
+	local playedRound: { Player } = {}
+	for p in entries do
+		table.insert(playedRound, p)
+	end
 	local stagesDone = FloodService.StagesDone()
 	local lastStanding = startedWith >= 2 and #survivors == 1
 	for player, e in entries do
@@ -262,6 +267,10 @@ local function playRound()
 				coins += modifier.Bonus
 			end
 			coins = math.floor(coins * weekend) -- B22-1 Weekend Downpour
+			local withFriend = FriendService.HasFriendAmong(player, playedRound) -- B28-1
+			if withFriend then
+				coins = math.floor(coins * (1 + Config.Friends.Bonus) + 0.5)
+			end
 			DataService.AddCoins(player, coins, "Round")
 			if player:GetAttribute("Pass_DoubleCoins") == true then
 				coins *= Config.Monetization.CoinMultiplier -- for the result banner
@@ -279,6 +288,7 @@ local function playRound()
 					modifier = modifierId,
 					bonus = if survived and modifier then modifier.Bonus else 0,
 					weekend = weekend,
+					friend = withFriend,
 					newBest = newBest,
 					best = player:GetAttribute("BestStages"),
 				})

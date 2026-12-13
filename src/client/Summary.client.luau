@@ -55,6 +55,7 @@ events.OnClientEvent:Connect(function(kind: string, coins: any, survived: any, w
 	lines[2].Text = string.format("Coins: +%d", tonumber(coins) or 0)
 		.. (if (tonumber(d.bonus) or 0) > 0 then string.format("  (incl. +%d bonus)", d.bonus) else "")
 		.. (if (tonumber(d.weekend) or 1) > 1 then string.format("  x%s weekend", tostring(d.weekend)) else "")
+		.. (if d.friend == true then "  +friends" else "")
 	lines[3].Text = string.format("XP: +%d", tonumber(d.xp) or 0)
 	lines[4].Text = if d.newBest == true then "NEW BEST! " .. stages .. " rises"
 		elseif tonumber(d.best) then string.format("Your best: %d rises", tonumber(d.best) :: number)

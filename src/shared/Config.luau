@@ -277,8 +277,9 @@ Config.Badges = {
 
 -- B13-1 map rotation: the maps live in ServerStorage.Maps (tools/gen_town.py). Players vote during the lobby.
 Config.Maps = {
-	Order = { "MonsoonTown", "OldBazaar", "Riverside" },
-	Display = { MonsoonTown = "Monsoon Town", OldBazaar = "Old Bazaar", Riverside = "Riverside" },
+	Order = { "MonsoonTown", "OldBazaar", "Riverside", "TeaGardens" },
+	Display = { MonsoonTown = "Monsoon Town", OldBazaar = "Old Bazaar", Riverside = "Riverside", TeaGardens = "Tea Gardens" },
+	Options = 3, -- maps offered in each vote (the HUD has 3 buttons)
 	Default = "MonsoonTown",
 	ArenaName = "Arena",
 	VoteCloseSeconds = 3, -- votes lock this long before the round starts

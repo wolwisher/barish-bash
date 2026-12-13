@@ -23,6 +23,10 @@ MAPS = [
     dict(name="Riverside", display="Riverside", seed=37, grid=7, foot=20, street=10,
          heights=[10, 14, 20, 28, 36, 44, 52, 60, 64], towers=[(0, 0), (6, 6)], tower_h=76,
          empty=0, river=3, bridge_chance=0.75, roof=[0.7, 0.78, 0.82], tower_color=[0.45, 0.55, 0.62]),
+    # Few, wide buildings far apart, joined by many bridges: more running across roofs, less climbing.
+    dict(name="TeaGardens", display="Tea Gardens", seed=53, grid=5, foot=28, street=16,
+         heights=[12, 18, 24, 30, 38, 46, 54, 60], towers=[(2, 2)], tower_h=80,
+         empty=0, bridge_chance=0.9, max_rise=12, hill=[[26, 30, 34, 38], [60, 62, 64]], roof=[0.55, 0.72, 0.45], tower_color=[0.42, 0.55, 0.38]),
 ]
 
 def v3(x, y, z): return [round(x, 3), round(y, 3), round(z, 3)]
@@ -53,15 +57,22 @@ def build_map(m):
     rng = random.Random(m["seed"])
     n, foot, street = m["grid"], m["foot"], m["street"]
     pitch = foot + street
-    assert n * pitch / 2 + foot / 2 < HALF - 4, m["name"] + " does not fit inside the walls"
+    # outermost wall + ladder and crate stairs (they can run up to ~6 studs past a corner)
+    assert (n - 1) / 2 * pitch + foot / 2 + 8 < HALF - 2, m["name"] + " does not fit inside the walls"
     cells = [(i, j) for j in range(n) for i in range(n)]
     river = m.get("river")
     empty = set(rng.sample([c for c in cells if c not in m["towers"] and c[0] != river], m["empty"]))
     if river is not None:
         empty |= {c for c in cells if c[0] == river}   # a river runs down this column
     heights = {c: rng.choice(m["heights"]) for c in cells}
-    for c in rng.sample([c for c in cells if c not in m["towers"] and c not in empty], 6):
-        heights[c] = max(heights[c], 56 + 6 * (c[0] % 2))   # enough high roofs for late stages
+    if "hill" in m:   # terraces: rings around the centre get higher towards the middle
+        mid = (n - 1) / 2
+        for c in cells:
+            ring = int(max(abs(c[0] - mid), abs(c[1] - mid)))
+            heights[c] = rng.choice(m["hill"][min(len(m["hill"]) - 1, int(mid) - ring)])
+    else:
+        for c in rng.sample([c for c in cells if c not in m["towers"] and c not in empty], 6):
+            heights[c] = max(heights[c], 56 + 6 * (c[0] % 2))   # enough high roofs for late stages
     buildings, grid = [], {}
     for idx, (i, j) in enumerate(cells, 1):
         if (i, j) in empty:
@@ -98,7 +109,7 @@ def build_map(m):
         for di, dj in links:
             other = grid.get((i + di, j + dj))
             across = di == 2
-            if not other or top < 12 or other[1] < 12 or abs(top - other[1]) > (12 if across else 8):
+            if not other or top < 12 or other[1] < 12 or abs(top - other[1]) > (12 if across else m.get("max_rise", 8)):
                 continue
             if not across and rng.random() > chance:
                 continue

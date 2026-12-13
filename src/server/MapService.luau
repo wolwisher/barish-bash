@@ -1,7 +1,9 @@
 --!strict
 -- B13-1 map rotation and voting. Map templates live in ServerStorage.Maps; the current one is cloned into
 -- Workspace as Config.Maps.ArenaName. During the lobby players vote with the MapVote remote ("Vote", mapName).
--- ReplicatedStorage attributes for the HUD: Map (display name of the loaded map), VoteOpen, Votes_<MapName>.
+-- Each vote offers Config.Maps.Options maps (not the one just played, when there are enough).
+-- ReplicatedStorage attributes for the HUD: Map (display name of the loaded map), VoteOpen, VoteOptions
+-- (comma-separated map ids), Votes_<MapName>.
 -- Player attribute VotedMap = the map they voted for.
 
 local Players = game:GetService("Players")
@@ -18,12 +20,13 @@ local M = Config.Maps
 local MapService = {}
 
 local votes: { [Player]: string } = {}
+local options: { string } = {}
 local voteOpen = false
 local currentName: string? = nil
 local rng = Random.new()
 
 local function isOption(name: any): boolean
-	return typeof(name) == "string" and table.find(M.Order, name) ~= nil
+	return typeof(name) == "string" and table.find(options, name) ~= nil
 end
 
 local function publishVotes()
@@ -32,7 +35,7 @@ local function publishVotes()
 		counts[choice] = (counts[choice] or 0) + 1
 	end
 	for _, name in M.Order do
-		ReplicatedStorage:SetAttribute("Votes_" .. name, counts[name] or 0)
+		ReplicatedStorage:SetAttribute("Votes_" .. name, if table.find(options, name) then counts[name] or 0 else nil)
 	end
 end
 
@@ -74,6 +77,10 @@ function MapService.OpenVote()
 	for _, player in Players:GetPlayers() do
 		player:SetAttribute("VotedMap", nil)
 	end
+	options = Rules.VoteOptions(M.Order, M.Options, currentName, function()
+		return rng:NextNumber()
+	end)
+	ReplicatedStorage:SetAttribute("VoteOptions", table.concat(options, ","))
 	voteOpen = true
 	ReplicatedStorage:SetAttribute("VoteOpen", true)
 	publishVotes()
@@ -83,7 +90,7 @@ end
 function MapService.CloseVote(): string
 	voteOpen = false
 	ReplicatedStorage:SetAttribute("VoteOpen", false)
-	local winner = Rules.TallyVotes(votes, M.Order, rng:NextNumber())
+	local winner = Rules.TallyVotes(votes, if #options > 0 then options else M.Order, rng:NextNumber())
 	MapService.Load(winner)
 	return winner
 end

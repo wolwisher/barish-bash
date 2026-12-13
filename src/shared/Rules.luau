@@ -190,4 +190,28 @@ function Rules.PickQuests(day: number, userId: number, poolSize: number, count: 
 	return picked
 end
 
+-- B13-2: up to `count` vote options from `pool`, leaving out `exclude` (the map just played) when the pool
+-- is big enough. `roll` returns numbers in [0, 1). Order follows the pool so buttons stay predictable.
+function Rules.VoteOptions(pool: { string }, count: number, exclude: string?, roll: () -> number): { string }
+	local bag = {}
+	for _, name in pool do
+		if name ~= exclude or #pool <= count then
+			table.insert(bag, name)
+		end
+	end
+	local chosen: { [string]: boolean } = {}
+	for _ = 1, math.min(count, #bag) do
+		local i = math.clamp(math.floor(roll() * #bag) + 1, 1, #bag)
+		chosen[bag[i]] = true
+		table.remove(bag, i)
+	end
+	local list = {}
+	for _, name in pool do
+		if chosen[name] then
+			table.insert(list, name)
+		end
+	end
+	return list
+end
+
 return Rules

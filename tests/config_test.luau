@@ -74,7 +74,7 @@ for _, id in Config.Maps.Order do
 	check("map " .. id .. " has a display name", typeof(Config.Maps.Display[id]) == "string")
 end
 check("vote closes inside the lobby", Config.Maps.VoteCloseSeconds < Config.Round.IntermissionSeconds)
-check("at most 3 vote buttons", #Config.Maps.Order <= 3)
+check("vote offers 1 to 3 maps (3 buttons)", Config.Maps.Options >= 1 and Config.Maps.Options <= 3)
 
 -- Quests
 local ids = {}

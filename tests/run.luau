@@ -150,6 +150,25 @@ do
 	check("quests: valid for other users", #other == 3)
 end
 
+do
+	local pool = { "A", "B", "C", "D" }
+	local function seq(...: number)
+		local values, i = { ... }, 0
+		return function()
+			i += 1
+			return values[i] or 0
+		end
+	end
+	local opts = Rules.VoteOptions(pool, 3, "B", seq(0, 0, 0))
+	check("vote options: three", #opts == 3)
+	check("vote options: skip the map just played", table.find(opts, "B") == nil)
+	check("vote options: pool order", opts[1] == "A" and opts[2] == "C" and opts[3] == "D")
+	local small = Rules.VoteOptions({ "A", "B", "C" }, 3, "B", seq(0.9, 0.9, 0.9))
+	check("vote options: small pool keeps all", #small == 3)
+	local picked = Rules.VoteOptions(pool, 2, nil, seq(0.99, 0.99))
+	check("vote options: last ones", picked[1] == "C" and picked[2] == "D")
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("tests failed")

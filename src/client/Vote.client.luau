@@ -19,6 +19,8 @@ for i = 1, 3 do
 	buttons[i] = panel:WaitForChild("Map" .. i) :: TextButton
 end
 
+local options: { string } = M.Order
+
 local function refresh()
 	local open = ReplicatedStorage:GetAttribute("VoteOpen") == true
 	panel.Visible = open
@@ -26,9 +28,11 @@ local function refresh()
 		return
 	end
 	local mine = player:GetAttribute("VotedMap")
+	local raw = ReplicatedStorage:GetAttribute("VoteOptions")
+	options = if typeof(raw) == "string" and raw ~= "" then string.split(raw, ",") else M.Order
 	title.Text = if mine then "VOTED!" else "VOTE FOR A MAP"
 	for i, button in buttons do
-		local id = M.Order[i]
+		local id = options[i]
 		button.Visible = id ~= nil
 		if id then
 			local count = ReplicatedStorage:GetAttribute("Votes_" .. id)
@@ -40,7 +44,7 @@ end
 
 for i, button in buttons do
 	button.Activated:Connect(function()
-		local id = M.Order[i]
+		local id = options[i]
 		if id then
 			remote:FireServer("Vote", id)
 		end
@@ -48,7 +52,7 @@ for i, button in buttons do
 end
 
 ReplicatedStorage.AttributeChanged:Connect(function(name)
-	if name == "VoteOpen" or string.sub(name, 1, 6) == "Votes_" then
+	if name == "VoteOpen" or name == "VoteOptions" or string.sub(name, 1, 6) == "Votes_" then
 		refresh()
 	end
 end)

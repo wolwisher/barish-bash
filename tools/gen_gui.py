@@ -84,6 +84,18 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
     frame("Feed", U2(1, -8, 0, 72), U2(0, 180, 0, 78), anchor=(1, 0), transparency=1, children=[
         label(f"Line{i}", U2(0, 0, 0, (i - 1) * 26), U2(1, 0, 0, 24), "", "GothamBold", "Right")
         for i in (1, 2, 3)]),
+    label("Countdown", U2(0.5, 0, 0.42, 0), U2(0, 160, 0, 110), "", "GothamBlack", color=(1, 0.9, 0.35),
+          extra={"AnchorPoint": V2(0.5, 0.5)}, children=[node("Pop", "UIScale", {"Scale": 1})]),
+    frame("Welcome", U2(0.5, 0, 0.5, 0), U2(0, 340, 0, 250), anchor=(0.5, 0.5), visible=False,
+          color=(0.08, 0.1, 0.16), transparency=0.04, children=[
+        label("Title", U2(0, 12, 0, 8), U2(1, -24, 0, 36), "Welcome to Barish Bash!", "GothamBlack"),
+        *[label(f"Line{i}", U2(0, 16, 0, 50 + (i - 1) * 34), U2(1, -32, 0, 30), t, "GothamMedium", "Left")
+          for i, t in enumerate(["The monsoon floods the town. Stay dry!",
+                                 "Climb ladders, crates and bridges to high roofs.",
+                                 "Dodge lightning and hail. Grab power-ups.",
+                                 "Last one dry wins. Coins buy umbrellas!"], 1)],
+        button("Play", U2(0.5, 0, 1, -10), U2(0, 160, 0, 48), "LET'S GO!", (0.45, 0.9, 0.55), anchor=(0.5, 1)),
+    ]),
     frame("Spectate", U2(0.5, 0, 1, -12), U2(0, 360, 0, 64), anchor=(0.5, 1), visible=False, children=[
         button("Prev", U2(0, 8, 0.5, 0), U2(0, 56, 0, 48), "<", (0.85, 0.85, 0.9), anchor=(0, 0.5)),
         label("Name", U2(0, 70, 0, 8), U2(1, -140, 1, -16), "Spectating"),

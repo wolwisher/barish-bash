@@ -50,6 +50,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B23-1 | Progress | As a player, I want to beat my own record | Best rises survived saved; NEW BEST! on the summary | v1.2 |
 | B24-1 | Social | As a player who is out, I want to help my friends | Event feed; CHEER! button while spectating gives coins (capped); server-checked | v1.2 |
 | B25-1 | Flood | As a player caught low, I want a way to survive | Floating rafts in the streets rise with the water | v1.2 |
+| B26-1 | Onboarding | As a new player, I want to know what to do at once | Welcome card until the first round; 3-2-1 countdown | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

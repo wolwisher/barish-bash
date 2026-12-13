@@ -3718,6 +3718,418 @@
    ]
   },
   {
+   "name": "Countdown",
+   "className": "TextLabel",
+   "properties": {
+    "Position": {
+     "UDim2": [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.42,
+       0
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       160
+      ],
+      [
+       0,
+       110
+      ]
+     ]
+    },
+    "BackgroundTransparency": 1,
+    "Font": "GothamBlack",
+    "Text": "",
+    "TextScaled": true,
+    "TextXAlignment": "Center",
+    "TextColor3": [
+     1,
+     0.9,
+     0.35
+    ],
+    "TextStrokeTransparency": 0.5,
+    "AnchorPoint": {
+     "Vector2": [
+      0.5,
+      0.5
+     ]
+    }
+   },
+   "children": [
+    {
+     "name": "Pop",
+     "className": "UIScale",
+     "properties": {
+      "Scale": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "Welcome",
+   "className": "Frame",
+   "properties": {
+    "AnchorPoint": {
+     "Vector2": [
+      0.5,
+      0.5
+     ]
+    },
+    "Position": {
+     "UDim2": [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.5,
+       0
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       340
+      ],
+      [
+       0,
+       250
+      ]
+     ]
+    },
+    "Visible": false,
+    "BackgroundColor3": [
+     0.08,
+     0.1,
+     0.16
+    ],
+    "BackgroundTransparency": 0.04
+   },
+   "children": [
+    {
+     "name": "Corner",
+     "className": "UICorner",
+     "properties": {
+      "CornerRadius": {
+       "UDim": [
+        0,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "name": "Title",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         12
+        ],
+        [
+         0,
+         8
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -24
+        ],
+        [
+         0,
+         36
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamBlack",
+      "Text": "Welcome to Barish Bash!",
+      "TextScaled": true,
+      "TextXAlignment": "Center",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Line1",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         16
+        ],
+        [
+         0,
+         50
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -32
+        ],
+        [
+         0,
+         30
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamMedium",
+      "Text": "The monsoon floods the town. Stay dry!",
+      "TextScaled": true,
+      "TextXAlignment": "Left",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Line2",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         16
+        ],
+        [
+         0,
+         84
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -32
+        ],
+        [
+         0,
+         30
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamMedium",
+      "Text": "Climb ladders, crates and bridges to high roofs.",
+      "TextScaled": true,
+      "TextXAlignment": "Left",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Line3",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         16
+        ],
+        [
+         0,
+         118
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -32
+        ],
+        [
+         0,
+         30
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamMedium",
+      "Text": "Dodge lightning and hail. Grab power-ups.",
+      "TextScaled": true,
+      "TextXAlignment": "Left",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Line4",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         16
+        ],
+        [
+         0,
+         152
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -32
+        ],
+        [
+         0,
+         30
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamMedium",
+      "Text": "Last one dry wins. Coins buy umbrellas!",
+      "TextScaled": true,
+      "TextXAlignment": "Left",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Play",
+     "className": "TextButton",
+     "properties": {
+      "AnchorPoint": {
+       "Vector2": [
+        0.5,
+        1
+       ]
+      },
+      "Position": {
+       "UDim2": [
+        [
+         0.5,
+         0
+        ],
+        [
+         1,
+         -10
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         0,
+         160
+        ],
+        [
+         0,
+         48
+        ]
+       ]
+      },
+      "Visible": true,
+      "BackgroundColor3": [
+       0.45,
+       0.9,
+       0.55
+      ],
+      "Font": "GothamBold",
+      "Text": "LET'S GO!",
+      "TextScaled": true,
+      "TextColor3": [
+       0.1,
+       0.1,
+       0.1
+      ]
+     },
+     "children": [
+      {
+       "name": "Corner",
+       "className": "UICorner",
+       "properties": {
+        "CornerRadius": {
+         "UDim": [
+          0,
+          10
+         ]
+        }
+       }
+      },
+      {
+       "name": "Padding",
+       "className": "UIPadding",
+       "properties": {
+        "PaddingTop": {
+         "UDim": [
+          0.18,
+          0
+         ]
+        },
+        "PaddingBottom": {
+         "UDim": [
+          0.18,
+          0
+         ]
+        },
+        "PaddingLeft": {
+         "UDim": [
+          0,
+          6
+         ]
+        },
+        "PaddingRight": {
+         "UDim": [
+          0,
+          6
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "Spectate",
    "className": "Frame",
    "properties": {

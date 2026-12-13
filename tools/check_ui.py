@@ -54,6 +54,10 @@ NEVER_TOGETHER = {
         ("CheerButton", "Tip"), ("CheerButton", "Quests"), ("CheerButton", "Settings"), ("CheerButton", "Summary"),
         # Feed: click-through text, top right; Vote only in the lobby, Settings/Summary are modal panels
         ("Feed", "Vote"), ("Feed", "Settings"), ("Feed", "Summary"),
+        # Welcome: a one-time modal on first join (closes Quests/Settings); Countdown: big click-through text
+        *[("Welcome", x) for x in ("Quests", "Settings", "Summary", "Vote", "Effect", "Tip", "Spectate", "CheerButton",
+                                   "Countdown", "Top", "Feed")],
+        *[("Countdown", x) for x in ("Quests", "Settings", "Summary", "Effect")],
     ]
 }
 hud_path = os.path.join(root, "HUD.model.json")

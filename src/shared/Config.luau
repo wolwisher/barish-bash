@@ -285,6 +285,28 @@ Config.SupplyDrop = {
 	Lifetime = 30,
 }
 
+-- B33-1 celebration: a rainbow over the arena and confetti on survivors when a round ends; the last one dry
+-- also gets a golden crown until the next round.
+Config.Celebration = {
+	ConfettiSeconds = 4,
+	ConfettiRate = 45,
+	Radius = 150, -- outer band radius, studs
+	BandWidth = 4,
+	Segments = 28, -- pieces per band
+	BaseHeight = -20, -- the arc's centre sits below ground so its feet hide behind the walls
+	Depth = -150, -- z of the arc: behind the far wall
+	Transparency = 0.35,
+	RainbowColors = {
+		{ 230, 60, 60 },
+		{ 245, 140, 40 },
+		{ 250, 220, 60 },
+		{ 80, 200, 90 },
+		{ 60, 140, 230 },
+		{ 90, 80, 200 },
+		{ 160, 90, 200 },
+	},
+}
+
 -- B25-1 rafts: light wooden rafts in the streets that float up with the flood.
 Config.Rafts = {
 	Count = 6,

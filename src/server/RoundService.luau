@@ -20,6 +20,7 @@ local QuestService = require(script.Parent:WaitForChild("QuestService"))
 local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"))
 local RaftService = require(script.Parent:WaitForChild("RaftService"))
 local SupplyDropService = require(script.Parent:WaitForChild("SupplyDropService"))
+local CelebrationService = require(script.Parent:WaitForChild("CelebrationService"))
 local FriendService = require(script.Parent:WaitForChild("FriendService"))
 local AfkService = require(script.Parent:WaitForChild("AfkService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
@@ -330,6 +331,7 @@ local function playRound()
 			player:SetAttribute("InRound", nil)
 		end
 	end
+	CelebrationService.Celebrate(survivors, lastStanding) -- B33-1
 	if #survivors == 0 then
 		fireAll("Banner", "The flood won this time!")
 	elseif lastStanding then
@@ -346,6 +348,7 @@ local function results()
 	HazardService.Clear()
 	RaftService.Clear()
 	SupplyDropService.Clear()
+	CelebrationService.Clear()
 	ReplicatedStorage:SetAttribute("Modifier", nil)
 	Lighting.ClockTime = dayClockTime
 	PowerUpService.Clear()

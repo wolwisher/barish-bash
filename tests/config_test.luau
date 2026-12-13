@@ -167,6 +167,17 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Celebration (B33-1)
+local Cel = Config.Celebration
+check("rainbow has 7 bands", #Cel.RainbowColors == 7)
+check("rainbow inner band has room", Cel.Radius - #Cel.RainbowColors * Cel.BandWidth > 40)
+check("rainbow stands behind the far wall", Cel.Depth < -120)
+check("rainbow top is above the roofs", Cel.BaseHeight + Cel.Radius > 100)
+check("confetti stops before the round results end", Cel.ConfettiSeconds <= Config.Round.ResultsSeconds)
+for i, rgb in Cel.RainbowColors do
+	check("rainbow colour " .. i, #rgb == 3 and rgb[1] <= 255 and rgb[2] <= 255 and rgb[3] <= 255)
+end
+
 print(string.format("config: %d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("config tests failed")

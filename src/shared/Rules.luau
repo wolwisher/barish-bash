@@ -235,4 +235,23 @@ function Rules.TitleIndex(levels: { number }, level: number): number
 	return best
 end
 
+-- B33-1 a half circle (0..pi) of the given radius split into n straight pieces: each piece's centre (x, y),
+-- length, and the angle to roll a part about Z so its X axis lies along the arc.
+export type ArcSegment = { x: number, y: number, length: number, angle: number }
+function Rules.ArcSegments(radius: number, n: number): { ArcSegment }
+	local list: { ArcSegment } = {}
+	local step = math.pi / n
+	local inner = radius * math.cos(step / 2) -- chord midpoints sit just inside the circle
+	for k = 0, n - 1 do
+		local mid = (k + 0.5) * step
+		table.insert(list, {
+			x = inner * math.cos(mid),
+			y = inner * math.sin(mid),
+			length = 2 * radius * math.sin(step / 2),
+			angle = mid + math.pi / 2,
+		})
+	end
+	return list
+end
+
 return Rules

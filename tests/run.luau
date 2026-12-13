@@ -187,6 +187,22 @@ do
 	check("title: level 50", Rules.TitleIndex(titles, 50) == 3)
 end
 
+do
+	local segs = Rules.ArcSegments(10, 4)
+	check("arc: segment count", #segs == 4)
+	local first, last = segs[1], segs[4]
+	check("arc: starts on the right", first.x > 0 and first.y > 0)
+	check("arc: ends on the left", last.x < 0 and math.abs(last.y - first.y) < 1e-9)
+	local r = math.sqrt(first.x ^ 2 + first.y ^ 2)
+	check("arc: centres just inside the radius", r < 10 and r > 9)
+	local total = 0
+	for _, seg in Rules.ArcSegments(10, 16) do
+		total += seg.length
+	end
+	check("arc: total length near half the circumference", math.abs(total - math.pi * 10) < 0.6)
+	check("arc: top piece is flat", math.abs(math.sin(Rules.ArcSegments(10, 3)[2].angle)) < 1e-9)
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("tests failed")

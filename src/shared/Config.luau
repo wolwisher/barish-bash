@@ -251,6 +251,9 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B32-1 AFK: no movement for this long (outside a round) = sit out the next round until you move.
+Config.Afk = { Seconds = 180, MoveStuds = 2 }
+
 -- B30-1 redeem codes (case-insensitive). Each player can use each code once. Add or retire codes here;
 -- set Active = false to switch one off without forgetting who used it.
 Config.Codes = {

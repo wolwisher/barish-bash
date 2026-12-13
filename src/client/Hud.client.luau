@@ -51,6 +51,9 @@ local function refreshTop()
 	if ReplicatedStorage:GetAttribute("Waiting") == true then
 		phaseLabel.Text = "Waiting for players..."
 		infoLabel.Text = ""
+	elseif phase == "Lobby" and player:GetAttribute("Afk") == true then
+		phaseLabel.Text = "You're AFK"
+		infoLabel.Text = "Move to join the next round"
 	elseif phase == "Lobby" then
 		phaseLabel.Text = "Next round in " .. clock(left)
 		local map = ReplicatedStorage:GetAttribute("Map")

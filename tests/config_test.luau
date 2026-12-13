@@ -151,6 +151,9 @@ for code, def in Config.Codes do
 	check("code " .. code .. " coins", def.Coins > 0 and def.Coins <= 1000)
 end
 
+-- AFK
+check("afk time longer than a lobby", Config.Afk.Seconds > Config.Round.IntermissionSeconds)
+
 -- Shop
 orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)
 check("default umbrella is free", Config.Shop.Umbrellas[Config.Shop.DefaultUmbrella].Price == 0)

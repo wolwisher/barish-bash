@@ -21,6 +21,7 @@ local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"
 local RaftService = require(script.Parent:WaitForChild("RaftService"))
 local SupplyDropService = require(script.Parent:WaitForChild("SupplyDropService"))
 local FriendService = require(script.Parent:WaitForChild("FriendService"))
+local AfkService = require(script.Parent:WaitForChild("AfkService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
 local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
 local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
@@ -83,7 +84,7 @@ end
 local function ready(player: Player): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	return DataService.IsLoaded(player) and humanoid ~= nil and humanoid.Health > 0
+	return DataService.IsLoaded(player) and humanoid ~= nil and humanoid.Health > 0 and not AfkService.IsAfk(player)
 end
 
 -- A random roof that is high enough to be a fair start.

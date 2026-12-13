@@ -45,6 +45,13 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.
 
+## Offline checks
+Run every check (map generation, build, type check, unit and config tests, map/UI/name checks) with:
+
+```bash
+tools/check_all.sh path/to/folder/with/rojo-luau-luau-lsp
+```
+
 ## Testing in Studio
 1. Open `BarishBash.rbxlx` (or `rojo serve` + the Rojo plugin).
 2. Test → Clients and Servers → 2 players → Start (or just Play to test alone).

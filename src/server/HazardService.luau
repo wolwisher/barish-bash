@@ -1,6 +1,6 @@
 --!strict
--- B4 weather hazards during a round: lightning (warning circle, then a strike), hail (falling ice that hurts)
--- and gusts (everyone is pushed one way; each client pushes its own character).
+-- B4 weather hazards during a round: lightning (warning circle, then a strike), hail (falling ice that hurts),
+-- live wires on roofs (B60-1) and gusts (everyone is pushed one way; each client pushes its own character).
 -- Clients get ("Hazard", name, ...) on RoundEvents for banners and sounds.
 
 local CollectionService = game:GetService("CollectionService")
@@ -380,12 +380,107 @@ local function whirlpool(round: Round)
 	inner:Destroy()
 end
 
+--------------------------------------------------------------------------------
+-- Live wire (B60-1): a roof someone stands on sparks (warning), then hurts anyone on it for a few seconds.
+--------------------------------------------------------------------------------
+
+local function onRoof(root: BasePart, roof: BasePart, reach: number): boolean
+	local rel = roof.CFrame:PointToObjectSpace(root.Position)
+	local top = roof.Size.Y / 2
+	return math.abs(rel.X) <= roof.Size.X / 2 and math.abs(rel.Z) <= roof.Size.Z / 2 and rel.Y >= top - 0.5 and rel.Y <= top + reach
+end
+
+local function liveWire(round: Round)
+	local W = H.LiveWire
+	local level = round.waterLevel()
+	local dry: { BasePart } = {}
+	for _, roof in CollectionService:GetTagged("Roof") do
+		if roof:IsA("BasePart") and roof:IsDescendantOf(workspace) and roof.Position.Y + roof.Size.Y / 2 > level + 2 then
+			table.insert(dry, roof)
+		end
+	end
+	if #dry < W.MinOtherDry + 1 then
+		return -- not enough places to jump to
+	end
+	-- roofs with someone on them
+	local occupied: { BasePart } = {}
+	for _, roof in dry do
+		for _, player in round.alive() do
+			local root = rootOf(player)
+			if root and onRoof(root, roof, W.Reach) then
+				table.insert(occupied, roof)
+				break
+			end
+		end
+	end
+	if #occupied == 0 then
+		return
+	end
+	local roof = occupied[rng:NextInteger(1, #occupied)]
+	fire("Hazard", "LiveWire", roof.Position)
+
+	local top = roof.Position + Vector3.new(0, roof.Size.Y / 2 + 0.06, 0)
+	local glow = neon("LiveRoof", Vector3.new(roof.Size.X, 0.1, roof.Size.Z), CFrame.new(top) * roof.CFrame.Rotation, Color3.fromRGB(120, 200, 255), 0.75)
+	-- the wire: a dark cable dropping from above onto the roof corner
+	local corner = top + Vector3.new(roof.Size.X / 2 - 1, 0, roof.Size.Z / 2 - 1)
+	local cable = neon("LiveCable", Vector3.new(0.3, 30, 0.3), CFrame.new(corner + Vector3.new(0, 15, 0)), Color3.fromRGB(30, 30, 35), 0)
+	cable.Material = Enum.Material.SmoothPlastic
+	local attachment = Instance.new("Attachment")
+	attachment.Parent = glow
+	local sparks = Instance.new("ParticleEmitter")
+	sparks.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	sparks.Color = ColorSequence.new(Color3.fromRGB(180, 230, 255))
+	sparks.LightEmission = 1
+	sparks.Size = NumberSequence.new(0.4, 0)
+	sparks.Lifetime = NumberRange.new(0.2, 0.5)
+	sparks.Speed = NumberRange.new(6, 14)
+	sparks.SpreadAngle = Vector2.new(180, 180)
+	sparks.Rate = 25
+	sparks.Shape = Enum.ParticleEmitterShape.Box
+	sparks.Parent = glow
+
+	-- warning: flicker
+	local warnEnds = os.clock() + W.WarnSeconds
+	while round.active() and os.clock() < warnEnds do
+		glow.Transparency = if glow.Transparency > 0.6 then 0.45 else 0.8
+		task.wait(0.25)
+	end
+	if not round.active() then
+		glow:Destroy()
+		cable:Destroy()
+		return
+	end
+	-- live
+	sparks.Rate = 120
+	glow.Transparency = 0.3
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(150, 210, 255)
+	light.Range = 18
+	light.Brightness = 3
+	light.Parent = glow
+	local ends = os.clock() + W.Seconds
+	while round.active() and os.clock() < ends do
+		for _, player in round.alive() do
+			local root = rootOf(player)
+			local humanoid = humanoidOf(player)
+			if root and humanoid and humanoid.Health > 0 and onRoof(root, roof, W.Reach) then
+				PowerUpService.HazardDamage(player, humanoid, W.DamagePerSecond * W.TickSeconds, "LiveWire")
+			end
+		end
+		glow.Transparency = 0.2 + rng:NextNumber() * 0.3
+		task.wait(W.TickSeconds)
+	end
+	glow:Destroy()
+	cable:Destroy()
+end
+
 local RUN: { [string]: (Round) -> () } = {
 	Lightning = lightning,
 	Hail = hail,
 	Gust = gust,
 	Signboard = signboard,
 	Whirlpool = whirlpool,
+	LiveWire = liveWire,
 }
 
 -- Runs hazards until the round ends. Call in its own thread.

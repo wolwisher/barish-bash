@@ -49,8 +49,8 @@ Config.Hazards = {
 	FirstAfter = 12,
 	MinGap = 15,
 	MaxGap = 25,
-	Weights = { Lightning = 42, Hail = 23, Gust = 13, Signboard = 12, Whirlpool = 10 } :: { [string]: number },
-	Order = { "Lightning", "Hail", "Gust", "Signboard", "Whirlpool" },
+	Weights = { Lightning = 38, Hail = 21, Gust = 12, Signboard = 11, Whirlpool = 9, LiveWire = 9 } :: { [string]: number },
+	Order = { "Lightning", "Hail", "Gust", "Signboard", "Whirlpool", "LiveWire" },
 	Lightning = { Strikes = 3, WarnSeconds = 3, Radius = 9, Damage = 70 },
 	Hail = { Stones = 18, Seconds = 6, Damage = 20, Radius = 3, Size = 1.6 },
 	Gust = { Seconds = 4, Speed = 26 }, -- sideways push, studs/s, applied by each client
@@ -59,6 +59,9 @@ Config.Hazards = {
 	-- B49-1 a whirlpool opens in the flooded streets: swimmers within Radius are dragged in (each client applies
 	-- the pull), and the inner ring hurts. Needs water: before the first rise a gust comes instead.
 	Whirlpool = { Seconds = 8, Radius = 16, InnerRadius = 5, Pull = 14, Damage = 25, MinDepth = 2 },
+	-- B60-1 live wire: a fallen power line sparks onto a roof someone is standing on. After WarnSeconds the
+	-- roof is live for Seconds: standing on it hurts. Only when MinOtherDry other roofs are above the water.
+	LiveWire = { WarnSeconds = 3, Seconds = 6, DamagePerSecond = 16, TickSeconds = 0.5, MinOtherDry = 4, Reach = 4 },
 }
 
 -- B15-1 round modifiers: a non-cyclone round may get one. It changes which hazards come and how often,
@@ -71,7 +74,7 @@ Config.Modifiers = {
 		NightStorm = {
 			DisplayName = "Night Storm",
 			Banner = "NIGHT STORM! Lightning strikes more often.",
-			HazardWeights = { Lightning = 80, Hail = 10, Gust = 10 },
+			HazardWeights = { Lightning = 70, Hail = 10, Gust = 8, LiveWire = 12 },
 			GapScale = 0.8,
 			ClockTime = 0.5,
 			GustScale = 1,
@@ -245,6 +248,7 @@ Config.Causes = {
 		Hail = { Title = "Knocked out by hail", Feed = "was knocked out by hail" },
 		Signboard = { Title = "Hit by a flying sign", Feed = "was hit by a flying sign" },
 		Whirlpool = { Title = "Pulled under", Feed = "was pulled under by a whirlpool" },
+		LiveWire = { Title = "Zapped by a live wire", Feed = "was zapped by a live wire" },
 		Fell = { Title = "Fell out of town", Feed = "fell out of town" },
 	} :: { [string]: Cause },
 }
@@ -311,6 +315,8 @@ Config.Tips = {
 		"Survive rounds in a row for a dry streak bonus!",
 		"In Monsoon Town, the tower lightning rods catch any strike nearby!",
 		"Got Sandbags? Jump, then press E at the top to climb higher!",
+		"A roof flickering blue is about to go live. Jump to the next roof!",
+		"Knocked out early? Grab a Second Chance before the timer runs out.",
 	},
 	EverySeconds = 9,
 }

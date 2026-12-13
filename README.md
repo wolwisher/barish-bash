@@ -81,6 +81,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B57-1** Achievements: tap 🏆 in the Stats panel for 14 lifetime milestones (stay dry, wins, rounds, outlasting every flood, power-ups, blocks, rescues, drops, cheers, a 7-day streak) with progress bars. Each pays coins once. WEAR an unlocked one to show it as a gold title on your name tag. List in `Config.Achievements`.
 - **B58-1** Emotes: in the 💬 popover, tap 🕺 EMOTES for Wave, Point, Cheer and Dance (R15 avatars). Everyone sees them; walking or jumping stops one. Ids in `Config.Emotes`.
 - **B59-1** Second Chance: knocked out mid-round? A card offers one revive for 10 s: 150 coins, or Robux once `Config.SecondChance.ProductId` is set. You land on a roof well above the water and everyone sees "💫 X got a second chance!". Once per round, not in the Final Downpour; if a Robux purchase lands too late you get 300 coins instead.
+- **B60-1** Live wire hazard: a power line falls onto a roof someone is standing on. It flickers blue for 3 s, then sparks for 6 s and hurts anyone on it, so jump to the next roof. It only happens while at least 4 other roofs are dry. More common in a Night Storm.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

@@ -134,8 +134,8 @@ Config.Hazards = {
 	FirstAfter = 12,
 	MinGap = 15,
 	MaxGap = 25,
-	Weights = { Lightning = 42, Hail = 23, Gust = 13, Signboard = 12, Whirlpool = 10 } :: { [string]: number },
-	Order = { "Lightning", "Hail", "Gust", "Signboard", "Whirlpool" },
+	Weights = { Lightning = 38, Hail = 21, Gust = 12, Signboard = 11, Whirlpool = 9, LiveWire = 9 } :: { [string]: number },
+	Order = { "Lightning", "Hail", "Gust", "Signboard", "Whirlpool", "LiveWire" },
 	Lightning = { Strikes = 3, WarnSeconds = 3, Radius = 9, Damage = 70 },
 	Hail = { Stones = 18, Seconds = 6, Damage = 20, Radius = 3, Size = 1.6 },
 	Gust = { Seconds = 4, Speed = 26 }, -- sideways push, studs/s, applied by each client
@@ -144,6 +144,9 @@ Config.Hazards = {
 	-- B49-1 a whirlpool opens in the flooded streets: swimmers within Radius are dragged in (each client applies
 	-- the pull), and the inner ring hurts. Needs water: before the first rise a gust comes instead.
 	Whirlpool = { Seconds = 8, Radius = 16, InnerRadius = 5, Pull = 14, Damage = 25, MinDepth = 2 },
+	-- B60-1 live wire: a fallen power line sparks onto a roof someone is standing on. After WarnSeconds the
+	-- roof is live for Seconds: standing on it hurts. Only when MinOtherDry other roofs are above the water.
+	LiveWire = { WarnSeconds = 3, Seconds = 6, DamagePerSecond = 16, TickSeconds = 0.5, MinOtherDry = 4, Reach = 4 },
 }
 
 -- B15-1 round modifiers: a non-cyclone round may get one. It changes which hazards come and how often,
@@ -156,7 +159,7 @@ Config.Modifiers = {
 		NightStorm = {
 			DisplayName = "Night Storm",
 			Banner = "NIGHT STORM! Lightning strikes more often.",
-			HazardWeights = { Lightning = 80, Hail = 10, Gust = 10 },
+			HazardWeights = { Lightning = 70, Hail = 10, Gust = 8, LiveWire = 12 },
 			GapScale = 0.8,
 			ClockTime = 0.5,
 			GustScale = 1,
@@ -330,6 +333,7 @@ Config.Causes = {
 		Hail = { Title = "Knocked out by hail", Feed = "was knocked out by hail" },
 		Signboard = { Title = "Hit by a flying sign", Feed = "was hit by a flying sign" },
 		Whirlpool = { Title = "Pulled under", Feed = "was pulled under by a whirlpool" },
+		LiveWire = { Title = "Zapped by a live wire", Feed = "was zapped by a live wire" },
 		Fell = { Title = "Fell out of town", Feed = "fell out of town" },
 	} :: { [string]: Cause },
 }
@@ -396,6 +400,8 @@ Config.Tips = {
 		"Survive rounds in a row for a dry streak bonus!",
 		"In Monsoon Town, the tower lightning rods catch any strike nearby!",
 		"Got Sandbags? Jump, then press E at the top to climb higher!",
+		"A roof flickering blue is about to go live. Jump to the next roof!",
+		"Knocked out early? Grab a Second Chance before the timer runs out.",
 	},
 	EverySeconds = 9,
 }
@@ -2548,8 +2554,8 @@ return GoldenRainService
         <Properties>
           <string name="Name">HazardService</string>
           <string name="Source"><![CDATA[--!strict
--- B4 weather hazards during a round: lightning (warning circle, then a strike), hail (falling ice that hurts)
--- and gusts (everyone is pushed one way; each client pushes its own character).
+-- B4 weather hazards during a round: lightning (warning circle, then a strike), hail (falling ice that hurts),
+-- live wires on roofs (B60-1) and gusts (everyone is pushed one way; each client pushes its own character).
 -- Clients get ("Hazard", name, ...) on RoundEvents for banners and sounds.
 
 local CollectionService = game:GetService("CollectionService")
@@ -2929,12 +2935,107 @@ local function whirlpool(round: Round)
 	inner:Destroy()
 end
 
+--------------------------------------------------------------------------------
+-- Live wire (B60-1): a roof someone stands on sparks (warning), then hurts anyone on it for a few seconds.
+--------------------------------------------------------------------------------
+
+local function onRoof(root: BasePart, roof: BasePart, reach: number): boolean
+	local rel = roof.CFrame:PointToObjectSpace(root.Position)
+	local top = roof.Size.Y / 2
+	return math.abs(rel.X) <= roof.Size.X / 2 and math.abs(rel.Z) <= roof.Size.Z / 2 and rel.Y >= top - 0.5 and rel.Y <= top + reach
+end
+
+local function liveWire(round: Round)
+	local W = H.LiveWire
+	local level = round.waterLevel()
+	local dry: { BasePart } = {}
+	for _, roof in CollectionService:GetTagged("Roof") do
+		if roof:IsA("BasePart") and roof:IsDescendantOf(workspace) and roof.Position.Y + roof.Size.Y / 2 > level + 2 then
+			table.insert(dry, roof)
+		end
+	end
+	if #dry < W.MinOtherDry + 1 then
+		return -- not enough places to jump to
+	end
+	-- roofs with someone on them
+	local occupied: { BasePart } = {}
+	for _, roof in dry do
+		for _, player in round.alive() do
+			local root = rootOf(player)
+			if root and onRoof(root, roof, W.Reach) then
+				table.insert(occupied, roof)
+				break
+			end
+		end
+	end
+	if #occupied == 0 then
+		return
+	end
+	local roof = occupied[rng:NextInteger(1, #occupied)]
+	fire("Hazard", "LiveWire", roof.Position)
+
+	local top = roof.Position + Vector3.new(0, roof.Size.Y / 2 + 0.06, 0)
+	local glow = neon("LiveRoof", Vector3.new(roof.Size.X, 0.1, roof.Size.Z), CFrame.new(top) * roof.CFrame.Rotation, Color3.fromRGB(120, 200, 255), 0.75)
+	-- the wire: a dark cable dropping from above onto the roof corner
+	local corner = top + Vector3.new(roof.Size.X / 2 - 1, 0, roof.Size.Z / 2 - 1)
+	local cable = neon("LiveCable", Vector3.new(0.3, 30, 0.3), CFrame.new(corner + Vector3.new(0, 15, 0)), Color3.fromRGB(30, 30, 35), 0)
+	cable.Material = Enum.Material.SmoothPlastic
+	local attachment = Instance.new("Attachment")
+	attachment.Parent = glow
+	local sparks = Instance.new("ParticleEmitter")
+	sparks.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	sparks.Color = ColorSequence.new(Color3.fromRGB(180, 230, 255))
+	sparks.LightEmission = 1
+	sparks.Size = NumberSequence.new(0.4, 0)
+	sparks.Lifetime = NumberRange.new(0.2, 0.5)
+	sparks.Speed = NumberRange.new(6, 14)
+	sparks.SpreadAngle = Vector2.new(180, 180)
+	sparks.Rate = 25
+	sparks.Shape = Enum.ParticleEmitterShape.Box
+	sparks.Parent = glow
+
+	-- warning: flicker
+	local warnEnds = os.clock() + W.WarnSeconds
+	while round.active() and os.clock() < warnEnds do
+		glow.Transparency = if glow.Transparency > 0.6 then 0.45 else 0.8
+		task.wait(0.25)
+	end
+	if not round.active() then
+		glow:Destroy()
+		cable:Destroy()
+		return
+	end
+	-- live
+	sparks.Rate = 120
+	glow.Transparency = 0.3
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(150, 210, 255)
+	light.Range = 18
+	light.Brightness = 3
+	light.Parent = glow
+	local ends = os.clock() + W.Seconds
+	while round.active() and os.clock() < ends do
+		for _, player in round.alive() do
+			local root = rootOf(player)
+			local humanoid = humanoidOf(player)
+			if root and humanoid and humanoid.Health > 0 and onRoof(root, roof, W.Reach) then
+				PowerUpService.HazardDamage(player, humanoid, W.DamagePerSecond * W.TickSeconds, "LiveWire")
+			end
+		end
+		glow.Transparency = 0.2 + rng:NextNumber() * 0.3
+		task.wait(W.TickSeconds)
+	end
+	glow:Destroy()
+	cable:Destroy()
+end
+
 local RUN: { [string]: (Round) -> () } = {
 	Lightning = lightning,
 	Hail = hail,
 	Gust = gust,
 	Signboard = signboard,
 	Whirlpool = whirlpool,
+	LiveWire = liveWire,
 }
 
 -- Runs hazards until the round ends. Call in its own thread.
@@ -36201,6 +36302,7 @@ local HAZARD_TEXT: { [string]: string } = {
 	Gust = "Gust of wind! Hold on!",
 	Signboard = "Flying signboard! Jump or step off the red line!",
 	Whirlpool = "Whirlpool! Swim away or climb out!",
+	LiveWire = "Live wire! Jump off the sparking roof!",
 }
 
 events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
@@ -37252,6 +37354,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any)
 			play("Hail")
 		elseif a == "Whirlpool" then
 			play("Splash")
+		elseif a == "LiveWire" then
+			play("Thunder")
 		end
 	elseif kind == "Banner" and typeof(a) == "string" and string.find(a, "Water rising", 1, true) then
 		play("Warning")

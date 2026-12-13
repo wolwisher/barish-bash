@@ -30,12 +30,20 @@ local HazardService = require(script.Parent:WaitForChild("HazardService"))
 local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
 local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
 local ProgressService = require(script.Parent:WaitForChild("ProgressService"))
+local SecondChanceService = require(script.Parent:WaitForChild("SecondChanceService"))
 
 local R, F = Config.Round, Config.Flood
 
 local RoundService = {}
 
-type Entry = { player: Player, alive: boolean, stages: number, cause: string? }
+type Entry = {
+	player: Player,
+	alive: boolean,
+	stages: number,
+	cause: string?,
+	outAt: number?, -- B59-1 when knocked out (os.clock)
+	revived: boolean?, -- B59-1 used their second chance
+}
 
 local events: RemoteEvent? = nil
 local entries: { [Player]: Entry } = {}
@@ -77,6 +85,7 @@ local function eliminate(player: Player)
 		return
 	end
 	e.alive = false
+	e.outAt = os.clock()
 	e.stages = FloodService.StagesDone()
 	-- B50-1 the cause: a recent hazard hit, else the flood (or a fall when the character is gone)
 	local hitAt = tonumber(player:GetAttribute("LastHitAt"))
@@ -118,6 +127,85 @@ local function dropPoint(): Vector3
 		return pick.Position + Vector3.new(rng:NextNumber(-spread, spread), R.DropHeight, rng:NextNumber(-spread, spread))
 	end
 	return Vector3.new(0, 60, 0)
+end
+
+-- B59-1 a roof top well above the water for a revived player, or nil if the flood is too high.
+local function safeRoofPoint(): Vector3?
+	local level = FloodService.Level()
+	local safe = {}
+	for _, roof in CollectionService:GetTagged("Roof") do
+		if roof:IsA("BasePart") and roof:IsDescendantOf(workspace) then
+			local top = roof.Position.Y + roof.Size.Y / 2
+			if top >= level + Config.SecondChance.MinAboveWater then
+				table.insert(safe, roof)
+			end
+		end
+	end
+	if #safe == 0 then
+		return nil
+	end
+	local pick = safe[rng:NextInteger(1, #safe)] :: BasePart
+	return pick.Position + Vector3.new(0, pick.Size.Y / 2 + 3, 0)
+end
+
+local function canRevive(player: Player): boolean
+	local e = entries[player]
+	local C = Config.SecondChance
+	return roundActive
+		and e ~= nil
+		and not e.alive
+		and not e.revived
+		and e.outAt ~= nil
+		and os.clock() - e.outAt <= C.WindowSeconds
+		and player.Parent ~= nil
+		and not (C.NotInFinale and ReplicatedStorage:GetAttribute("Finale") == true)
+		and safeRoofPoint() ~= nil
+end
+
+-- Marks the second chance used at once (so it can't be bought twice), then respawns the player on a safe roof.
+local function revive(player: Player): boolean
+	if not canRevive(player) then
+		return false
+	end
+	local e = entries[player] :: Entry
+	e.revived = true
+	task.spawn(function()
+		pcall(player.LoadCharacterAsync, player)
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local point = safeRoofPoint()
+		if not roundActive or not character or not humanoid or not point or entries[player] ~= e then
+			return
+		end
+		character:PivotTo(CFrame.new(point))
+		humanoid.Health = humanoid.MaxHealth
+		player:SetAttribute("LastHit", nil)
+		player:SetAttribute("LastHitAt", nil)
+		player:SetAttribute("InRound", true)
+		e.alive = true
+		e.cause = nil
+		humanoid.Died:Once(function()
+			eliminate(player)
+		end)
+		publishAlive()
+		fireAll("Revived", player.UserId, player.DisplayName)
+		-- If Roblox's own respawn (from the earlier death) replaces this character, put the new one back too.
+		local guard = player.CharacterAdded:Connect(function(newCharacter: Model)
+			local point2 = safeRoofPoint()
+			local newHumanoid = newCharacter:WaitForChild("Humanoid", 5) :: Humanoid?
+			if roundActive and e.alive and entries[player] == e and point2 and newHumanoid then
+				newCharacter:WaitForChild("HumanoidRootPart", 5)
+				newCharacter:PivotTo(CFrame.new(point2))
+				newHumanoid.Died:Once(function()
+					eliminate(player)
+				end)
+			end
+		end)
+		task.delay(Players.RespawnTime + 2, function()
+			guard:Disconnect()
+		end)
+	end)
+	return true
 end
 
 --------------------------------------------------------------------------------
@@ -459,6 +547,8 @@ end
 
 function RoundService.Start()
 	events = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RoundEvents") :: RemoteEvent
+	SecondChanceService.canRevive = canRevive -- B59-1
+	SecondChanceService.revive = revive
 	Players.PlayerRemoving:Connect(function(player)
 		eliminate(player)
 		entries[player] = nil

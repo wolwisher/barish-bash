@@ -69,6 +69,13 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
         # B58-1: swaps the four buttons between phrases and emotes
         button("Mode", U2(0, 8, 0, 216), U2(1, -16, 0, 46), "🕺 EMOTES", (1, 0.8, 0.45)),
     ]),
+    # B59-1 Second Chance card: shown for a few seconds after you are knocked out
+    frame("SecondChance", U2(0.5, 0, 0, 156), U2(0, 300, 0, 84), anchor=(0.5, 0), visible=False,
+          color=(0.08, 0.1, 0.16), transparency=0.08, children=[
+        label("Title", U2(0, 8, 0, 4), U2(1, -16, 0, 24), "Second chance? 10", "GothamBlack", "Center", (0.6, 0.9, 1)),
+        button("Coins", U2(0, 8, 0, 32), U2(0.5, -12, 0, 46), "🪙 150", (1, 0.85, 0.3)),
+        button("Robux", U2(0.5, 4, 0, 32), U2(0.5, -12, 0, 46), "R$ 25", (0.55, 0.95, 0.6)),
+    ]),
     frame("Stats", U2(0.5, 0, 0.5, 0), U2(0, 300, 0, 318), anchor=(0.5, 0.5), visible=False,
           color=(0.08, 0.1, 0.16), transparency=0.06, children=[
         label("Title", U2(0, 12, 0, 6), U2(1, -124, 0, 34), "Your stats", "GothamBlack", "Left"),

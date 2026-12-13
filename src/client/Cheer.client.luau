@@ -68,6 +68,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: a
 		if c == player.UserId and (tonumber(d) or 0) > 0 then
 			push("+" .. tostring(d) .. " coins for the rescue", Color3.fromRGB(255, 225, 120))
 		end
+	elseif kind == "Revived" then -- B59-1
+		push("💫 " .. tostring(b) .. " got a second chance!", Color3.fromRGB(150, 230, 255))
 	elseif kind == "Streak" then -- B43-1
 		push("🔥 " .. tostring(a) .. ": " .. tostring(b) .. " rounds dry in a row!", Color3.fromRGB(255, 160, 80))
 	elseif kind == "Spirit" then -- B41-1

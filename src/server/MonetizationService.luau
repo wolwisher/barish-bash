@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
+local SecondChanceService = require(script.Parent:WaitForChild("SecondChanceService"))
 
 local M = Config.Monetization
 
@@ -37,6 +38,14 @@ end
 
 local function processReceipt(receipt): Enum.ProductPurchaseDecision
 	local player = Players:GetPlayerByUserId(receipt.PlayerId)
+	-- B59-1 Second Chance
+	local chanceId = Config.SecondChance.ProductId
+	if player and chanceId ~= 0 and receipt.ProductId == chanceId then
+		local ok, granted = pcall(DataService.HandlePurchase, player, tostring(receipt.PurchaseId), function()
+			SecondChanceService.GrantPurchase(player)
+		end)
+		return if ok and granted then Enum.ProductPurchaseDecision.PurchaseGranted else Enum.ProductPurchaseDecision.NotProcessedYet
+	end
 	local name = productById[receipt.ProductId]
 	if not player or not name then
 		return Enum.ProductPurchaseDecision.NotProcessedYet

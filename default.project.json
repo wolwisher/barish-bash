@@ -15,6 +15,7 @@
         "QuickChat": { "$className": "RemoteEvent" },
         "PlaceSandbag": { "$className": "RemoteEvent" },
         "TitleRequest": { "$className": "RemoteEvent" },
+        "SecondChance": { "$className": "RemoteEvent" },
         "RedeemCode": { "$className": "RemoteFunction" }
       }
     },

@@ -83,6 +83,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B56-1 | Power-ups | As a player, I want to build my way out of trouble | Sandbags: 3 placeable blocks that lift you, server-validated | v1.2 |
 | B57-1 | Progression | As a player, I want long-term goals and something to show off | 14 achievements with progress; each pays once; wear one as a name-tag title | v1.2 |
 | B58-1 | Social | As a player, I want to wave, cheer and dance with others without typing | 4 emotes in the quick-chat popover; movement cancels | v1.2 |
+| B59-1 | Monetization | As a player, I want one more go after a bad fall | Revive once per round within 10 s for coins or Robux; lands above water; server-checked | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

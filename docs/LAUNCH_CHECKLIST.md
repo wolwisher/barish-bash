@@ -13,6 +13,7 @@ Create each item in Creator Hub → your game → Monetization, then paste its i
 | `Passes.DoubleCoins` | Game pass | 199 |
 | `Products.CoinsSmall` | Developer product | 49 |
 | `Products.CoinsLarge` | Developer product | 249 |
+| `Config.SecondChance.ProductId` (B59-1) | Developer product "Second Chance" | 25 |
 
 ## Badges
 Create each badge in Creator Hub → your game → Badges (an icon is required), then paste its id into

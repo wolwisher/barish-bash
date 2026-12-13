@@ -69,6 +69,10 @@ NEVER_TOGETHER = {
         # QuickChat (B54-1): a small popover the player opens; it closes after a pick or on any other panel
         *[("QuickChat", x) for x in ("Feed", "Vote", "Calendar", "Quests", "Settings", "Stats", "Summary", "Welcome",
                                      "Effect", "Countdown", "Spectate", "Tip", "CheerButton", "SpiritButton")],
+        # SecondChance (B59-1): a short card right after you are knocked out (mid-round, so never with Countdown,
+        # Summary, Vote, Welcome or Calendar); player-opened modals cover it and SecondChance.client hides it then
+        *[("SecondChance", x) for x in ("Countdown", "Summary", "Vote", "Welcome", "Calendar", "Quests", "Settings",
+                                        "Stats", "Effect")],
         # Stats (B34-1) is a player-opened modal like Settings: Stats.client keeps it the only open panel
         *[("Stats", x) for x in ("Quests", "Settings", "Summary", "Welcome", "Effect", "Tip", "Vote", "Spectate", "Top",
                                  "CheerButton", "Countdown", "Feed")],

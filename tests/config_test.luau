@@ -354,6 +354,15 @@ for i, e in Config.Emotes.List do
 end
 check("emote loop time and stop speed", Config.Emotes.LoopSeconds > 0 and Config.Emotes.StopSpeed > 0)
 
+-- B59-1 Second Chance
+do
+	local C = Config.SecondChance
+	check("second chance costs coins", C.Coins > 0 and C.RefundCoins >= C.Coins)
+	check("second chance window", C.WindowSeconds >= 3 and C.WindowSeconds <= 30)
+	check("second chance lands above water", C.MinAboveWater > 0)
+	check("second chance product id is a number", C.ProductId >= 0 and C.Robux > 0)
+end
+
 print(string.format("config: %d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("config tests failed")

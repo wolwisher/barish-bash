@@ -572,6 +572,18 @@ Config.Achievements = {
 	TitleColor = Color3.fromRGB(255, 205, 90), -- a worn achievement title on the name tag
 }
 
+-- B59-1 Second Chance: when you are knocked out, a card offers one revive this round for a few seconds.
+-- You land on a roof well above the water. Pay with coins, or Robux once ProductId is set (0 hides that button).
+Config.SecondChance = {
+	Coins = 150,
+	ProductId = 0, -- developer product id
+	Robux = 25, -- shown on the button; the real price is set on the product
+	RefundCoins = 300, -- if a Robux purchase arrives after the window closed
+	WindowSeconds = 10,
+	MinAboveWater = 8, -- landing roofs must be this far above the water
+	NotInFinale = true, -- no revives during the Final Downpour
+}
+
 Config.Badges = {
 	FirstRound = { Id = 0, Name = "First Drops" }, -- play a round
 	FirstDry = { Id = 0, Name = "Still Dry" }, -- survive a round

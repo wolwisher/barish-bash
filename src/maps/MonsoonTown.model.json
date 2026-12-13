@@ -1690,6 +1690,35 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
        }
+      },
+      {
+       "name": "LightningRod",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         0.6,
+         8,
+         0.6
+        ],
+        "Position": [
+         -17.0,
+         77,
+         -17.0
+        ],
+        "Color": [
+         0.75,
+         0.75,
+         0.8
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CanCollide": false,
+        "Tags": [
+         "LightningRod"
+        ]
+       }
       }
      ]
     },
@@ -1773,6 +1802,35 @@
         "Material": "Wood",
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "LightningRod",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         0.6,
+         8,
+         0.6
+        ],
+        "Position": [
+         17.0,
+         77,
+         -17.0
+        ],
+        "Color": [
+         0.75,
+         0.75,
+         0.8
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CanCollide": false,
+        "Tags": [
+         "LightningRod"
+        ]
        }
       }
      ]
@@ -2269,6 +2327,35 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
        }
+      },
+      {
+       "name": "LightningRod",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         0.6,
+         8,
+         0.6
+        ],
+        "Position": [
+         -17.0,
+         77,
+         17.0
+        ],
+        "Color": [
+         0.75,
+         0.75,
+         0.8
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CanCollide": false,
+        "Tags": [
+         "LightningRod"
+        ]
+       }
       }
      ]
     },
@@ -2352,6 +2439,35 @@
         "Material": "Wood",
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "LightningRod",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         0.6,
+         8,
+         0.6
+        ],
+        "Position": [
+         17.0,
+         77,
+         17.0
+        ],
+        "Color": [
+         0.75,
+         0.75,
+         0.8
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CanCollide": false,
+        "Tags": [
+         "LightningRod"
+        ]
        }
       }
      ]

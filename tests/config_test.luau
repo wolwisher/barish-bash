@@ -179,6 +179,9 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Rods (B47-1)
+check("rod radius covers a tower roof", Config.Rods.Radius >= 12 and Config.Rods.Radius <= 30)
+
 -- Boosts (B46-1)
 for _, id in Config.Boosts.Order do
 	local def = Config.PowerUps.Kinds[id]

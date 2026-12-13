@@ -345,4 +345,18 @@ function Rules.MistDensity(y: number, lowY: number, highY: number, lowDensity: n
 	return lowDensity + (highDensity - lowDensity) * t
 end
 
+-- B47-1 lightning rods: the index of the closest rod within radius (XZ) of a strike at (x, z), or nil.
+-- rods is a flat list { x1, z1, x2, z2, ... } so it stays plain numbers.
+function Rules.NearestRod(x: number, z: number, rods: { number }, radius: number): number?
+	local best, bestD = nil, radius * radius
+	for i = 1, #rods - 1, 2 do
+		local dx, dz = rods[i] - x, rods[i + 1] - z
+		local d = dx * dx + dz * dz
+		if d <= bestD then
+			best, bestD = (i + 1) // 2, d
+		end
+	end
+	return best
+end
+
 return Rules

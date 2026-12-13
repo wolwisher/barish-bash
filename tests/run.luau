@@ -188,6 +188,15 @@ do
 end
 
 do
+	local rods = { 10, 10, -10, -10 }
+	check("rod: near the first", Rules.NearestRod(12, 9, rods, 5) == 1)
+	check("rod: near the second", Rules.NearestRod(-8, -11, rods, 5) == 2)
+	check("rod: none in range", Rules.NearestRod(0, 40, rods, 5) == nil)
+	check("rod: no rods", Rules.NearestRod(0, 0, {}, 5) == nil)
+	check("rod: picks the closer", Rules.NearestRod(4, 4, rods, 30) == 1)
+end
+
+do
 	check("mist: low", Rules.MistDensity(0, 15, 55, 0.5, 0.1) == 0.5)
 	check("mist: high", math.abs(Rules.MistDensity(90, 15, 55, 0.5, 0.1) - 0.1) < 1e-9)
 	check("mist: halfway", math.abs(Rules.MistDensity(35, 15, 55, 0.5, 0.1) - 0.3) < 1e-9)

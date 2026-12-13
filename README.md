@@ -67,6 +67,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B44-1** Hill mist (Tea Gardens): during a round, mist lies thick over the low terraces and clears as you climb, so the view from the top is the reward.
 - **B45-1** Pull up: anyone swimming gets a "Pull up" prompt (F / tap and hold) that dry players within 12 studs can use to haul them up beside them. The rescuer earns 8 coins (24 a round max, 10 s cooldown) and a lifetime "Players pulled up" stat, there is a new daily quest for it, and the feed shows every rescue.
 - **B46-1** Shop boosts: spend coins on a Speed Chai (20), Spring Chappals (20) or Raincoat (35) boost that starts your next round with that power-up. One at a time, so coins always have a use.
+- **B47-1** Lightning rods (Monsoon Town): the four central towers carry metal rods. Any strike aimed within 18 studs of one crackles harmlessly down the rod, so the tower tops are safe from lightning (but not from hail, gusts or signs).
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

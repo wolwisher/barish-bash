@@ -3,6 +3,7 @@
 -- and gusts (everyone is pushed one way; each client pushes its own character).
 -- Clients get ("Hazard", name, ...) on RoundEvents for banners and sounds.
 
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -86,6 +87,16 @@ end
 local function lightning(round: Round)
 	local L = H.Lightning
 	local targets = {}
+	local onRod: { [number]: boolean } = {} -- B47-1 strikes caught by a lightning rod
+	local rodParts: { BasePart } = {}
+	local rodXZ: { number } = {}
+	for _, rod in CollectionService:GetTagged("LightningRod") do
+		if rod:IsA("BasePart") and rod:IsDescendantOf(workspace) then
+			table.insert(rodParts, rod)
+			table.insert(rodXZ, rod.Position.X)
+			table.insert(rodXZ, rod.Position.Z)
+		end
+	end
 	local alive = round.alive()
 	for _ = 1, L.Strikes do
 		local victim = if #alive > 0 then alive[rng:NextInteger(1, #alive)] else nil
@@ -98,11 +109,23 @@ local function lightning(round: Round)
 		else
 			x, z = rng:NextNumber(-90, 90), rng:NextNumber(-90, 90)
 		end
-		table.insert(targets, Vector3.new(x, math.max(surfaceBelow(x, z), round.waterLevel()), z))
+		local rodIndex = Rules.NearestRod(x, z, rodXZ, Config.Rods.Radius)
+		if rodIndex then
+			local rod = rodParts[rodIndex]
+			table.insert(targets, rod.Position + Vector3.new(0, rod.Size.Y / 2, 0))
+			onRod[#targets] = true
+		else
+			table.insert(targets, Vector3.new(x, math.max(surfaceBelow(x, z), round.waterLevel()), z))
+		end
 	end
 	fire("Hazard", "Lightning")
 	local rings = {}
-	for _, t in targets do
+	for i, t in targets do
+		if onRod[i] then -- the rod takes it: a crackle on the rod instead of a warning ring
+			local glow = neon("RodGlow", Vector3.new(1.4, 1.4, 1.4), CFrame.new(t), Color3.fromRGB(150, 200, 255), 0.3, Enum.PartType.Ball)
+			table.insert(rings, glow)
+			continue
+		end
 		local ring = neon("StrikeWarning", Vector3.new(0.3, L.Radius * 2, L.Radius * 2),
 			CFrame.new(t + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 60, 60), 0.5, Enum.PartType.Cylinder)
 		table.insert(rings, ring)
@@ -121,6 +144,13 @@ local function lightning(round: Round)
 		light.Parent = bolt
 		Debris:AddItem(bolt, 0.35)
 		fire("Strike", t)
+		if onRod[i] then
+			local sparks = Instance.new("Sparkles")
+			sparks.SparkleColor = Color3.fromRGB(180, 210, 255)
+			sparks.Parent = bolt
+			task.wait(0.15)
+			continue -- grounded by the rod: nobody is hurt
+		end
 		for _, player in round.alive() do
 			local root = rootOf(player)
 			local humanoid = humanoidOf(player)

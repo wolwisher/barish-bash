@@ -16,7 +16,7 @@ MAPS = [
     # name, seed, grid, footprint, street, heights, tower cells, tower height, empty lots, look
     dict(name="MonsoonTown", display="Monsoon Town", seed=11, grid=6, foot=20, street=14,
          heights=[8, 12, 16, 20, 26, 32, 38, 44, 50, 56, 62], towers=[(2, 2), (2, 3), (3, 2), (3, 3)], tower_h=72,
-         empty=0, roof=[0.82, 0.8, 0.76], tower_color=[0.55, 0.5, 0.6]),
+         empty=0, rods=True, roof=[0.82, 0.8, 0.76], tower_color=[0.55, 0.5, 0.6]),
     dict(name="OldBazaar", display="Old Bazaar", seed=23, grid=7, foot=16, street=12,
          heights=[8, 10, 12, 16, 20, 24, 28, 34, 40, 48, 56, 62], towers=[(3, 3), (1, 5), (5, 1)], tower_h=74,
          empty=0, awnings=True, roof=[0.85, 0.72, 0.55], tower_color=[0.78, 0.62, 0.42]),
@@ -98,6 +98,10 @@ def build_map(m):
                 sz = bz + lz + (3 + s * 3 if lx != 0 else 0)
                 top = (steps - s) * 4   # tallest next to the ladder and roof, stepping down outward
                 kids.append(part(f"Crate{s+1}", (3, top, 3), (sx, top / 2, sz), [0.62, 0.45, 0.26], "WoodPlanks"))
+        # B47-1 lightning rods on the towers (Monsoon Town): strikes near a rod hit the rod instead.
+        if m.get("rods") and is_tower:
+            kids.append(part("LightningRod", (0.6, 8, 0.6), (bx, h + 1 + 4, bz), [0.75, 0.75, 0.8], "Metal",
+                             extra={"CanCollide": False}, tags=["LightningRod"]))
         # B40-1 bouncy market awnings (Old Bazaar): on the wall opposite the ladder, 12 studs under the roof;
         # tagged Bouncer, Bounce.client launches you up onto the roof.
         if m.get("awnings") and not is_tower and 14 <= h <= 30:

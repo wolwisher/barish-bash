@@ -182,6 +182,9 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B47-1 lightning rods (Monsoon Town towers): a strike aimed within Radius studs of a rod hits the rod.
+Config.Rods = { Radius = 18 }
+
 -- B46-1 boosts: bought in the shop for coins, one at a time; the power-up starts when your next round does.
 Config.Boosts = {
 	Order = { "SpeedChai", "SpringChappals", "Raincoat" },
@@ -239,6 +242,7 @@ Config.Tips = {
 		"Someone swimming near you? Hold the Pull up prompt to save them for coins!",
 		"In Old Bazaar, jump on the striped awnings to bounce onto the roofs!",
 		"Survive rounds in a row for a dry streak bonus!",
+		"In Monsoon Town, the tower lightning rods catch any strike nearby!",
 	},
 	EverySeconds = 9,
 }

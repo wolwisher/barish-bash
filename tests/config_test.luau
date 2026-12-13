@@ -183,6 +183,12 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Weekly (B53-1)
+for _, w in Config.Weekly.Pool do
+	check("weekly " .. w.Id .. " uses a quest stat", stats[w.Stat] == true)
+	check("weekly " .. w.Id .. " is a real goal", w.Goal >= 5 and w.Coins >= 200)
+end
+
 -- Highlights (B52-1)
 check("closest call is a real scare", Config.Highlights.CloseCallHealth > 0 and Config.Highlights.CloseCallHealth < 100)
 check("feed fits the 3 highlight lines", Config.Cheer.FeedLines >= 3)

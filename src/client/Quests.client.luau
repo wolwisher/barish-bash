@@ -48,6 +48,23 @@ local function refresh()
 		end
 	end
 	button.Text = string.format("QUESTS %d/%d", done, #list)
+	-- B53-1 weekly challenge
+	local weeklyRow = panel:WaitForChild("Weekly") :: Frame
+	local raw = player:GetAttribute("Weekly")
+	local ok, w = pcall(HttpService.JSONDecode, HttpService, if typeof(raw) == "string" then raw else "null")
+	weeklyRow.Visible = ok and typeof(w) == "table"
+	if ok and typeof(w) == "table" then
+		local goal = math.max(1, tonumber(w.Goal) or 1)
+		local progress = math.clamp(tonumber(w.Progress) or 0, 0, goal)
+		local days = math.max(0, math.ceil(((tonumber(w.Ends) or 0) - os.time()) / 86400))
+		local text = weeklyRow:WaitForChild("Text") :: TextLabel
+		text.Text = string.format("Weekly: %s  %d/%d  (%dd left)", tostring(w.Text), progress, goal, days)
+		local reward = weeklyRow:WaitForChild("Reward") :: TextLabel
+		reward.Text = if w.Done then "DONE" else "+" .. tostring(w.Coins)
+		reward.TextColor3 = if w.Done then Color3.fromRGB(120, 235, 140) else Color3.fromRGB(255, 215, 80)
+		local fill = weeklyRow:WaitForChild("Bar"):WaitForChild("Fill") :: Frame
+		fill.Size = UDim2.new(progress / goal, 0, 1, 0)
+	end
 end
 
 button.Activated:Connect(function()
@@ -66,4 +83,5 @@ shopGui:GetPropertyChangedSignal("Enabled"):Connect(function()
 	end
 end)
 player:GetAttributeChangedSignal("Quests"):Connect(refresh)
+player:GetAttributeChangedSignal("Weekly"):Connect(refresh)
 refresh()

@@ -77,6 +77,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B50-1 | Clarity | As a player, I want to know what knocked me out | Cause on the banner, summary title and feed | v1.2 |
 | B51-1 | Pacing | As a player, I want rounds to end with a climax | Final Downpour: last 25 s, heavy rain, hazards every 4-7 s | v1.2 |
 | B52-1 | Social | As a player, I want my moments noticed | Feed highlights: highest perch, closest call, top lifeguard | v1.2 |
+| B53-1 | Retention | As a regular, I want a bigger goal than daily quests | Weekly challenge (same for everyone), gold row in the Quests panel | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

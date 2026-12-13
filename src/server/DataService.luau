@@ -34,7 +34,10 @@ export type Data = {
 	BestStages: number,
 	Codes: { [string]: boolean },
 	Stats: { [string]: number },
+	Weekly: WeeklyState,
 }
+
+export type WeeklyState = { Week: number, Progress: number, Done: boolean }
 
 export type QuestState = { Day: number, Progress: { [string]: number }, Done: { [string]: boolean } }
 
@@ -58,6 +61,7 @@ local TEMPLATE: Data = {
 	BestStages = 0,
 	Codes = {},
 	Stats = {},
+	Weekly = { Week = -1, Progress = 0, Done = false },
 }
 
 local store: any
@@ -66,6 +70,20 @@ local profiles: { [Player]: any } = {}
 local function dataOf(player: Player): Data?
 	local profile = profiles[player]
 	return if profile then profile.Data :: Data else nil
+end
+
+-- B53-1 this week's challenge (the same for everyone) and the player's progress, reset each week.
+local function weeklyState(data: Data): WeeklyState
+	local week = Rules.WeekId(os.time())
+	if data.Weekly.Week ~= week then
+		data.Weekly = { Week = week, Progress = 0, Done = false }
+	end
+	return data.Weekly
+end
+
+local function weeklyDef(week: number)
+	local pool = Config.Weekly.Pool
+	return pool[Rules.PickQuests(week, 0, #pool, 1)[1]]
 end
 
 local function publish(player: Player)
@@ -93,6 +111,16 @@ local function publish(player: Player)
 	view.Best = data.BestStages or 0
 	player:SetAttribute("Stats", HttpService:JSONEncode(view))
 	player:SetAttribute("Quests", HttpService:JSONEncode(DataService.TodaysQuests(player)))
+	local weekly = weeklyState(data) -- B53-1
+	local wdef = weeklyDef(weekly.Week)
+	player:SetAttribute("Weekly", HttpService:JSONEncode({
+		Text = wdef.Text,
+		Goal = wdef.Goal,
+		Coins = wdef.Coins,
+		Progress = weekly.Progress,
+		Done = weekly.Done,
+		Ends = Rules.WeekEnds(os.time()),
+	}))
 	for _, key in Config.Settings.Order do
 		local value = data.Settings[key]
 		player:SetAttribute("Set_" .. key, if typeof(value) == "boolean" then value else Config.Settings.Defaults[key])
@@ -141,6 +169,9 @@ local function sanitize(data: Data)
 	end
 	if typeof(data.Settings) ~= "table" then
 		data.Settings = {}
+	end
+	if typeof(data.Weekly) ~= "table" or typeof(data.Weekly.Progress) ~= "number" then -- B53-1
+		data.Weekly = { Week = -1, Progress = 0, Done = false }
 	end
 	if typeof(data.Stats) ~= "table" then -- B34-1
 		data.Stats = {}
@@ -222,6 +253,24 @@ function DataService.AddQuestStat(player: Player, stat: string, amount: number):
 		return finished
 	end
 	bump(data, stat, amount) -- every quest stat is a lifetime stat too
+	local weekly = weeklyState(data) -- B53-1
+	local wdef = weeklyDef(weekly.Week)
+	if wdef.Stat == stat and not weekly.Done then
+		weekly.Progress = math.min(wdef.Goal, weekly.Progress + amount)
+		if weekly.Progress >= wdef.Goal then
+			weekly.Done = true
+			data.Coins += wdef.Coins
+			table.insert(finished, {
+				Id = wdef.Id,
+				Text = "Weekly: " .. wdef.Text,
+				Stat = wdef.Stat,
+				Goal = wdef.Goal,
+				Coins = wdef.Coins,
+				Progress = wdef.Goal,
+				Done = true,
+			})
+		end
+	end
 	local state = questState(data)
 	for _, quest in DataService.TodaysQuests(player) do
 		if quest.Stat == stat and not quest.Done then

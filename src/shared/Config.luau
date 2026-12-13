@@ -189,6 +189,19 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B53-1 weekly challenge: one per week for everyone (weeks start Monday 00:00 UTC), counted from the same
+-- stats as daily quests, with a bigger reward.
+Config.Weekly = {
+	Pool = {
+		{ Id = "Survive25", Text = "Survive 25 rounds", Stat = "Survived", Goal = 25, Coins = 400 },
+		{ Id = "Rounds40", Text = "Play 40 rounds", Stat = "Rounds", Goal = 40, Coins = 350 },
+		{ Id = "Stages120", Text = "Survive 120 water rises", Stat = "Stages", Goal = 120, Coins = 450 },
+		{ Id = "Power30", Text = "Grab 30 power-ups", Stat = "PowerUps", Goal = 30, Coins = 400 },
+		{ Id = "Rescue10", Text = "Pull up 10 players", Stat = "Rescues", Goal = 10, Coins = 450 },
+		{ Id = "Drops10", Text = "Grab 10 supply drops", Stat = "Drops", Goal = 10, Coins = 400 },
+	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
+}
+
 -- B52-1 round highlights in the feed at the end of a round.
 Config.Highlights = { CloseCallHealth = 35 } -- a survivor this hurt or worse gets "Closest call"
 

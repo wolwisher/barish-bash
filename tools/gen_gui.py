@@ -72,7 +72,7 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
                   extra={"AnchorPoint": V2(1, 0)}),
         ]) for i in range(1, 11)],
     ]),
-    frame("Quests", U2(0, 172, 0, 72), U2(0, 268, 0, 228), visible=False, color=(0.08, 0.1, 0.16), transparency=0.1, children=[
+    frame("Quests", U2(0, 172, 0, 72), U2(0, 268, 0, 284), visible=False, color=(0.08, 0.1, 0.16), transparency=0.1, children=[
         label("Title", U2(0, 10, 0, 6), U2(1, -70, 0, 30), "Daily quests", "GothamBlack", "Left"),
         button("Close", U2(1, -6, 0, 4), U2(0, 48, 0, 48), "X", (0.95, 0.35, 0.3), anchor=(1, 0)),
         *[frame(f"Row{i}", U2(0, 8, 0, 56 + (i - 1) * 56), U2(1, -16, 0, 50), color=(0.16, 0.18, 0.26), transparency=0, children=[
@@ -82,6 +82,14 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
             frame("Bar", U2(0, 8, 0, 32), U2(1, -16, 0, 10), color=(0.05, 0.05, 0.08), transparency=0, children=[
                 frame("Fill", U2(0, 0, 0, 0), U2(0, 0, 1, 0), color=(0.4, 0.9, 0.5), transparency=0)]),
         ]) for i in (1, 2, 3)],
+        # B53-1 weekly challenge row (gold)
+        frame("Weekly", U2(0, 8, 0, 226), U2(1, -16, 0, 50), color=(0.3, 0.24, 0.08), transparency=0, children=[
+            label("Text", U2(0, 8, 0, 4), U2(1, -90, 0, 24), "Weekly", "GothamBold", "Left", (1, 0.92, 0.6)),
+            label("Reward", U2(1, -8, 0, 4), U2(0, 78, 0, 24), "+0", "GothamBlack", "Right", (1, 0.85, 0.3),
+                  extra={"AnchorPoint": V2(1, 0)}),
+            frame("Bar", U2(0, 8, 0, 32), U2(1, -16, 0, 10), color=(0.05, 0.05, 0.08), transparency=0, children=[
+                frame("Fill", U2(0, 0, 0, 0), U2(0, 0, 1, 0), color=(1, 0.78, 0.2), transparency=0)]),
+        ]),
     ]),
     label("Effect", U2(0.5, 0, 0, 72), U2(0, 250, 0, 28), "", "GothamBold", color=(0.6, 1, 0.7),
           extra={"AnchorPoint": V2(0.5, 0)}),

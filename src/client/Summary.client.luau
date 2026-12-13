@@ -43,7 +43,8 @@ events.OnClientEvent:Connect(function(kind: string, coins: any, survived: any, w
 		title.Text = "You survived!"
 		title.TextColor3 = Color3.fromRGB(140, 240, 140)
 	else
-		title.Text = "Washed away"
+		local cause = if typeof(d.cause) == "string" then Config.Causes.Kinds[d.cause] else nil -- B50-1
+		title.Text = if cause then cause.Title else "Washed away"
 		title.TextColor3 = Color3.fromRGB(150, 200, 255)
 	end
 	local round = if d.cyclone == true then "Cyclone round"

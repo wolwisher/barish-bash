@@ -183,6 +183,15 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Causes (B50-1)
+for _, id in Config.Hazards.Order do
+	if id ~= "Gust" then -- gusts push, they never hurt
+		check("hazard " .. id .. " has a knock-out cause", Config.Causes.Kinds[id] ~= nil)
+	end
+end
+check("flood cause", Config.Causes.Kinds.Flood ~= nil and Config.Causes.Kinds.Fell ~= nil)
+check("cause window", Config.Causes.RecentSeconds > 0 and Config.Causes.RecentSeconds <= 10)
+
 -- Rods (B47-1)
 check("rod radius covers a tower roof", Config.Rods.Radius >= 12 and Config.Rods.Radius <= 30)
 

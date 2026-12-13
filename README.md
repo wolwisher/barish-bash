@@ -71,6 +71,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B48-1** Four more badges (ids 0 until created): Lifeguard (first rescue), Hot Streak (5 rounds dry in a row), Storm Spirit (help send a spirit gust), Flash Flood Survivor.
 - Accessibility: the "Screen flashes" setting (was "Lightning flash") now also stops the red hurt flash and the pulsing of the water glow and ghost waterline.
 - **B49-1** Whirlpool hazard: once the streets are flooded, a swirling vortex opens in the water. Swimmers within 16 studs are dragged around and in, and the dark eye hurts (25/s). Swim away, climb out, or ride a Paper Boat. Flash Flood rounds get more of them.
+- **B50-1** Knock-out causes: the banner, round summary and feed say what got you (struck by lightning, knocked out by hail, hit by a flying sign, pulled under, washed away, fell out of town), so players learn what to avoid.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

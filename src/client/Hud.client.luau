@@ -166,7 +166,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 	elseif kind == "Hazard" then
 		showBanner(HAZARD_TEXT[a] or tostring(a), Color3.fromRGB(255, 160, 90))
 	elseif kind == "Eliminated" and a == player.UserId then
-		showBanner("Washed away! Watch the rest from above.", Color3.fromRGB(150, 200, 255))
+		local cause = if typeof(b) == "string" then Config.Causes.Kinds[b] else nil -- B50-1
+		showBanner((if cause then cause.Title else "Washed away") .. "! Watch the rest from above.", Color3.fromRGB(150, 200, 255))
 	elseif kind == "Daily" then
 		showBanner("Daily bonus! +" .. tostring(a) .. " coins (day " .. tostring(b) .. " streak)", Color3.fromRGB(255, 200, 80))
 	elseif kind == "LevelUp" then

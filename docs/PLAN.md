@@ -74,6 +74,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B47-1 | Maps | As a player, I want each map to play differently | Monsoon Town tower lightning rods ground nearby strikes | v1.2 |
 | B48-1 | Badges | As a player, I want recognition for the new things I do | Lifeguard, Hot Streak, Storm Spirit, Flash Flood Survivor | v1.2 |
 | B49-1 | Hazards | As a player, I want staying in the water to be risky | Whirlpool: drags swimmers in, eye hurts; needs flooded streets | v1.2 |
+| B50-1 | Clarity | As a player, I want to know what knocked me out | Cause on the banner, summary title and feed | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

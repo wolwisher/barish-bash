@@ -51,7 +51,8 @@ end
 events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: any)
 	if kind == "Eliminated" then
 		local who = Players:GetPlayerByUserId(tonumber(a) or 0)
-		push((if who then who.DisplayName else "Someone") .. " was washed away", Color3.fromRGB(150, 200, 255))
+		local cause = if typeof(b) == "string" then Config.Causes.Kinds[b] else nil -- B50-1
+		push((if who then who.DisplayName else "Someone") .. " " .. (if cause then cause.Feed else "was washed away"), Color3.fromRGB(150, 200, 255))
 	elseif kind == "Cheer" then
 		push(tostring(a) .. " cheered for " .. tostring(b) .. "!", Color3.fromRGB(255, 200, 90))
 		if c == player.UserId and (tonumber(d) or 0) > 0 then

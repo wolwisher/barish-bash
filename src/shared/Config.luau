@@ -185,6 +185,21 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B50-1 what knocked you out: shown as the summary title and in the feed. A hazard hit counts if it was
+-- within RecentSeconds of going out; otherwise the flood (or a fall when your character is gone) gets the blame.
+export type Cause = { Title: string, Feed: string }
+Config.Causes = {
+	RecentSeconds = 3,
+	Kinds = {
+		Flood = { Title = "Washed away", Feed = "was washed away" },
+		Lightning = { Title = "Struck by lightning", Feed = "was struck by lightning" },
+		Hail = { Title = "Knocked out by hail", Feed = "was knocked out by hail" },
+		Signboard = { Title = "Hit by a flying sign", Feed = "was hit by a flying sign" },
+		Whirlpool = { Title = "Pulled under", Feed = "was pulled under by a whirlpool" },
+		Fell = { Title = "Fell out of town", Feed = "fell out of town" },
+	} :: { [string]: Cause },
+}
+
 -- B47-1 lightning rods (Monsoon Town towers): a strike aimed within Radius studs of a rod hits the rod.
 Config.Rods = { Radius = 18 }
 

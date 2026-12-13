@@ -33,7 +33,7 @@ local R, F = Config.Round, Config.Flood
 
 local RoundService = {}
 
-type Entry = { player: Player, alive: boolean, stages: number }
+type Entry = { player: Player, alive: boolean, stages: number, cause: string? }
 
 local events: RemoteEvent? = nil
 local entries: { [Player]: Entry } = {}
@@ -76,10 +76,17 @@ local function eliminate(player: Player)
 	end
 	e.alive = false
 	e.stages = FloodService.StagesDone()
+	-- B50-1 the cause: a recent hazard hit, else the flood (or a fall when the character is gone)
+	local hitAt = tonumber(player:GetAttribute("LastHitAt"))
+	local hit = player:GetAttribute("LastHit")
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	e.cause = if typeof(hit) == "string" and hitAt and os.clock() - hitAt <= Config.Causes.RecentSeconds then hit
+		elseif not humanoid then "Fell"
+		else "Flood"
 	if player.Parent then
 		player:SetAttribute("InRound", nil)
 	end
-	fireAll("Eliminated", player.UserId)
+	fireAll("Eliminated", player.UserId, e.cause)
 	publishAlive()
 end
 
@@ -174,6 +181,8 @@ local function playRound()
 	for _, player in Players:GetPlayers() do
 		if ready(player) then
 			entries[player] = { player = player, alive = true, stages = 0 }
+			player:SetAttribute("LastHit", nil)
+			player:SetAttribute("LastHitAt", nil)
 			player:SetAttribute("InRound", true)
 			local character = player.Character :: Model
 			character:PivotTo(CFrame.new(dropPoint()))
@@ -323,6 +332,7 @@ local function playRound()
 					newBest = newBest,
 					streak = streak,
 					streakBonus = streakBonus,
+					cause = if survived then nil else e.cause,
 					best = player:GetAttribute("BestStages"),
 				})
 			end

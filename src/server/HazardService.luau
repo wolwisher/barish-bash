@@ -157,7 +157,7 @@ local function lightning(round: Round)
 			if root and humanoid then
 				local d = root.Position - t
 				if Rules.InRadius(d.X, d.Z, L.Radius) and math.abs(d.Y) < 14 then
-					PowerUpService.HazardDamage(player, humanoid, L.Damage)
+					PowerUpService.HazardDamage(player, humanoid, L.Damage, "Lightning")
 				end
 			end
 		end
@@ -200,7 +200,7 @@ local function hail(round: Round)
 			local victim = model and Players:GetPlayerFromCharacter(model)
 			if humanoid and victim and not hit[humanoid] and stone.AssemblyLinearVelocity.Magnitude > 20 then
 				hit[humanoid] = true
-				PowerUpService.HazardDamage(victim, humanoid, A.Damage)
+				PowerUpService.HazardDamage(victim, humanoid, A.Damage, "Hail")
 			end
 		end)
 		Debris:AddItem(stone, 5)
@@ -312,7 +312,7 @@ local function signboard(round: Round)
 			local player = model and Players:GetPlayerFromCharacter(model)
 			if humanoid and player and not hit[humanoid] then
 				hit[humanoid] = true
-				PowerUpService.HazardDamage(player, humanoid, B.Damage)
+				PowerUpService.HazardDamage(player, humanoid, B.Damage, "Signboard")
 			end
 		end
 		task.wait()
@@ -369,6 +369,7 @@ local function whirlpool(round: Round)
 				local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
 				local d = root.Position - center
 				if feet < y and Rules.InRadius(d.X, d.Z, W.InnerRadius) then
+					PowerUpService.MarkHit(player, "Whirlpool")
 					humanoid:TakeDamage(W.Damage * 0.2)
 				end
 			end

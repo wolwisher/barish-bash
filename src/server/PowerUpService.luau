@@ -138,7 +138,13 @@ function PowerUpService.Give(player: Player, kind: string)
 	apply(player, kind)
 end
 
-function PowerUpService.HazardDamage(player: Player, humanoid: Humanoid, amount: number)
+-- B50-1 remember what last hurt this player, so a knock-out can name its cause.
+function PowerUpService.MarkHit(player: Player, cause: string)
+	player:SetAttribute("LastHit", cause)
+	player:SetAttribute("LastHitAt", os.clock())
+end
+
+function PowerUpService.HazardDamage(player: Player, humanoid: Humanoid, amount: number, cause: string?)
 	if player:GetAttribute("Shield") == true then
 		player:SetAttribute("Shield", nil)
 		if player:GetAttribute("PowerUp") == "Raincoat" then
@@ -150,6 +156,9 @@ function PowerUpService.HazardDamage(player: Player, humanoid: Humanoid, amount:
 		end
 		QuestService.Add(player, "Blocked", 1)
 		return
+	end
+	if cause then
+		PowerUpService.MarkHit(player, cause)
 	end
 	humanoid:TakeDamage(amount)
 end

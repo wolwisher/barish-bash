@@ -250,6 +250,21 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B50-1 what knocked you out: shown as the summary title and in the feed. A hazard hit counts if it was
+-- within RecentSeconds of going out; otherwise the flood (or a fall when your character is gone) gets the blame.
+export type Cause = { Title: string, Feed: string }
+Config.Causes = {
+	RecentSeconds = 3,
+	Kinds = {
+		Flood = { Title = "Washed away", Feed = "was washed away" },
+		Lightning = { Title = "Struck by lightning", Feed = "was struck by lightning" },
+		Hail = { Title = "Knocked out by hail", Feed = "was knocked out by hail" },
+		Signboard = { Title = "Hit by a flying sign", Feed = "was hit by a flying sign" },
+		Whirlpool = { Title = "Pulled under", Feed = "was pulled under by a whirlpool" },
+		Fell = { Title = "Fell out of town", Feed = "fell out of town" },
+	} :: { [string]: Cause },
+}
+
 -- B47-1 lightning rods (Monsoon Town towers): a strike aimed within Radius studs of a rod hits the rod.
 Config.Rods = { Radius = 18 }
 
@@ -2376,7 +2391,7 @@ local function lightning(round: Round)
 			if root and humanoid then
 				local d = root.Position - t
 				if Rules.InRadius(d.X, d.Z, L.Radius) and math.abs(d.Y) < 14 then
-					PowerUpService.HazardDamage(player, humanoid, L.Damage)
+					PowerUpService.HazardDamage(player, humanoid, L.Damage, "Lightning")
 				end
 			end
 		end
@@ -2419,7 +2434,7 @@ local function hail(round: Round)
 			local victim = model and Players:GetPlayerFromCharacter(model)
 			if humanoid and victim and not hit[humanoid] and stone.AssemblyLinearVelocity.Magnitude > 20 then
 				hit[humanoid] = true
-				PowerUpService.HazardDamage(victim, humanoid, A.Damage)
+				PowerUpService.HazardDamage(victim, humanoid, A.Damage, "Hail")
 			end
 		end)
 		Debris:AddItem(stone, 5)
@@ -2531,7 +2546,7 @@ local function signboard(round: Round)
 			local player = model and Players:GetPlayerFromCharacter(model)
 			if humanoid and player and not hit[humanoid] then
 				hit[humanoid] = true
-				PowerUpService.HazardDamage(player, humanoid, B.Damage)
+				PowerUpService.HazardDamage(player, humanoid, B.Damage, "Signboard")
 			end
 		end
 		task.wait()
@@ -2588,6 +2603,7 @@ local function whirlpool(round: Round)
 				local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
 				local d = root.Position - center
 				if feet < y and Rules.InRadius(d.X, d.Z, W.InnerRadius) then
+					PowerUpService.MarkHit(player, "Whirlpool")
 					humanoid:TakeDamage(W.Damage * 0.2)
 				end
 			end
@@ -3221,7 +3237,13 @@ function PowerUpService.Give(player: Player, kind: string)
 	apply(player, kind)
 end
 
-function PowerUpService.HazardDamage(player: Player, humanoid: Humanoid, amount: number)
+-- B50-1 remember what last hurt this player, so a knock-out can name its cause.
+function PowerUpService.MarkHit(player: Player, cause: string)
+	player:SetAttribute("LastHit", cause)
+	player:SetAttribute("LastHitAt", os.clock())
+end
+
+function PowerUpService.HazardDamage(player: Player, humanoid: Humanoid, amount: number, cause: string?)
 	if player:GetAttribute("Shield") == true then
 		player:SetAttribute("Shield", nil)
 		if player:GetAttribute("PowerUp") == "Raincoat" then
@@ -3233,6 +3255,9 @@ function PowerUpService.HazardDamage(player: Player, humanoid: Humanoid, amount:
 		end
 		QuestService.Add(player, "Blocked", 1)
 		return
+	end
+	if cause then
+		PowerUpService.MarkHit(player, cause)
 	end
 	humanoid:TakeDamage(amount)
 end
@@ -3849,7 +3874,7 @@ local R, F = Config.Round, Config.Flood
 
 local RoundService = {}
 
-type Entry = { player: Player, alive: boolean, stages: number }
+type Entry = { player: Player, alive: boolean, stages: number, cause: string? }
 
 local events: RemoteEvent? = nil
 local entries: { [Player]: Entry } = {}
@@ -3892,10 +3917,17 @@ local function eliminate(player: Player)
 	end
 	e.alive = false
 	e.stages = FloodService.StagesDone()
+	-- B50-1 the cause: a recent hazard hit, else the flood (or a fall when the character is gone)
+	local hitAt = tonumber(player:GetAttribute("LastHitAt"))
+	local hit = player:GetAttribute("LastHit")
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	e.cause = if typeof(hit) == "string" and hitAt and os.clock() - hitAt <= Config.Causes.RecentSeconds then hit
+		elseif not humanoid then "Fell"
+		else "Flood"
 	if player.Parent then
 		player:SetAttribute("InRound", nil)
 	end
-	fireAll("Eliminated", player.UserId)
+	fireAll("Eliminated", player.UserId, e.cause)
 	publishAlive()
 end
 
@@ -3990,6 +4022,8 @@ local function playRound()
 	for _, player in Players:GetPlayers() do
 		if ready(player) then
 			entries[player] = { player = player, alive = true, stages = 0 }
+			player:SetAttribute("LastHit", nil)
+			player:SetAttribute("LastHitAt", nil)
 			player:SetAttribute("InRound", true)
 			local character = player.Character :: Model
 			character:PivotTo(CFrame.new(dropPoint()))
@@ -4139,6 +4173,7 @@ local function playRound()
 					newBest = newBest,
 					streak = streak,
 					streakBonus = streakBonus,
+					cause = if survived then nil else e.cause,
 					best = player:GetAttribute("BestStages"),
 				})
 			end
@@ -33138,7 +33173,8 @@ end
 events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: any)
 	if kind == "Eliminated" then
 		local who = Players:GetPlayerByUserId(tonumber(a) or 0)
-		push((if who then who.DisplayName else "Someone") .. " was washed away", Color3.fromRGB(150, 200, 255))
+		local cause = if typeof(b) == "string" then Config.Causes.Kinds[b] else nil -- B50-1
+		push((if who then who.DisplayName else "Someone") .. " " .. (if cause then cause.Feed else "was washed away"), Color3.fromRGB(150, 200, 255))
 	elseif kind == "Cheer" then
 		push(tostring(a) .. " cheered for " .. tostring(b) .. "!", Color3.fromRGB(255, 200, 90))
 		if c == player.UserId and (tonumber(d) or 0) > 0 then
@@ -33787,7 +33823,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 	elseif kind == "Hazard" then
 		showBanner(HAZARD_TEXT[a] or tostring(a), Color3.fromRGB(255, 160, 90))
 	elseif kind == "Eliminated" and a == player.UserId then
-		showBanner("Washed away! Watch the rest from above.", Color3.fromRGB(150, 200, 255))
+		local cause = if typeof(b) == "string" then Config.Causes.Kinds[b] else nil -- B50-1
+		showBanner((if cause then cause.Title else "Washed away") .. "! Watch the rest from above.", Color3.fromRGB(150, 200, 255))
 	elseif kind == "Daily" then
 		showBanner("Daily bonus! +" .. tostring(a) .. " coins (day " .. tostring(b) .. " streak)", Color3.fromRGB(255, 200, 80))
 	elseif kind == "LevelUp" then
@@ -34734,7 +34771,8 @@ events.OnClientEvent:Connect(function(kind: string, coins: any, survived: any, w
 		title.Text = "You survived!"
 		title.TextColor3 = Color3.fromRGB(140, 240, 140)
 	else
-		title.Text = "Washed away"
+		local cause = if typeof(d.cause) == "string" then Config.Causes.Kinds[d.cause] else nil -- B50-1
+		title.Text = if cause then cause.Title else "Washed away"
 		title.TextColor3 = Color3.fromRGB(150, 200, 255)
 	end
 	local round = if d.cyclone == true then "Cyclone round"

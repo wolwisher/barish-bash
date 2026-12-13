@@ -294,6 +294,10 @@ Config.Tips = {
 		"Falling? Your umbrella lets you glide down slowly.",
 		"Between rounds, climb the Sky Path off the lobby for free coins!",
 		"Playing with a friend gives you extra coins. Tap INVITE!",
+		"See a glowing blue sheet? That's how high the water will rise. Get above it!",
+		"Someone swimming near you? Hold the Pull up prompt to save them for coins!",
+		"In Old Bazaar, jump on the striped awnings to bounce onto the roofs!",
+		"Survive rounds in a row for a dry streak bonus!",
 	},
 	EverySeconds = 9,
 }

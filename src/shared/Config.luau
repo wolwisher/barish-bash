@@ -247,6 +247,9 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B22-1 Weekend Downpour: round coins are multiplied on Saturdays and Sundays (UTC).
+Config.Weekend = { Multiplier = 1.5, Days = { 6, 7 } } -- ISO weekday: 1 = Monday ... 7 = Sunday
+
 -- B21-1 player settings (saved). Each is on/off; published as player attributes Set_<Name>.
 Config.Settings = {
 	Order = { "Rain", "Sounds", "Shake" },

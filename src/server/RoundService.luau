@@ -126,6 +126,7 @@ local function intermission()
 	end
 	ReplicatedStorage:SetAttribute("Waiting", false)
 	setPhase("Lobby", R.IntermissionSeconds)
+	ReplicatedStorage:SetAttribute("Weekend", Rules.WeekendMultiplier(os.time(), Config.Weekend.Days, Config.Weekend.Multiplier))
 	MapService.OpenVote() -- B13-1
 	local ends = os.clock() + R.IntermissionSeconds
 	while os.clock() < ends - Config.Maps.VoteCloseSeconds and not skipIntermission do
@@ -240,6 +241,7 @@ local function playRound()
 
 	-- Results (B5-1).
 	local survivors = aliveList()
+	local weekend = Rules.WeekendMultiplier(os.time(), Config.Weekend.Days, Config.Weekend.Multiplier)
 	local stagesDone = FloodService.StagesDone()
 	local lastStanding = startedWith >= 2 and #survivors == 1
 	for player, e in entries do
@@ -250,6 +252,7 @@ local function playRound()
 			if survived and modifier then
 				coins += modifier.Bonus
 			end
+			coins = math.floor(coins * weekend) -- B22-1 Weekend Downpour
 			DataService.AddCoins(player, coins, "Round")
 			if player:GetAttribute("Pass_DoubleCoins") == true then
 				coins *= Config.Monetization.CoinMultiplier -- for the result banner
@@ -265,6 +268,7 @@ local function playRound()
 					cyclone = cyclone,
 					modifier = modifierId,
 					bonus = if survived and modifier then modifier.Bonus else 0,
+					weekend = weekend,
 				})
 			end
 			DataService.RecordRound(player, survived, survived)

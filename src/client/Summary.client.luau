@@ -54,6 +54,7 @@ events.OnClientEvent:Connect(function(kind: string, coins: any, survived: any, w
 	lines[1].Text = string.format("Water rises survived: %d / %d", stages, total)
 	lines[2].Text = string.format("Coins: +%d", tonumber(coins) or 0)
 		.. (if (tonumber(d.bonus) or 0) > 0 then string.format("  (incl. +%d bonus)", d.bonus) else "")
+		.. (if (tonumber(d.weekend) or 1) > 1 then string.format("  x%s weekend", tostring(d.weekend)) else "")
 	lines[3].Text = string.format("XP: +%d", tonumber(d.xp) or 0)
 	lines[4].Text = if survived then "Great climbing!" else "Tip: climb early, the water never waits."
 	show()

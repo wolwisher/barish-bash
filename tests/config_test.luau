@@ -113,6 +113,12 @@ for _, key in Config.Settings.Order do
 	check("setting " .. key .. " has a label", typeof(Config.Settings.Labels[key]) == "string")
 end
 
+-- Weekend
+check("weekend multiplier >= 1", Config.Weekend.Multiplier >= 1)
+for _, day in Config.Weekend.Days do
+	check("weekend day " .. day .. " is 1..7", day >= 1 and day <= 7)
+end
+
 -- Shop
 orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)
 check("default umbrella is free", Config.Shop.Umbrellas[Config.Shop.DefaultUmbrella].Price == 0)

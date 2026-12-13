@@ -297,6 +297,9 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B22-1 Weekend Downpour: round coins are multiplied on Saturdays and Sundays (UTC).
+Config.Weekend = { Multiplier = 1.5, Days = { 6, 7 } } -- ISO weekday: 1 = Monday ... 7 = Sunday
+
 -- B21-1 player settings (saved). Each is on/off; published as player attributes Set_<Name>.
 Config.Settings = {
 	Order = { "Rain", "Sounds", "Shake" },
@@ -563,6 +566,16 @@ function Rules.VoteOptions(pool: { string }, count: number, exclude: string?, ro
 		end
 	end
 	return list
+end
+
+-- ISO weekday of a UTC time: 1 = Monday ... 7 = Sunday (1970-01-01 was a Thursday).
+function Rules.Weekday(unixTime: number): number
+	return (math.floor(unixTime / 86400) + 3) % 7 + 1
+end
+
+-- B22-1: the coin multiplier at a UTC time (1 outside the listed days).
+function Rules.WeekendMultiplier(unixTime: number, days: { number }, multiplier: number): number
+	return if table.find(days, Rules.Weekday(unixTime)) then multiplier else 1
 end
 
 return Rules
@@ -2569,6 +2582,7 @@ local function intermission()
 	end
 	ReplicatedStorage:SetAttribute("Waiting", false)
 	setPhase("Lobby", R.IntermissionSeconds)
+	ReplicatedStorage:SetAttribute("Weekend", Rules.WeekendMultiplier(os.time(), Config.Weekend.Days, Config.Weekend.Multiplier))
 	MapService.OpenVote() -- B13-1
 	local ends = os.clock() + R.IntermissionSeconds
 	while os.clock() < ends - Config.Maps.VoteCloseSeconds and not skipIntermission do
@@ -2683,6 +2697,7 @@ local function playRound()
 
 	-- Results (B5-1).
 	local survivors = aliveList()
+	local weekend = Rules.WeekendMultiplier(os.time(), Config.Weekend.Days, Config.Weekend.Multiplier)
 	local stagesDone = FloodService.StagesDone()
 	local lastStanding = startedWith >= 2 and #survivors == 1
 	for player, e in entries do
@@ -2693,6 +2708,7 @@ local function playRound()
 			if survived and modifier then
 				coins += modifier.Bonus
 			end
+			coins = math.floor(coins * weekend) -- B22-1 Weekend Downpour
 			DataService.AddCoins(player, coins, "Round")
 			if player:GetAttribute("Pass_DoubleCoins") == true then
 				coins *= Config.Monetization.CoinMultiplier -- for the result banner
@@ -2708,6 +2724,7 @@ local function playRound()
 					cyclone = cyclone,
 					modifier = modifierId,
 					bonus = if survived and modifier then modifier.Bonus else 0,
+					weekend = weekend,
 				})
 			end
 			DataService.RecordRound(player, survived, survived)
@@ -27684,7 +27701,9 @@ local function refreshTop()
 	elseif phase == "Lobby" then
 		phaseLabel.Text = "Next round in " .. clock(left)
 		local map = ReplicatedStorage:GetAttribute("Map")
-		infoLabel.Text = if ReplicatedStorage:GetAttribute("VoteOpen") == true then "Vote for the next map!"
+		local weekend = num("Weekend")
+		infoLabel.Text = if weekend > 1 then string.format("WEEKEND DOWNPOUR: x%s coins!", tostring(weekend))
+			elseif ReplicatedStorage:GetAttribute("VoteOpen") == true then "Vote for the next map!"
 			elseif typeof(map) == "string" then "Next map: " .. map
 			else "Grab an umbrella in the SHOP!"
 	elseif phase == "Round" then
@@ -28407,6 +28426,7 @@ events.OnClientEvent:Connect(function(kind: string, coins: any, survived: any, w
 	lines[1].Text = string.format("Water rises survived: %d / %d", stages, total)
 	lines[2].Text = string.format("Coins: +%d", tonumber(coins) or 0)
 		.. (if (tonumber(d.bonus) or 0) > 0 then string.format("  (incl. +%d bonus)", d.bonus) else "")
+		.. (if (tonumber(d.weekend) or 1) > 1 then string.format("  x%s weekend", tostring(d.weekend)) else "")
 	lines[3].Text = string.format("XP: +%d", tonumber(d.xp) or 0)
 	lines[4].Text = if survived then "Great climbing!" else "Tip: climb early, the water never waits."
 	show()

@@ -169,6 +169,16 @@ do
 	check("vote options: last ones", picked[1] == "C" and picked[2] == "D")
 end
 
+do
+	-- 1797206400 = Monday 2026-12-14 00:00 UTC
+	check("weekday: Monday", Rules.Weekday(1797206400) == 1)
+	check("weekday: Sunday night", Rules.Weekday(1797206400 - 1) == 7)
+	check("weekday: Saturday", Rules.Weekday(1797206400 - 86400 - 1) == 6)
+	check("weekday: Thursday 1970", Rules.Weekday(0) == 4)
+	check("weekend: Saturday pays more", Rules.WeekendMultiplier(1797206400 - 86400 * 2 + 10, { 6, 7 }, 1.5) == 1.5)
+	check("weekend: Monday normal", Rules.WeekendMultiplier(1797206400 + 10, { 6, 7 }, 1.5) == 1)
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("tests failed")

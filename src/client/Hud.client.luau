@@ -54,7 +54,9 @@ local function refreshTop()
 	elseif phase == "Lobby" then
 		phaseLabel.Text = "Next round in " .. clock(left)
 		local map = ReplicatedStorage:GetAttribute("Map")
-		infoLabel.Text = if ReplicatedStorage:GetAttribute("VoteOpen") == true then "Vote for the next map!"
+		local weekend = num("Weekend")
+		infoLabel.Text = if weekend > 1 then string.format("WEEKEND DOWNPOUR: x%s coins!", tostring(weekend))
+			elseif ReplicatedStorage:GetAttribute("VoteOpen") == true then "Vote for the next map!"
 			elseif typeof(map) == "string" then "Next map: " .. map
 			else "Grab an umbrella in the SHOP!"
 	elseif phase == "Round" then

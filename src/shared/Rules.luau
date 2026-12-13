@@ -214,4 +214,14 @@ function Rules.VoteOptions(pool: { string }, count: number, exclude: string?, ro
 	return list
 end
 
+-- ISO weekday of a UTC time: 1 = Monday ... 7 = Sunday (1970-01-01 was a Thursday).
+function Rules.Weekday(unixTime: number): number
+	return (math.floor(unixTime / 86400) + 3) % 7 + 1
+end
+
+-- B22-1: the coin multiplier at a UTC time (1 outside the listed days).
+function Rules.WeekendMultiplier(unixTime: number, days: { number }, multiplier: number): number
+	return if table.find(days, Rules.Weekday(unixTime)) then multiplier else 1
+end
+
 return Rules

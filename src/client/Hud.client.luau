@@ -62,6 +62,12 @@ local function refreshTop()
 			elseif ReplicatedStorage:GetAttribute("VoteOpen") == true then "Vote for the next map!"
 			elseif typeof(map) == "string" then "Next map: " .. map
 			else "Grab an umbrella in the SHOP!"
+		local goldenEnds = tonumber(ReplicatedStorage:GetAttribute("GoldenRainEnds")) or 0 -- B55-1
+		if goldenEnds > os.time() then
+			infoLabel.Text ..= string.format("  |  GOLDEN RAIN x%d: %s", Config.GoldenRain.Multiplier, clock(goldenEnds - os.time()))
+		else
+			infoLabel.Text ..= string.format("  |  Golden meter %d/%d", num("GoldenMeter"), Config.GoldenRain.Goal)
+		end
 		local boost = player:GetAttribute("Boost") -- B46-1 queued boost
 		local boostDef = if typeof(boost) == "string" then Config.PowerUps.Kinds[boost] else nil
 		if boostDef then

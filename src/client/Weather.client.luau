@@ -49,6 +49,8 @@ local function applyWeather()
 	local rainOn = player:GetAttribute("Set_Rain") ~= false -- B21-1 setting
 	local clearing = phase == "Results" -- B33-1 the rain stops for the rainbow
 	local finale = storm and ReplicatedStorage:GetAttribute("Finale") == true -- B51-1
+	local golden = (tonumber(ReplicatedStorage:GetAttribute("GoldenRainEnds")) or 0) > os.time() -- B55-1
+	rain.Color = ColorSequence.new(if golden then Config.GoldenRain.RainColor else Color3.fromRGB(190, 215, 255))
 	rain.Rate = if not rainOn or clearing then 0
 		elseif finale then 1100
 		elseif storm then (if cyclone then 900 elseif windy then 700 else 500)
@@ -67,6 +69,7 @@ ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(applyWeather)
 ReplicatedStorage:GetAttributeChangedSignal("Cyclone"):Connect(applyWeather)
 ReplicatedStorage:GetAttributeChangedSignal("Modifier"):Connect(applyWeather)
 ReplicatedStorage:GetAttributeChangedSignal("Finale"):Connect(applyWeather)
+ReplicatedStorage:GetAttributeChangedSignal("GoldenRainEnds"):Connect(applyWeather)
 player:GetAttributeChangedSignal("Set_Rain"):Connect(applyWeather)
 applyWeather()
 

@@ -76,6 +76,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B52-1** Round highlights: at the end of a round the feed calls out the highest perch, the closest call (a survivor on 35 health or less) and the round's top lifeguard.
 - **B53-1** Weekly challenge: one big goal per week, the same for everyone (e.g. "Survive 25 rounds", "Pull up 10 players"), worth 350 to 450 coins. It shows as a gold row under the daily quests with days left, and resets Monday 00:00 UTC.
 - **B54-1** Quick chat: the 💬 button (top right) offers "Help!", "Over here!", "Thanks!" and "GG!", shown as speech bubbles over your head for everyone. Made for phones; only fixed phrases are sent, so there is nothing to filter.
+- **B55-1** Golden Rain: every survival fills this server's Golden meter (shown in the lobby). At 30, Golden Rain falls for 5 minutes: double round coins for everyone, and the rain turns gold.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

@@ -22,6 +22,7 @@ local RaftService = require(script.Parent:WaitForChild("RaftService"))
 local SupplyDropService = require(script.Parent:WaitForChild("SupplyDropService"))
 local CelebrationService = require(script.Parent:WaitForChild("CelebrationService"))
 local RescueService = require(script.Parent:WaitForChild("RescueService"))
+local GoldenRainService = require(script.Parent:WaitForChild("GoldenRainService"))
 local FriendService = require(script.Parent:WaitForChild("FriendService"))
 local AfkService = require(script.Parent:WaitForChild("AfkService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
@@ -289,6 +290,7 @@ local function playRound()
 	-- Results (B5-1).
 	local survivors = aliveList()
 	local weekend = Rules.WeekendMultiplier(os.time(), Config.Weekend.Days, Config.Weekend.Multiplier)
+	local golden = GoldenRainService.Multiplier() -- B55-1 (this round's coins, if it is falling now)
 	local playedRound: { Player } = {}
 	for p in entries do
 		table.insert(playedRound, p)
@@ -311,7 +313,7 @@ local function playRound()
 			if table.find(Config.DryStreak.Announce, streak) then
 				fireAll("Streak", player.DisplayName, streak)
 			end
-			coins = math.floor(coins * weekend) -- B22-1 Weekend Downpour
+			coins = math.floor(coins * weekend * golden) -- B22-1 Weekend Downpour, B55-1 Golden Rain
 			local withFriend = FriendService.HasFriendAmong(player, playedRound) -- B28-1
 			if withFriend then
 				coins = math.floor(coins * (1 + Config.Friends.Bonus) + 0.5)
@@ -333,6 +335,7 @@ local function playRound()
 					modifier = modifierId,
 					bonus = if survived and modifier then modifier.Bonus else 0,
 					weekend = weekend,
+					golden = golden,
 					friend = withFriend,
 					newBest = newBest,
 					streak = streak,
@@ -384,6 +387,7 @@ local function playRound()
 		end
 	end
 	CelebrationService.Celebrate(survivors, lastStanding) -- B33-1
+	GoldenRainService.Add(#survivors) -- B55-1 fill the server meter (after this round's coins)
 	-- B52-1 round highlights in the feed
 	local highlights: { string } = {}
 	if #survivors >= 2 then

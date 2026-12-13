@@ -183,6 +183,12 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Golden Rain (B55-1)
+local G = Config.GoldenRain
+check("golden goal takes a few rounds", G.Goal >= 10)
+check("golden rain lasts a few rounds", G.Minutes * 60 >= Config.Round.RoundSeconds * 2)
+check("golden multiplier is fair", G.Multiplier > 1 and G.Multiplier <= 3)
+
 -- Quick chat (B54-1)
 check("quick chat fits its 4 buttons", #Config.QuickChat.Phrases >= 1 and #Config.QuickChat.Phrases <= 4)
 check("quick chat cooldown", Config.QuickChat.Cooldown >= 1)

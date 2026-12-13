@@ -189,6 +189,10 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B55-1 Golden Rain: every survival fills this server's meter; at Goal, round coins are x Multiplier for
+-- everyone for Minutes, and the rain turns gold.
+Config.GoldenRain = { Goal = 30, Minutes = 5, Multiplier = 2, RainColor = Color3.fromRGB(255, 215, 90) }
+
 -- B54-1 quick chat: tap 💬 and a phrase; it shows as a speech bubble over your head for everyone.
 Config.QuickChat = {
 	Phrases = { "Help!", "Over here!", "Thanks!", "GG!" },

@@ -66,7 +66,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B43-1** Dry streak: survive rounds in a row this session for +5 coins per round after the first (up to +25). From 2 in a row your name tag shows 🔥N, the round summary shows the streak, and the feed calls out 3, 5, 10, 15 and 20 in a row.
 - **B44-1** Hill mist (Tea Gardens): during a round, mist lies thick over the low terraces and clears as you climb, so the view from the top is the reward.
 - **B45-1** Pull up: anyone swimming gets a "Pull up" prompt (F / tap and hold) that dry players within 12 studs can use to haul them up beside them. The rescuer earns 8 coins (24 a round max, 10 s cooldown) and a lifetime "Players pulled up" stat, there is a new daily quest for it, and the feed shows every rescue.
-- **B46-1** Shop boosts: spend coins on a Speed Chai (20), Spring Chappals (20) or Raincoat (35) boost that starts your next round with that power-up. One at a time, so coins always have a use.
+- **B46-1** Shop boosts: spend coins on a Speed Chai (20), Spring Chappals (20), Raincoat (35) or Sandbags (40) boost that starts your next round with that power-up. One at a time, so coins always have a use.
 - **B47-1** Lightning rods (Monsoon Town): the four central towers carry metal rods. Any strike aimed within 18 studs of one crackles harmlessly down the rod, so the tower tops are safe from lightning (but not from hail, gusts or signs).
 - **B48-1** Four more badges (ids 0 until created): Lifeguard (first rescue), Hot Streak (5 rounds dry in a row), Storm Spirit (help send a spirit gust), Flash Flood Survivor.
 - Accessibility: the "Screen flashes" setting (was "Lightning flash") now also stops the red hurt flash and the pulsing of the water glow and ghost waterline.

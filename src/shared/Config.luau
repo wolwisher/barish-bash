@@ -240,8 +240,8 @@ Config.Rods = { Radius = 18 }
 
 -- B46-1 boosts: bought in the shop for coins, one at a time; the power-up starts when your next round does.
 Config.Boosts = {
-	Order = { "SpeedChai", "SpringChappals", "Raincoat" },
-	Prices = { SpeedChai = 20, SpringChappals = 20, Raincoat = 35 } :: { [string]: number },
+	Order = { "SpeedChai", "SpringChappals", "Raincoat", "Sandbags" },
+	Prices = { SpeedChai = 20, SpringChappals = 20, Raincoat = 35, Sandbags = 40 } :: { [string]: number },
 }
 
 -- B45-1 pull up: a dry player within Distance can hold the prompt on a swimmer to haul them out.

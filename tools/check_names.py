@@ -37,6 +37,12 @@ for path in glob.glob(os.path.join(ROOT, "src", "**", "*.luau"), recursive=True)
     for m in re.finditer(r'for _, name in \{([^}]*)\} do', text):
         created.update(re.findall(r'"([^"]+)"', m.group(1)))
 
+# Sounds.client names every Config.Sounds entry "BB_<key>" in SoundService at runtime.
+config_text = open(os.path.join(ROOT, "src", "shared", "Config.luau")).read()
+sounds_block = re.search(r"Config\.Sounds = \{(.*?)\n\}", config_text, re.S)
+if sounds_block:
+    created.update("BB_" + k for k in re.findall(r"^\s*(\w+) = \{ Id", sounds_block.group(1), re.M))
+
 missing = {n: f for n, f in used.items() if n not in names and n not in created and n not in STANDARD}
 for n, files in sorted(missing.items()):
     print(f"missing: {n!r} used in {', '.join(sorted(files))}")

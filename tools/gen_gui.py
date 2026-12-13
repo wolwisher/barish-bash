@@ -43,6 +43,7 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
             frame("Fill", U2(0, 0, 0, 0), U2(0, 0, 1, 0), color=(0.4, 0.85, 1), transparency=0)]),
     ]),
     button("QuestsButton", U2(0, 12, 0, 202), U2(0, 150, 0, 48), "QUESTS", (0.6, 1, 0.65)),
+    button("InviteButton", U2(0, 12, 0, 258), U2(0, 150, 0, 48), "INVITE", (1, 0.6, 0.75)),
     frame("Quests", U2(0, 172, 0, 72), U2(0, 268, 0, 228), visible=False, color=(0.08, 0.1, 0.16), transparency=0.1, children=[
         label("Title", U2(0, 10, 0, 6), U2(1, -70, 0, 30), "Daily quests", "GothamBlack", "Left"),
         button("Close", U2(1, -6, 0, 4), U2(0, 48, 0, 48), "X", (0.95, 0.35, 0.3), anchor=(1, 0)),

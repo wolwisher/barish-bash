@@ -737,6 +737,100 @@
    ]
   },
   {
+   "name": "InviteButton",
+   "className": "TextButton",
+   "properties": {
+    "AnchorPoint": {
+     "Vector2": [
+      0,
+      0
+     ]
+    },
+    "Position": {
+     "UDim2": [
+      [
+       0,
+       12
+      ],
+      [
+       0,
+       258
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       150
+      ],
+      [
+       0,
+       48
+      ]
+     ]
+    },
+    "Visible": true,
+    "BackgroundColor3": [
+     1,
+     0.6,
+     0.75
+    ],
+    "Font": "GothamBold",
+    "Text": "INVITE",
+    "TextScaled": true,
+    "TextColor3": [
+     0.1,
+     0.1,
+     0.1
+    ]
+   },
+   "children": [
+    {
+     "name": "Corner",
+     "className": "UICorner",
+     "properties": {
+      "CornerRadius": {
+       "UDim": [
+        0,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "name": "Padding",
+     "className": "UIPadding",
+     "properties": {
+      "PaddingTop": {
+       "UDim": [
+        0.18,
+        0
+       ]
+      },
+      "PaddingBottom": {
+       "UDim": [
+        0.18,
+        0
+       ]
+      },
+      "PaddingLeft": {
+       "UDim": [
+        0,
+        6
+       ]
+      },
+      "PaddingRight": {
+       "UDim": [
+        0,
+        6
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
    "name": "Quests",
    "className": "Frame",
    "properties": {

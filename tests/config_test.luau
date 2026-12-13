@@ -114,6 +114,9 @@ for id, u in Config.Shop.Umbrellas do
 	check("umbrella " .. id .. " falls", u.FallSpeed > 0)
 end
 orderMatches("Trails", Config.Shop.TrailOrder, Config.Shop.Trails)
+for id, t in Config.Shop.Trails do
+	check("trail " .. id .. " level within max", (t.Level or 1) <= Config.Levels.MaxLevel)
+end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
 print(string.format("config: %d passed, %d failed", passed, failed))

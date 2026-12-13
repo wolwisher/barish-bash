@@ -299,7 +299,10 @@ local function rebuildShop()
 	end
 	for _, id in S.TrailOrder do
 		local t = S.Trails[id]
-		add("Trail", id, t.DisplayName, "Trail", t.Color, t.Price, trails[id] == true, player:GetAttribute("Trail") == id)
+		local needLevel = t.Level or 1
+		local locked = myLevel < needLevel and trails[id] ~= true
+		add("Trail", id, t.DisplayName, "Trail" .. (if locked then " | unlocks at Lv " .. needLevel else ""), t.Color,
+			if locked then math.huge else t.Price, trails[id] == true, player:GetAttribute("Trail") == id)
 	end
 	-- Robux items (hidden until their ids are set in Config.Monetization).
 	local M = Config.Monetization

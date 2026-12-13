@@ -47,6 +47,12 @@ local function dress(player: Player, character: Model)
 	if not root or not root:IsA("BasePart") then
 		return
 	end
+	for _, name in { "TrailTop", "TrailBottom" } do -- old trail attachments (and their Firefly sparks)
+		local old = root:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
+	end
 
 	-- Umbrella: a stick from the right side of the body up to a wide canopy over the head.
 	local umbrellaId = player:GetAttribute("Umbrella")
@@ -90,10 +96,33 @@ local function dress(player: Player, character: Model)
 				ColorSequenceKeypoint.new(0.75, Color3.fromRGB(80, 160, 255)),
 				ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 90, 255)),
 			})
+		elseif trailId == "Lightning" then
+			trail.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), trailDef.Color)
+			trail.LightEmission = 1
+			trail.Lifetime = 0.35
+			trail.WidthScale = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.3, 0.3),
+				NumberSequenceKeypoint.new(0.6, 0.9),
+				NumberSequenceKeypoint.new(1, 0.1),
+			})
 		else
 			trail.Color = ColorSequence.new(trailDef.Color)
 		end
 		trail.Transparency = NumberSequence.new(0.2, 1)
+		if trailId == "Firefly" then
+			-- little glowing sparks that drift off behind you
+			local sparks = Instance.new("ParticleEmitter")
+			sparks.Name = "Fireflies"
+			sparks.Color = ColorSequence.new(trailDef.Color)
+			sparks.LightEmission = 1
+			sparks.Size = NumberSequence.new(0.25, 0)
+			sparks.Lifetime = NumberRange.new(0.8, 1.4)
+			sparks.Rate = 14
+			sparks.Speed = NumberRange.new(0.5, 1.5)
+			sparks.SpreadAngle = Vector2.new(180, 180)
+			sparks.Parent = a1
+		end
 		trail.Parent = character
 	end
 end

@@ -203,15 +203,19 @@ Config.Shop = {
 		Sunflower = { DisplayName = "Sunflower", Price = 150, Color = Color3.fromRGB(255, 200, 40), FallSpeed = 14 },
 		Lotus = { DisplayName = "Lotus", Price = 400, Color = Color3.fromRGB(255, 120, 180), FallSpeed = 11, Level = 3 },
 		Peacock = { DisplayName = "Peacock", Price = 900, Color = Color3.fromRGB(20, 140, 150), FallSpeed = 8, Level = 6 },
+		Mango = { DisplayName = "Mango Leaf", Price = 1500, Color = Color3.fromRGB(110, 190, 60), FallSpeed = 7, Level = 10 },
+		MonsoonGold = { DisplayName = "Monsoon Gold", Price = 2500, Color = Color3.fromRGB(240, 190, 50), FallSpeed = 6, Level = 15 },
 	} :: { [string]: { DisplayName: string, Price: number, Color: Color3, FallSpeed: number, Level: number? } },
-	UmbrellaOrder = { "Plain", "Sunflower", "Lotus", "Peacock" },
+	UmbrellaOrder = { "Plain", "Sunflower", "Lotus", "Peacock", "Mango", "MonsoonGold" },
 	DefaultUmbrella = "Plain",
 	Trails = {
 		None = { DisplayName = "No Trail", Price = 0, Color = Color3.fromRGB(255, 255, 255) },
 		Raindrop = { DisplayName = "Raindrop Trail", Price = 120, Color = Color3.fromRGB(120, 190, 255) },
+		Firefly = { DisplayName = "Firefly Trail", Price = 350, Color = Color3.fromRGB(230, 255, 120) },
 		Rainbow = { DisplayName = "Rainbow Trail", Price = 600, Color = Color3.fromRGB(255, 120, 60) },
-	} :: { [string]: { DisplayName: string, Price: number, Color: Color3 } },
-	TrailOrder = { "None", "Raindrop", "Rainbow" },
+		Lightning = { DisplayName = "Lightning Trail", Price = 1200, Color = Color3.fromRGB(170, 200, 255), Level = 8 },
+	} :: { [string]: { DisplayName: string, Price: number, Color: Color3, Level: number? } },
+	TrailOrder = { "None", "Raindrop", "Firefly", "Rainbow", "Lightning" },
 	DefaultTrail = "None",
 }
 

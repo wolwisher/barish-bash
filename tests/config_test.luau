@@ -179,6 +179,12 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Bounce (B40-1)
+local rise = Config.Bounce.Speed ^ 2 / (2 * 196.2)
+check("awning bounce reaches the roof (12 up + clearance)", rise > 14)
+check("awning bounce doesn't fling you into orbit", rise < 30)
+check("bounce cooldown", Config.Bounce.Cooldown > 0 and Config.Bounce.Cooldown < 1)
+
 -- River (B39-1)
 check("river current is swimmable", Config.River.Speed > 0 and Config.River.Speed < 16)
 check("river blend in 0..1", Config.River.Blend > 0 and Config.River.Blend < 1)

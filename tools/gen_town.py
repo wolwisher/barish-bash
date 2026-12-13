@@ -19,7 +19,7 @@ MAPS = [
          empty=0, roof=[0.82, 0.8, 0.76], tower_color=[0.55, 0.5, 0.6]),
     dict(name="OldBazaar", display="Old Bazaar", seed=23, grid=7, foot=16, street=12,
          heights=[8, 10, 12, 16, 20, 24, 28, 34, 40, 48, 56, 62], towers=[(3, 3), (1, 5), (5, 1)], tower_h=74,
-         empty=0, roof=[0.85, 0.72, 0.55], tower_color=[0.78, 0.62, 0.42]),
+         empty=0, awnings=True, roof=[0.85, 0.72, 0.55], tower_color=[0.78, 0.62, 0.42]),
     dict(name="Riverside", display="Riverside", seed=37, grid=7, foot=20, street=10,
          heights=[10, 14, 20, 28, 36, 44, 52, 60, 64], towers=[(0, 0), (6, 6)], tower_h=76,
          empty=0, river=3, bridge_chance=0.75, roof=[0.7, 0.78, 0.82], tower_color=[0.45, 0.55, 0.62]),
@@ -28,6 +28,8 @@ MAPS = [
          heights=[12, 18, 24, 30, 38, 46, 54, 60], towers=[(2, 2)], tower_h=80,
          empty=0, bridge_chance=0.9, max_rise=12, hill=[[26, 30, 34, 38], [60, 62, 64]], roof=[0.55, 0.72, 0.45], tower_color=[0.42, 0.55, 0.38]),
 ]
+
+AWNING_COLORS = [[0.85, 0.2, 0.2], [0.95, 0.55, 0.1], [0.1, 0.6, 0.6], [0.8, 0.2, 0.55], [0.95, 0.8, 0.15]]
 
 def v3(x, y, z): return [round(x, 3), round(y, 3), round(z, 3)]
 def part(name, size, pos, color, material="SmoothPlastic", cls="Part", extra=None, tags=None):
@@ -96,6 +98,16 @@ def build_map(m):
                 sz = bz + lz + (3 + s * 3 if lx != 0 else 0)
                 top = (steps - s) * 4   # tallest next to the ladder and roof, stepping down outward
                 kids.append(part(f"Crate{s+1}", (3, top, 3), (sx, top / 2, sz), [0.62, 0.45, 0.26], "WoodPlanks"))
+        # B40-1 bouncy market awnings (Old Bazaar): on the wall opposite the ladder, 12 studs under the roof;
+        # tagged Bouncer, Bounce.client launches you up onto the roof.
+        if m.get("awnings") and not is_tower and 14 <= h <= 30:
+            ay = max(4, h - 12)
+            depth, length = 5, foot * 0.7
+            nx, nz = (-lx / off, -lz / off)   # outward normal of the opposite wall
+            cx, cz = bx + nx * (foot / 2 + depth / 2), bz + nz * (foot / 2 + depth / 2)
+            size = (depth, 0.6, length) if nx != 0 else (length, 0.6, depth)
+            kids.append(part("Awning", size, (cx, ay, cz), AWNING_COLORS[idx % len(AWNING_COLORS)], "Fabric",
+                             tags=["Bouncer"]))
         name = ("Tower" if is_tower else "House") + f"{idx:02d}"
         buildings.append({"name": name, "className": "Model", "children": kids})
         grid[(i, j)] = (bx, h + 1, bz)

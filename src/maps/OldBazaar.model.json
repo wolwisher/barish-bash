@@ -239,6 +239,34 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
        }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         11.2,
+         0.6,
+         5
+        ],
+        "Position": [
+         -84.0,
+         8,
+         -73.5
+        ],
+        "Color": [
+         0.95,
+         0.55,
+         0.1
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
+       }
       }
      ]
     },
@@ -800,6 +828,34 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
        }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         11.2,
+         0.6,
+         5
+        ],
+        "Position": [
+         28.0,
+         8,
+         -73.5
+        ],
+        "Color": [
+         0.85,
+         0.2,
+         0.2
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
+       }
       }
      ]
     },
@@ -884,6 +940,34 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
        }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         0.6,
+         11.2
+        ],
+        "Position": [
+         45.5,
+         16,
+         -84.0
+        ],
+        "Color": [
+         0.95,
+         0.55,
+         0.1
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
+       }
       }
      ]
     },
@@ -967,6 +1051,34 @@
         "Material": "Wood",
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         11.2,
+         0.6,
+         5
+        ],
+        "Position": [
+         84.0,
+         16,
+         -94.5
+        ],
+        "Color": [
+         0.1,
+         0.6,
+         0.6
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
        }
       }
      ]
@@ -1285,6 +1397,34 @@
         "Material": "WoodPlanks",
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         11.2,
+         0.6,
+         5
+        ],
+        "Position": [
+         -56.0,
+         12,
+         -66.5
+        ],
+        "Color": [
+         0.95,
+         0.8,
+         0.15
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
        }
       }
      ]
@@ -2098,6 +2238,34 @@
         "Material": "WoodPlanks",
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         0.6,
+         11.2
+        ],
+        "Position": [
+         -45.5,
+         4,
+         -28.0
+        ],
+        "Color": [
+         0.95,
+         0.55,
+         0.1
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
        }
       }
      ]
@@ -2921,6 +3089,34 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
        }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         0.6,
+         11.2
+        ],
+        "Position": [
+         -38.5,
+         16,
+         0.0
+        ],
+        "Color": [
+         0.95,
+         0.8,
+         0.15
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
+       }
       }
      ]
     },
@@ -3341,6 +3537,34 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
        }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         11.2,
+         0.6,
+         5
+        ],
+        "Position": [
+         -84.0,
+         16,
+         38.5
+        ],
+        "Color": [
+         0.95,
+         0.8,
+         0.15
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
+       }
       }
      ]
     },
@@ -3574,6 +3798,34 @@
         "Material": "WoodPlanks",
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         0.6,
+         11.2
+        ],
+        "Position": [
+         -66.5,
+         12,
+         28.0
+        ],
+        "Color": [
+         0.85,
+         0.2,
+         0.2
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
        }
       }
      ]
@@ -3842,6 +4094,34 @@
         "Material": "WoodPlanks",
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         5,
+         0.6,
+         11.2
+        ],
+        "Position": [
+         10.5,
+         4,
+         28.0
+        ],
+        "Color": [
+         0.1,
+         0.6,
+         0.6
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
        }
       }
      ]
@@ -4244,6 +4524,34 @@
         "Material": "WoodPlanks",
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         11.2,
+         0.6,
+         5
+        ],
+        "Position": [
+         84.0,
+         12,
+         17.5
+        ],
+        "Color": [
+         0.85,
+         0.2,
+         0.2
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
        }
       }
      ]
@@ -4680,6 +4988,34 @@
         "Material": "WoodPlanks",
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         11.2,
+         0.6,
+         5
+        ],
+        "Position": [
+         0.0,
+         4,
+         66.5
+        ],
+        "Color": [
+         0.95,
+         0.8,
+         0.15
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
        }
       }
      ]
@@ -5167,6 +5503,34 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
        }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         11.2,
+         0.6,
+         5
+        ],
+        "Position": [
+         -84.0,
+         12,
+         73.5
+        ],
+        "Color": [
+         0.8,
+         0.2,
+         0.55
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
+       }
       }
      ]
     },
@@ -5459,6 +5823,34 @@
         "Material": "WoodPlanks",
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         11.2,
+         0.6,
+         5
+        ],
+        "Position": [
+         -28.0,
+         8,
+         94.5
+        ],
+        "Color": [
+         0.85,
+         0.2,
+         0.2
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
        }
       }
      ]
@@ -5777,6 +6169,34 @@
         "Material": "WoodPlanks",
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Awning",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         11.2,
+         0.6,
+         5
+        ],
+        "Position": [
+         28.0,
+         12,
+         73.5
+        ],
+        "Color": [
+         0.1,
+         0.6,
+         0.6
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Bouncer"
+        ]
        }
       }
      ]

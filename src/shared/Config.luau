@@ -309,6 +309,10 @@ Config.SupplyDrop = {
 	Lifetime = 30,
 }
 
+-- B40-1 bouncy awnings (Old Bazaar): landing on one launches you up at Speed studs/s.
+-- Rise = Speed^2 / (2 * gravity 196.2): 80 gives about 16 studs, and awnings sit 12 under their roof.
+Config.Bounce = { Speed = 80, Cooldown = 0.35 } -- sound: Config.Sounds.Bounce
+
 -- B39-1 Riverside current: swimmers above the river (parts tagged River) drift along it; foam shows the flow.
 Config.River = {
 	Speed = 9, -- studs/s downstream (walk speed is 16, so you can still swim across)
@@ -418,6 +422,7 @@ Config.Sounds = {
 	LevelUp = { Id = 0, Volume = 0.6 },
 	PowerUp = { Id = 0, Volume = 0.5 },
 	Click = { Id = 0, Volume = 0.3 }, -- vote button
+	Bounce = { Id = 0, Volume = 0.6 }, -- B40-1 awning bounce (played by Bounce.client)
 } :: { [string]: { Id: number, Volume: number } }
 
 -- B17-1 Sky Path obby off the lobby: coins for reaching the goal, once per UTC day.

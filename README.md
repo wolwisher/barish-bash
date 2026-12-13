@@ -60,6 +60,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B37-1** Ghost waterline: during each "Water rising!" warning a pulsing see-through sheet shows exactly where the water will reach, and the HUD reads e.g. "Water 14 → 24". Also fixed the HUD rise countdown in Flash Flood rounds (server and HUD now share `Rules.RoundStages`).
 - **B38-1** Hot Pakoras power-up: an instant +50 health that stacks with whatever power-up you already have (can also come out of supply drops).
 - **B39-1** Riverside current: once the flood covers the river, swimmers above it are carried downstream (you can still swim across) and white foam drifts along the surface to show the flow.
+- **B40-1** Bouncy awnings (Old Bazaar): 15 striped market canopies hang 12 studs under their shop roofs; land on one and it launches you up onto the roof. A fast early-round route before the water covers them. `check_town.py` checks they never cut into buildings, crates, ladders or bridges.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

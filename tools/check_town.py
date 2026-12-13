@@ -45,6 +45,37 @@ for map_name, m in maps.items():
                 for other, bp, bs in boxes:
                     if overlap(k["properties"]["Position"], k["properties"]["Size"], bp, bs):
                         problems.append(f"{map_name}/{b['name']}/{k['name']} sinks into {other}")
+    # B40-1 awnings: clear of every building, crate and ladder (not counting their own wall)...
+    solids = []
+    for b in next(c for c in m["children"] if c["name"] == "Houses")["children"]:
+        for k in b["children"]:
+            if k["name"] in ("Building", "Ladder") or k["name"].startswith("Crate") or k["name"] == "Awning":
+                solids.append((b["name"], k["name"], k["properties"]["Position"], k["properties"]["Size"]))
+    awnings = [(bn, p, s) for bn, kn, p, s in solids if kn == "Awning"]
+    for bn, ap, asz in awnings:
+        for on, kn, p, s in solids:
+            if (on, kn) == (bn, "Awning") or (on == bn and kn == "Building"):
+                continue
+            if overlap(ap, asz, p, s):
+                problems.append(f"{map_name}/{bn}/Awning hits {on}/{kn}")
+        if not 3 <= ap[1] <= 30:
+            problems.append(f"{map_name}/{bn}/Awning height {ap[1]}")
+    # ...and of every bridge plank (sampled along the plank, 1.5 studs of clearance).
+    for br in next(c for c in m["children"] if c["name"] == "Bridges")["children"]:
+        plank = br["children"][0]["properties"]
+        cf = plank["CFrame"]["CFrame"]
+        (cx, cy, cz), rot = cf["position"], cf["orientation"]
+        f = (-rot[0][2], -rot[1][2], -rot[2][2])
+        half = plank["Size"][2] / 2
+        for bn, ap, asz in awnings:
+            for t in range(-10, 11):
+                q = [(cx, cy, cz)[i] + f[i] * half * t / 10 for i in range(3)]
+                if all(abs(q[i] - ap[i]) < asz[i] / 2 + 1.5 for i in range(3)):
+                    problems.append(f"{map_name}/{bn}/Awning hits {br['name']}")
+                    break
+    total_awnings = len(awnings)
+    if map_name == "OldBazaar" and total_awnings < 6:
+        problems.append(f"OldBazaar has only {total_awnings} awnings")
     # Both ends of every bridge plank must rest on a roof edge (within 1.5 studs, at roof height).
     tops = []
     for b in next(c for c in m["children"] if c["name"] == "Houses")["children"]:

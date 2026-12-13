@@ -3,6 +3,7 @@
 -- ReplicatedStorage.NextWater to the level the water is heading to. This draws a pulsing see-through sheet at
 -- that height across the town, so you can see at a glance which roofs will stay dry. Local only.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -30,7 +31,8 @@ local function update()
 		sheet.Parent = workspace.CurrentCamera -- local only, never saved or replicated
 		if not pulse then
 			pulse = RunService.RenderStepped:Connect(function()
-				local wave = (math.sin(os.clock() * C.PulseSpeed) + 1) / 2
+				local still = Players.LocalPlayer:GetAttribute("Set_Shake") == false -- "Screen flashes" off
+				local wave = if still then 0.5 else (math.sin(os.clock() * C.PulseSpeed) + 1) / 2
 				sheet.Transparency = C.MaxTransparency - (C.MaxTransparency - C.MinTransparency) * wave
 			end)
 		end

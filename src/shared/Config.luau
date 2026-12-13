@@ -452,7 +452,7 @@ Config.Weekend = { Multiplier = 1.5, Days = { 6, 7 } } -- ISO weekday: 1 = Monda
 Config.Settings = {
 	Order = { "Rain", "Sounds", "Shake" },
 	Defaults = { Rain = true, Sounds = true, Shake = true } :: { [string]: boolean },
-	Labels = { Rain = "Rain effects", Sounds = "Sounds", Shake = "Lightning flash" } :: { [string]: string },
+	Labels = { Rain = "Rain effects", Sounds = "Sounds", Shake = "Screen flashes" } -- key kept as Shake for saved data :: { [string]: string },
 }
 
 -- B18-1 sounds. Paste audio asset ids (numbers) from the Creator Store; 0 = no sound. Played on each client.

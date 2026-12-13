@@ -69,6 +69,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B46-1** Shop boosts: spend coins on a Speed Chai (20), Spring Chappals (20) or Raincoat (35) boost that starts your next round with that power-up. One at a time, so coins always have a use.
 - **B47-1** Lightning rods (Monsoon Town): the four central towers carry metal rods. Any strike aimed within 18 studs of one crackles harmlessly down the rod, so the tower tops are safe from lightning (but not from hail, gusts or signs).
 - **B48-1** Four more badges (ids 0 until created): Lifeguard (first rescue), Hot Streak (5 rounds dry in a row), Storm Spirit (help send a spirit gust), Flash Flood Survivor.
+- Accessibility: the "Screen flashes" setting (was "Lightning flash") now also stops the red hurt flash and the pulsing of the water glow and ghost waterline.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

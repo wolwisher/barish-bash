@@ -517,7 +517,7 @@ Config.Weekend = { Multiplier = 1.5, Days = { 6, 7 } } -- ISO weekday: 1 = Monda
 Config.Settings = {
 	Order = { "Rain", "Sounds", "Shake" },
 	Defaults = { Rain = true, Sounds = true, Shake = true } :: { [string]: boolean },
-	Labels = { Rain = "Rain effects", Sounds = "Sounds", Shake = "Lightning flash" } :: { [string]: string },
+	Labels = { Rain = "Rain effects", Sounds = "Sounds", Shake = "Screen flashes" } -- key kept as Shake for saved data :: { [string]: string },
 }
 
 -- B18-1 sounds. Paste audio asset ids (numbers) from the Creator Store; 0 = no sound. Played on each client.
@@ -33360,7 +33360,8 @@ local function watchHumanoid(character: Model)
 		last = health
 		-- small swimming ticks are already shown by the blue glow; a hit or going under still flashes
 		local minimum = if inWaterNow then C.WaterFlashDamage else C.MinFlashDamage
-		if lost >= minimum and health > 0 then
+		local flashesOn = player:GetAttribute("Set_Shake") ~= false -- B21-1 "Screen flashes" setting
+		if lost >= minimum and health > 0 and flashesOn then
 			local low = health / math.max(humanoid.MaxHealth, 1) < C.LowHealth
 			hurtValue.Value = if low then C.HurtStrengthLow else C.HurtStrength
 			TweenService:Create(hurtValue, TweenInfo.new(C.HurtFadeSeconds), { Value = 0 }):Play()
@@ -33391,7 +33392,8 @@ RunService.RenderStepped:Connect(function()
 		inWater = feet < level
 	end
 	if inWater then
-		local pulse = (math.sin(os.clock() * C.PulseSpeed) + 1) / 2
+		local pulse = if player:GetAttribute("Set_Shake") == false then 0.5 -- steady glow, no pulsing
+			else (math.sin(os.clock() * C.PulseSpeed) + 1) / 2
 		setStrength(water, C.WaterStrength * (0.6 + 0.4 * pulse))
 	else
 		setStrength(water, 0)
@@ -33410,6 +33412,7 @@ end)
 -- ReplicatedStorage.NextWater to the level the water is heading to. This draws a pulsing see-through sheet at
 -- that height across the town, so you can see at a glance which roofs will stay dry. Local only.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -33437,7 +33440,8 @@ local function update()
 		sheet.Parent = workspace.CurrentCamera -- local only, never saved or replicated
 		if not pulse then
 			pulse = RunService.RenderStepped:Connect(function()
-				local wave = (math.sin(os.clock() * C.PulseSpeed) + 1) / 2
+				local still = Players.LocalPlayer:GetAttribute("Set_Shake") == false -- "Screen flashes" off
+				local wave = if still then 0.5 else (math.sin(os.clock() * C.PulseSpeed) + 1) / 2
 				sheet.Transparency = C.MaxTransparency - (C.MaxTransparency - C.MinTransparency) * wave
 			end)
 		end

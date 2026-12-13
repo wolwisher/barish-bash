@@ -100,7 +100,8 @@ local function watchHumanoid(character: Model)
 		last = health
 		-- small swimming ticks are already shown by the blue glow; a hit or going under still flashes
 		local minimum = if inWaterNow then C.WaterFlashDamage else C.MinFlashDamage
-		if lost >= minimum and health > 0 then
+		local flashesOn = player:GetAttribute("Set_Shake") ~= false -- B21-1 "Screen flashes" setting
+		if lost >= minimum and health > 0 and flashesOn then
 			local low = health / math.max(humanoid.MaxHealth, 1) < C.LowHealth
 			hurtValue.Value = if low then C.HurtStrengthLow else C.HurtStrength
 			TweenService:Create(hurtValue, TweenInfo.new(C.HurtFadeSeconds), { Value = 0 }):Play()
@@ -131,7 +132,8 @@ RunService.RenderStepped:Connect(function()
 		inWater = feet < level
 	end
 	if inWater then
-		local pulse = (math.sin(os.clock() * C.PulseSpeed) + 1) / 2
+		local pulse = if player:GetAttribute("Set_Shake") == false then 0.5 -- steady glow, no pulsing
+			else (math.sin(os.clock() * C.PulseSpeed) + 1) / 2
 		setStrength(water, C.WaterStrength * (0.6 + 0.4 * pulse))
 	else
 		setStrength(water, 0)

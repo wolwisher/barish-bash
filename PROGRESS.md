@@ -32,5 +32,5 @@
 - Pushed to GitHub: https://github.com/wolwisher/barish-bash (private), branch main.
 
 ## Tooling used offline
-- Rojo 7.4.4, luau-lsp analyze (clean), `luau tests/run.luau` (121 tests; config tests 556),
+- Rojo 7.4.4, luau-lsp analyze (clean), `luau tests/run.luau` (121 tests; config tests 554),
   `python3 tools/test_config.py <luau>` (Config consistency), `tools/check_ui.py`, `tools/check_names.py`, `tools/check_town.py` (dry roofs at every stage, every map).

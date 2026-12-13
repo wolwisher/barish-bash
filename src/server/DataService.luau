@@ -31,6 +31,7 @@ export type Data = {
 	Quests: QuestState,
 	ObbyDay: number,
 	Settings: { [string]: boolean },
+	BestStages: number,
 }
 
 export type QuestState = { Day: number, Progress: { [string]: number }, Done: { [string]: boolean } }
@@ -52,6 +53,7 @@ local TEMPLATE: Data = {
 	Quests = { Day = -1, Progress = {}, Done = {} },
 	ObbyDay = -1,
 	Settings = {},
+	BestStages = 0,
 }
 
 local store: any
@@ -78,6 +80,7 @@ local function publish(player: Player)
 	player:SetAttribute("XPToNext", Rules.XPToNext(data.Level, Config.Levels.BaseXP, Config.Levels.PerLevelXP))
 	player:SetAttribute("RoundsPlayed", data.RoundsPlayed)
 	player:SetAttribute("Streak", data.Streak)
+	player:SetAttribute("BestStages", data.BestStages or 0)
 	player:SetAttribute("Quests", HttpService:JSONEncode(DataService.TodaysQuests(player)))
 	for _, key in Config.Settings.Order do
 		local value = data.Settings[key]
@@ -338,6 +341,17 @@ function DataService.ClaimDaily(player: Player): (number, number)
 		DataService.AddCoins(player, coins, "Daily")
 	end
 	return coins, data.Streak
+end
+
+-- B23-1: personal best of water rises survived in one round. Returns true if this is a new best.
+function DataService.RecordBest(player: Player, stages: number): boolean
+	local data = dataOf(player)
+	if not data or stages <= (data.BestStages or 0) then
+		return false
+	end
+	data.BestStages = stages
+	publish(player)
+	return true
 end
 
 -- B21-1: save one on/off setting (unknown keys are ignored).

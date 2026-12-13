@@ -43,6 +43,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B20-1** Round summary panel after each round: result, map and round type, water rises survived, coins (with any bonus) and XP.
 - **B21-1** Settings (gear button, top right): rain effects, sounds and lightning flash on/off, saved with your data.
 - **B22-1** Weekend Downpour: round coins x1.5 on Saturdays and Sundays (UTC), shown in the lobby and on the round summary.
+- **B23-1** Personal best (water rises survived in one round), shown on the round summary with NEW BEST!
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

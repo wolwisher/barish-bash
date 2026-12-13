@@ -257,6 +257,7 @@ local function playRound()
 			if player:GetAttribute("Pass_DoubleCoins") == true then
 				coins *= Config.Monetization.CoinMultiplier -- for the result banner
 			end
+			local newBest = DataService.RecordBest(player, stagesSurvived) -- B23-1
 			local L = Config.Levels
 			local xp = Rules.RoundXP(L.PerRound, L.PerStage, L.SurvivedBonus, stagesSurvived, survived)
 			if events then -- the result first; quest and level banners queue after it
@@ -269,6 +270,8 @@ local function playRound()
 					modifier = modifierId,
 					bonus = if survived and modifier then modifier.Bonus else 0,
 					weekend = weekend,
+					newBest = newBest,
+					best = player:GetAttribute("BestStages"),
 				})
 			end
 			DataService.RecordRound(player, survived, survived)

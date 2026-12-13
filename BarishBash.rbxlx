@@ -839,6 +839,7 @@ export type Data = {
 	Quests: QuestState,
 	ObbyDay: number,
 	Settings: { [string]: boolean },
+	BestStages: number,
 }
 
 export type QuestState = { Day: number, Progress: { [string]: number }, Done: { [string]: boolean } }
@@ -860,6 +861,7 @@ local TEMPLATE: Data = {
 	Quests = { Day = -1, Progress = {}, Done = {} },
 	ObbyDay = -1,
 	Settings = {},
+	BestStages = 0,
 }
 
 local store: any
@@ -886,6 +888,7 @@ local function publish(player: Player)
 	player:SetAttribute("XPToNext", Rules.XPToNext(data.Level, Config.Levels.BaseXP, Config.Levels.PerLevelXP))
 	player:SetAttribute("RoundsPlayed", data.RoundsPlayed)
 	player:SetAttribute("Streak", data.Streak)
+	player:SetAttribute("BestStages", data.BestStages or 0)
 	player:SetAttribute("Quests", HttpService:JSONEncode(DataService.TodaysQuests(player)))
 	for _, key in Config.Settings.Order do
 		local value = data.Settings[key]
@@ -1146,6 +1149,17 @@ function DataService.ClaimDaily(player: Player): (number, number)
 		DataService.AddCoins(player, coins, "Daily")
 	end
 	return coins, data.Streak
+end
+
+-- B23-1: personal best of water rises survived in one round. Returns true if this is a new best.
+function DataService.RecordBest(player: Player, stages: number): boolean
+	local data = dataOf(player)
+	if not data or stages <= (data.BestStages or 0) then
+		return false
+	end
+	data.BestStages = stages
+	publish(player)
+	return true
 end
 
 -- B21-1: save one on/off setting (unknown keys are ignored).
@@ -2713,6 +2727,7 @@ local function playRound()
 			if player:GetAttribute("Pass_DoubleCoins") == true then
 				coins *= Config.Monetization.CoinMultiplier -- for the result banner
 			end
+			local newBest = DataService.RecordBest(player, stagesSurvived) -- B23-1
 			local L = Config.Levels
 			local xp = Rules.RoundXP(L.PerRound, L.PerStage, L.SurvivedBonus, stagesSurvived, survived)
 			if events then -- the result first; quest and level banners queue after it
@@ -2725,6 +2740,8 @@ local function playRound()
 					modifier = modifierId,
 					bonus = if survived and modifier then modifier.Bonus else 0,
 					weekend = weekend,
+					newBest = newBest,
+					best = player:GetAttribute("BestStages"),
 				})
 			end
 			DataService.RecordRound(player, survived, survived)
@@ -28428,7 +28445,11 @@ events.OnClientEvent:Connect(function(kind: string, coins: any, survived: any, w
 		.. (if (tonumber(d.bonus) or 0) > 0 then string.format("  (incl. +%d bonus)", d.bonus) else "")
 		.. (if (tonumber(d.weekend) or 1) > 1 then string.format("  x%s weekend", tostring(d.weekend)) else "")
 	lines[3].Text = string.format("XP: +%d", tonumber(d.xp) or 0)
-	lines[4].Text = if survived then "Great climbing!" else "Tip: climb early, the water never waits."
+	lines[4].Text = if d.newBest == true then "NEW BEST! " .. stages .. " rises"
+		elseif tonumber(d.best) then string.format("Your best: %d rises", tonumber(d.best) :: number)
+		elseif survived then "Great climbing!"
+		else "Tip: climb early, the water never waits."
+	lines[4].TextColor3 = if d.newBest == true then Color3.fromRGB(255, 215, 80) else Color3.new(1, 1, 1)
 	show()
 end)
 

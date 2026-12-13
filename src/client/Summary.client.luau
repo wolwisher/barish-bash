@@ -56,7 +56,11 @@ events.OnClientEvent:Connect(function(kind: string, coins: any, survived: any, w
 		.. (if (tonumber(d.bonus) or 0) > 0 then string.format("  (incl. +%d bonus)", d.bonus) else "")
 		.. (if (tonumber(d.weekend) or 1) > 1 then string.format("  x%s weekend", tostring(d.weekend)) else "")
 	lines[3].Text = string.format("XP: +%d", tonumber(d.xp) or 0)
-	lines[4].Text = if survived then "Great climbing!" else "Tip: climb early, the water never waits."
+	lines[4].Text = if d.newBest == true then "NEW BEST! " .. stages .. " rises"
+		elseif tonumber(d.best) then string.format("Your best: %d rises", tonumber(d.best) :: number)
+		elseif survived then "Great climbing!"
+		else "Tip: climb early, the water never waits."
+	lines[4].TextColor3 = if d.newBest == true then Color3.fromRGB(255, 215, 80) else Color3.new(1, 1, 1)
 	show()
 end)
 

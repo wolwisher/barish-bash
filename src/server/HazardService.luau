@@ -191,6 +191,14 @@ local function gust(_round: Round)
 	task.wait(G.Seconds)
 end
 
+-- B41-1 storm spirits: a gust sent by players who are out (SpiritService), a little weaker than a natural one.
+function HazardService.SpiritGust(scale: number)
+	local G = H.Gust
+	local angle = rng:NextNumber(0, math.pi * 2)
+	local direction = Vector3.new(math.cos(angle), 0, math.sin(angle))
+	fire("Hazard", "Gust", direction, G.Seconds, G.Speed * scale)
+end
+
 --------------------------------------------------------------------------------
 -- Signboard (B31-1): a sign torn off by the wind sweeps across the roofs at a player's height. A red line on
 -- its path warns first. Damage uses a box query each step (reliable for a part moved by script).

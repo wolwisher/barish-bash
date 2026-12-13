@@ -58,6 +58,8 @@ NEVER_TOGETHER = {
         *[("Welcome", x) for x in ("Quests", "Settings", "Summary", "Vote", "Effect", "Tip", "Spectate", "CheerButton",
                                    "Countdown", "Top", "Feed")],
         *[("Countdown", x) for x in ("Quests", "Settings", "Summary", "Effect")],
+        # SpiritButton (B41-1): only for players out of the round, like CheerButton
+        *[("SpiritButton", x) for x in ("Tip", "Quests", "Settings", "Summary", "Stats", "Welcome", "Effect", "Vote")],
         # Stats (B34-1) is a player-opened modal like Settings: Stats.client keeps it the only open panel
         *[("Stats", x) for x in ("Quests", "Settings", "Summary", "Welcome", "Effect", "Tip", "Vote", "Spectate", "Top",
                                  "CheerButton", "Countdown", "Feed")],

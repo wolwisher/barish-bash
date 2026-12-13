@@ -99,6 +99,7 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
           for i in (1, 2, 3, 4)],
     ]),
     button("CheerButton", U2(0.5, 0, 1, -84), U2(0, 150, 0, 48), "CHEER!", (1, 0.75, 0.3), anchor=(0.5, 1), visible=False),
+    button("SpiritButton", U2(0.5, 84, 1, -84), U2(0, 150, 0, 48), "SPIRIT 0/3", (0.75, 0.7, 1), anchor=(0, 1), visible=False),
     frame("Feed", U2(1, -8, 0, 72), U2(0, 180, 0, 78), anchor=(1, 0), transparency=1, children=[
         label(f"Line{i}", U2(0, 0, 0, (i - 1) * 26), U2(1, 0, 0, 24), "", "GothamBold", "Right")
         for i in (1, 2, 3)]),

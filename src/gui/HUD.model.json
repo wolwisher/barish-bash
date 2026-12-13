@@ -5484,6 +5484,100 @@
    ]
   },
   {
+   "name": "SpiritButton",
+   "className": "TextButton",
+   "properties": {
+    "AnchorPoint": {
+     "Vector2": [
+      0,
+      1
+     ]
+    },
+    "Position": {
+     "UDim2": [
+      [
+       0.5,
+       84
+      ],
+      [
+       1,
+       -84
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       150
+      ],
+      [
+       0,
+       48
+      ]
+     ]
+    },
+    "Visible": false,
+    "BackgroundColor3": [
+     0.75,
+     0.7,
+     1
+    ],
+    "Font": "GothamBold",
+    "Text": "SPIRIT 0/3",
+    "TextScaled": true,
+    "TextColor3": [
+     0.1,
+     0.1,
+     0.1
+    ]
+   },
+   "children": [
+    {
+     "name": "Corner",
+     "className": "UICorner",
+     "properties": {
+      "CornerRadius": {
+       "UDim": [
+        0,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "name": "Padding",
+     "className": "UIPadding",
+     "properties": {
+      "PaddingTop": {
+       "UDim": [
+        0.18,
+        0
+       ]
+      },
+      "PaddingBottom": {
+       "UDim": [
+        0.18,
+        0
+       ]
+      },
+      "PaddingLeft": {
+       "UDim": [
+        0,
+        6
+       ]
+      },
+      "PaddingRight": {
+       "UDim": [
+        0,
+        6
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
    "name": "Feed",
    "className": "Frame",
    "properties": {

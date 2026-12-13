@@ -179,6 +179,14 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Spirit (B41-1)
+local Sp = Config.Spirit
+check("spirit charge needs a few presses", Sp.ChargeNeeded >= 1 and Sp.ChargeNeeded <= 10)
+check("spirit gust weaker than a natural one", Sp.GustScale > 0 and Sp.GustScale <= 1)
+check("spirit gusts spaced past one gust", Sp.GapSeconds > Config.Hazards.Gust.Seconds)
+check("spirit gusts fit in a round", Sp.MaxPerRound * Sp.GapSeconds < Config.Round.RoundSeconds)
+check("spirit cooldown", Sp.Cooldown > 0)
+
 -- Bounce (B40-1)
 local rise = Config.Bounce.Speed ^ 2 / (2 * 196.2)
 check("awning bounce reaches the roof (12 up + clearance)", rise > 14)

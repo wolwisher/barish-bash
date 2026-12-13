@@ -14,6 +14,9 @@ local button = hud:WaitForChild("CheerButton") :: TextButton
 local feed = hud:WaitForChild("Feed") :: Frame
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local remote = remotes:WaitForChild("Cheer") :: RemoteEvent
+local spiritRemote = remotes:WaitForChild("Spirit") :: RemoteEvent -- B41-1
+local spiritButton = hud:WaitForChild("SpiritButton") :: TextButton
+local S = Config.Spirit
 local events = remotes:WaitForChild("RoundEvents") :: RemoteEvent
 
 local lines: { TextLabel } = {}
@@ -54,6 +57,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: a
 		if c == player.UserId and (tonumber(d) or 0) > 0 then
 			push("+" .. tostring(d) .. " coins from cheers", Color3.fromRGB(255, 225, 120))
 		end
+	elseif kind == "Spirit" then -- B41-1
+		push("Storm spirits (" .. tostring(a) .. ") sent a gust!", Color3.fromRGB(200, 180, 255))
 	end
 end)
 
@@ -76,10 +81,34 @@ button.Activated:Connect(function()
 end)
 player:GetAttributeChangedSignal("WatchingUserId"):Connect(refreshButton)
 
+-- B41-1 storm spirit button: for anyone out of the round while it runs.
+local spiritReady = 0
+local function refreshSpirit()
+	local left = tonumber(ReplicatedStorage:GetAttribute("SpiritLeft")) or S.MaxPerRound
+	local out = ReplicatedStorage:GetAttribute("Phase") == "Round" and player:GetAttribute("InRound") ~= true
+	spiritButton.Visible = out and left > 0
+	local gap = (tonumber(ReplicatedStorage:GetAttribute("SpiritReadyAt")) or 0) - workspace:GetServerTimeNow()
+	local wait = math.ceil(math.max(spiritReady - os.clock(), gap))
+	local charge = tonumber(ReplicatedStorage:GetAttribute("SpiritCharge")) or 0
+	spiritButton.Text = if wait > 0 then "SPIRIT (" .. wait .. ")" else "SPIRIT " .. charge .. "/" .. S.ChargeNeeded
+	spiritButton.AutoButtonColor = wait <= 0
+end
+spiritButton.Activated:Connect(function()
+	local gap = (tonumber(ReplicatedStorage:GetAttribute("SpiritReadyAt")) or 0) - workspace:GetServerTimeNow()
+	if os.clock() >= spiritReady and gap <= 0 then
+		spiritReady = os.clock() + S.Cooldown
+		spiritRemote:FireServer()
+		refreshSpirit()
+	end
+end)
+ReplicatedStorage:GetAttributeChangedSignal("SpiritCharge"):Connect(refreshSpirit)
+ReplicatedStorage:GetAttributeChangedSignal("SpiritLeft"):Connect(refreshSpirit)
+
 task.spawn(function()
 	while true do
 		redraw()
 		refreshButton()
+		refreshSpirit()
 		task.wait(0.5)
 	end
 end)

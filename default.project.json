@@ -11,6 +11,7 @@
         "MapVote": { "$className": "RemoteEvent" },
         "SettingsRequest": { "$className": "RemoteEvent" },
         "Cheer": { "$className": "RemoteEvent" },
+        "Spirit": { "$className": "RemoteEvent" },
         "RedeemCode": { "$className": "RemoteFunction" }
       }
     },

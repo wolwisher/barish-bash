@@ -309,6 +309,10 @@ Config.SupplyDrop = {
 	Lifetime = 30,
 }
 
+-- B41-1 storm spirits: players who are out press SPIRIT (once per Cooldown each); every ChargeNeeded presses
+-- (from anyone) blow a gust at GustScale strength, at most MaxPerRound a round and GapSeconds apart.
+Config.Spirit = { Cooldown = 6, ChargeNeeded = 3, GustScale = 0.8, MaxPerRound = 3, GapSeconds = 20 }
+
 -- B40-1 bouncy awnings (Old Bazaar): landing on one launches you up at Speed studs/s.
 -- Rise = Speed^2 / (2 * gravity 196.2): 80 gives about 16 studs, and awnings sit 12 under their roof.
 Config.Bounce = { Speed = 80, Cooldown = 0.35 } -- sound: Config.Sounds.Bounce

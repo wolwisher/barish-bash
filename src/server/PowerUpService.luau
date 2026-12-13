@@ -119,6 +119,11 @@ local function apply(player: Player, kind: string)
 end
 
 -- Hazards call this instead of TakeDamage, so a Raincoat can block the hit.
+-- Gives a power-up directly (supply drops).
+function PowerUpService.Give(player: Player, kind: string)
+	apply(player, kind)
+end
+
 function PowerUpService.HazardDamage(player: Player, humanoid: Humanoid, amount: number)
 	if player:GetAttribute("Shield") == true then
 		player:SetAttribute("Shield", nil)

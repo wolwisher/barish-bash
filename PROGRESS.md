@@ -2,7 +2,7 @@
 
 ## Status (2026-12-13)
 - Started on its own after Bo Kata! was finished (the owner asked for a new game once that one was done and tested).
-- Done: B1-1, B1-2, B2-1, B3-1, B3-2, B4-1, B4-2, B5-1, B5-2, B6-1, B7-1, B8-1, B9-1, B9-2, in-Studio self-test, monetization (2x Coins pass, coin packs; needs ids), B9-3, B10-1, B10-2, B11-1, B11-2, B12-1, B13-1 (3 maps + lobby vote), B14-1 (daily quests), B10-3 (Paper Boat), B15-1 (round modifiers), B16-1 (badges; need ids), B17-1 (Sky Path lobby obby), B18-1 (sound hooks; need audio ids), B19-1 (invite button), B7-2 (more umbrellas and trails), B20-1 (round summary panel), B13-2 (4th map; vote offers 3 of 4), B21-1 (saved settings), B22-1 (Weekend Downpour), B23-1 (personal best), B24-1 (event feed + spectator cheers), B25-1 (floating rafts), B26-1 (welcome card + countdown).
+- Done: B1-1, B1-2, B2-1, B3-1, B3-2, B4-1, B4-2, B5-1, B5-2, B6-1, B7-1, B8-1, B9-1, B9-2, in-Studio self-test, monetization (2x Coins pass, coin packs; needs ids), B9-3, B10-1, B10-2, B11-1, B11-2, B12-1, B13-1 (3 maps + lobby vote), B14-1 (daily quests), B10-3 (Paper Boat), B15-1 (round modifiers), B16-1 (badges; need ids), B17-1 (Sky Path lobby obby), B18-1 (sound hooks; need audio ids), B19-1 (invite button), B7-2 (more umbrellas and trails), B20-1 (round summary panel), B13-2 (4th map; vote offers 3 of 4), B21-1 (saved settings), B22-1 (Weekend Downpour), B23-1 (personal best), B24-1 (event feed + spectator cheers), B25-1 (floating rafts), B26-1 (welcome card + countdown), B27-1 (supply drops).
 - Next: playtest tuning in Studio; owner adds badge, sound, pass and product ids (docs/LAUNCH_CHECKLIST.md).
 - Not tested in a live Studio session yet: built, type-checked, unit-tested and map-checked offline only.
 

@@ -158,6 +158,12 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 		end
 	elseif kind == "Quest" then
 		showBanner("Quest done: " .. tostring(a) .. "  +" .. tostring(b) .. " coins", Color3.fromRGB(130, 240, 150))
+	elseif kind == "Drop" then
+		if a == "Coming" then
+			showBanner("SUPPLY DROP! Follow the light beam!", Color3.fromRGB(255, 225, 90))
+		elseif a == "Taken" then
+			showBanner(tostring(b) .. " grabbed the supply drop!", Color3.fromRGB(255, 200, 120))
+		end
 	elseif kind == "Obby" then
 		local coins = tonumber(a) or 0
 		showBanner(

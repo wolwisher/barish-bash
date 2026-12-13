@@ -19,6 +19,7 @@ local MapService = require(script.Parent:WaitForChild("MapService"))
 local QuestService = require(script.Parent:WaitForChild("QuestService"))
 local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"))
 local RaftService = require(script.Parent:WaitForChild("RaftService"))
+local SupplyDropService = require(script.Parent:WaitForChild("SupplyDropService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
 local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
 local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
@@ -192,6 +193,12 @@ local function playRound()
 			elseif modifier then modifier.Banner
 			else "The monsoon is here! Stay dry!"
 	)
+	task.spawn(SupplyDropService.Run, { -- B27-1
+		active = function()
+			return roundActive
+		end,
+		waterLevel = FloodService.Level,
+	})
 	task.spawn(PowerUpService.Run, {
 		active = function()
 			return roundActive
@@ -327,6 +334,7 @@ local function results()
 	FloodService.Drain()
 	HazardService.Clear()
 	RaftService.Clear()
+	SupplyDropService.Clear()
 	ReplicatedStorage:SetAttribute("Modifier", nil)
 	Lighting.ClockTime = dayClockTime
 	PowerUpService.Clear()

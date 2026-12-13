@@ -78,7 +78,7 @@ check("vote offers 1 to 3 maps (3 buttons)", Config.Maps.Options >= 1 and Config
 
 -- Quests
 local ids = {}
-local stats = { Rounds = true, Survived = true, Stages = true, PowerUps = true, Blocked = true, Votes = true, Obby = true }
+local stats = { Rounds = true, Survived = true, Stages = true, PowerUps = true, Blocked = true, Votes = true, Obby = true, Drops = true }
 for _, q in Config.Quests.Pool do
 	check("quest " .. q.Id .. " unique", not ids[q.Id])
 	ids[q.Id] = true
@@ -128,6 +128,12 @@ check("feed lines fit the HUD (3)", Config.Cheer.FeedLines >= 1 and Config.Cheer
 check("rafts float (density < 1)", Config.Rafts.Density > 0 and Config.Rafts.Density < 1)
 check("rafts fit inside the walls", Config.Rafts.Area + Config.Rafts.Size / 2 < 120)
 check("raft count", Config.Rafts.Count >= 0 and Config.Rafts.Count <= 20)
+
+-- Supply drops
+for i, t in Config.SupplyDrop.Times do
+	check("supply drop " .. i .. " inside the round", t > 0 and t + Config.SupplyDrop.FallSeconds < Config.Round.RoundSeconds)
+end
+check("supply drop coins", Config.SupplyDrop.Coins > 0)
 
 -- Shop
 orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)

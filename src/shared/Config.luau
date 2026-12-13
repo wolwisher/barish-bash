@@ -230,7 +230,7 @@ Config.UI = {
 }
 
 -- B14-1 daily quests: PerDay quests a day for each player (picked from the pool by UTC day and UserId).
--- Stat names are counted by QuestService: Rounds, Survived, Stages, PowerUps, Blocked, Votes, Obby.
+-- Stat names are counted by QuestService: Rounds, Survived, Stages, PowerUps, Blocked, Votes, Obby, Drops.
 Config.Quests = {
 	PerDay = 3,
 	Pool = {
@@ -244,7 +244,19 @@ Config.Quests = {
 		{ Id = "Blocked1", Text = "Block a hit with a Raincoat", Stat = "Blocked", Goal = 1, Coins = 50 },
 		{ Id = "Vote1", Text = "Vote for a map", Stat = "Votes", Goal = 1, Coins = 20 },
 		{ Id = "Obby1", Text = "Climb the Sky Path in the lobby", Stat = "Obby", Goal = 1, Coins = 30 },
+		{ Id = "Drop1", Text = "Grab a supply drop", Stat = "Drops", Goal = 1, Coins = 40 },
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
+}
+
+-- B27-1 supply drops: at these round times a crate parachutes onto a dry roof; first to touch it gets Coins
+-- and a random power-up. A light beam marks it so everyone can race for it.
+Config.SupplyDrop = {
+	Times = { 50, 100 },
+	Coins = 20,
+	FallSeconds = 5,
+	FallHeight = 70,
+	MinHeightAboveWater = 6,
+	Lifetime = 30,
 }
 
 -- B25-1 rafts: light wooden rafts in the streets that float up with the flood.

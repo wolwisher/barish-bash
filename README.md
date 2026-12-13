@@ -47,6 +47,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B24-1** Event feed (top right: who was washed away, who cheered) and cheers: while spectating, press CHEER! to give the player you watch +2 coins (up to 10 a round, one cheer every 8 s).
 - **B25-1** Rafts: 6 light wooden rafts start in the streets each round and float up with the flood, a second chance for anyone caught low.
 - **B26-1** Welcome card for new players (what to do in four lines) and a big 3-2-1 countdown before each drop.
+- **B27-1** Supply drops: at 0:50 and 1:40 into a round a crate parachutes onto a dry roof under a light beam. First to touch it gets 20 coins and a random power-up.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

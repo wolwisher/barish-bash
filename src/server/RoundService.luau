@@ -163,7 +163,8 @@ local function canRevive(player: Player): boolean
 end
 
 -- Marks the second chance used at once (so it can't be bought twice), then respawns the player on a safe roof.
-local function revive(player: Player): boolean
+-- onFail runs if the respawn can't finish (the round ended or no roof is dry any more), to refund the payment.
+local function revive(player: Player, onFail: (() -> ())?): boolean
 	if not canRevive(player) then
 		return false
 	end
@@ -175,6 +176,9 @@ local function revive(player: Player): boolean
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local point = safeRoofPoint()
 		if not roundActive or not character or not humanoid or not point or entries[player] ~= e then
+			if onFail and player.Parent then
+				onFail()
+			end
 			return
 		end
 		character:PivotTo(CFrame.new(point))

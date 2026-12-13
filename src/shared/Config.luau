@@ -182,6 +182,17 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B45-1 pull up: a dry player within Distance can hold the prompt on a swimmer to haul them out.
+Config.Rescue = {
+	HoldSeconds = 0.8,
+	Distance = 12,
+	DryMargin = 0.5, -- the rescuer's feet must be this far above the water
+	Cooldown = 10, -- per rescuer
+	Coins = 8,
+	MaxCoinsPerRound = 24,
+	CheckSeconds = 0.3,
+}
+
 -- B44-1 hill mist (Tea Gardens, during a round): thick near the ground, clearing as the camera climbs.
 Config.Mist = {
 	Maps = { "TeaGardens" },
@@ -287,6 +298,7 @@ Config.Quests = {
 		{ Id = "Vote1", Text = "Vote for a map", Stat = "Votes", Goal = 1, Coins = 20 },
 		{ Id = "Obby1", Text = "Climb the Sky Path in the lobby", Stat = "Obby", Goal = 1, Coins = 30 },
 		{ Id = "Drop1", Text = "Grab a supply drop", Stat = "Drops", Goal = 1, Coins = 40 },
+		{ Id = "Rescue1", Text = "Pull a player out of the water", Stat = "Rescues", Goal = 1, Coins = 50 },
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
@@ -369,7 +381,7 @@ Config.Danger = {
 -- Rows = what the panel shows, in order. Rounds/Survived/Wins/Best come from their own saved fields.
 export type StatRow = { Key: string, Label: string }
 Config.Stats = {
-	Tracked = { "Rounds", "Survived", "Stages", "PowerUps", "Blocked", "Votes", "Obby", "Drops", "LastOneDry", "CoinsEarned", "Cheers" },
+	Tracked = { "Rounds", "Survived", "Stages", "PowerUps", "Blocked", "Votes", "Obby", "Drops", "LastOneDry", "CoinsEarned", "Cheers", "Rescues" },
 	Rows = {
 		{ Key = "Rounds", Label = "Rounds played" },
 		{ Key = "Survived", Label = "Times stayed dry" },
@@ -380,7 +392,7 @@ Config.Stats = {
 		{ Key = "Blocked", Label = "Hazards blocked" },
 		{ Key = "Drops", Label = "Supply drops opened" },
 		{ Key = "CoinsEarned", Label = "Coins earned" },
-		{ Key = "Cheers", Label = "Cheers given" },
+		{ Key = "Rescues", Label = "Players pulled up" },
 	} :: { StatRow },
 }
 

@@ -21,6 +21,7 @@ local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"
 local RaftService = require(script.Parent:WaitForChild("RaftService"))
 local SupplyDropService = require(script.Parent:WaitForChild("SupplyDropService"))
 local CelebrationService = require(script.Parent:WaitForChild("CelebrationService"))
+local RescueService = require(script.Parent:WaitForChild("RescueService"))
 local FriendService = require(script.Parent:WaitForChild("FriendService"))
 local AfkService = require(script.Parent:WaitForChild("AfkService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
@@ -214,6 +215,13 @@ local function playRound()
 		end,
 		waterLevel = FloodService.Level,
 	})
+	task.spawn(RescueService.Run, { -- B45-1
+		active = function()
+			return roundActive
+		end,
+		alive = aliveList,
+		waterLevel = FloodService.Level,
+	})
 	task.spawn(HazardService.Run, {
 		active = function()
 			return roundActive
@@ -366,6 +374,7 @@ local function results()
 	RaftService.Clear()
 	SupplyDropService.Clear()
 	CelebrationService.Clear()
+	RescueService.Clear()
 	ReplicatedStorage:SetAttribute("Modifier", nil)
 	Lighting.ClockTime = dayClockTime
 	PowerUpService.Clear()

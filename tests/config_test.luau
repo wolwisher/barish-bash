@@ -90,7 +90,7 @@ check("vote offers 1 to 3 maps (3 buttons)", Config.Maps.Options >= 1 and Config
 
 -- Quests
 local ids = {}
-local stats = { Rounds = true, Survived = true, Stages = true, PowerUps = true, Blocked = true, Votes = true, Obby = true, Drops = true }
+local stats = { Rounds = true, Survived = true, Stages = true, PowerUps = true, Blocked = true, Votes = true, Obby = true, Drops = true, Rescues = true }
 for _, q in Config.Quests.Pool do
 	check("quest " .. q.Id .. " unique", not ids[q.Id])
 	ids[q.Id] = true
@@ -178,6 +178,14 @@ for id, t in Config.Shop.Trails do
 	check("trail " .. id .. " level within max", (t.Level or 1) <= Config.Levels.MaxLevel)
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
+
+-- Rescue (B45-1)
+local Re = Config.Rescue
+check("rescue reach is close range", Re.Distance >= 6 and Re.Distance <= 20)
+check("rescue hold is quick", Re.HoldSeconds > 0 and Re.HoldSeconds <= 2)
+check("rescue coins capped", Re.Coins > 0 and Re.MaxCoinsPerRound >= Re.Coins)
+check("rescue cooldown stops farming", Re.Cooldown >= 5)
+check("rescues are a lifetime stat", table.find(Config.Stats.Tracked, "Rescues") ~= nil)
 
 -- Mist (B44-1)
 local Mi = Config.Mist

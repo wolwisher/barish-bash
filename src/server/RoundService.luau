@@ -346,6 +346,11 @@ local function playRound()
 				end
 				if modifierId == "NightStorm" then
 					BadgeAwardService.Award(player, "NightOwl")
+				elseif modifierId == "FlashFlood" then
+					BadgeAwardService.Award(player, "FlashFlood") -- B48-1
+				end
+				if streak >= 5 then
+					BadgeAwardService.Award(player, "HotStreak") -- B48-1
 				end
 			end
 			if survived then

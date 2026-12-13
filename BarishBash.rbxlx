@@ -547,6 +547,10 @@ Config.Badges = {
 	NightOwl = { Id = 0, Name = "Night Owl" }, -- survive a Night Storm
 	Level10 = { Id = 0, Name = "Monsoon Veteran" }, -- reach level 10
 	Streak7 = { Id = 0, Name = "Every Day It Rains" }, -- 7-day login streak
+	Lifeguard = { Id = 0, Name = "Lifeguard" }, -- B48-1 pull someone out of the water
+	HotStreak = { Id = 0, Name = "Hot Streak" }, -- B48-1 survive 5 rounds in a row
+	StormSpirit = { Id = 0, Name = "Storm Spirit" }, -- B48-1 help send a spirit gust
+	FlashFlood = { Id = 0, Name = "Flash Flood Survivor" }, -- B48-1 survive a Flash Flood
 } :: { [string]: { Id: number, Name: string } }
 
 -- B13-1 map rotation: the maps live in ServerStorage.Maps (tools/gen_town.py). Players vote during the lobby.
@@ -3599,6 +3603,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local QuestService = require(script.Parent:WaitForChild("QuestService"))
+local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"))
 
 local C = Config.Rescue
 
@@ -3675,6 +3680,7 @@ local function addPrompt(swimmer: Player, root: BasePart, round: Round)
 			DataService.AddCoins(rescuer, coins, "Rescue")
 		end
 		QuestService.Add(rescuer, "Rescues", 1) -- quest progress + lifetime stat
+		BadgeAwardService.Award(rescuer, "Lifeguard") -- B48-1
 		if events then
 			events:FireAllClients("Rescue", rescuer.DisplayName, swimmer.DisplayName, rescuer.UserId, coins)
 		end
@@ -4075,6 +4081,11 @@ local function playRound()
 				end
 				if modifierId == "NightStorm" then
 					BadgeAwardService.Award(player, "NightOwl")
+				elseif modifierId == "FlashFlood" then
+					BadgeAwardService.Award(player, "FlashFlood") -- B48-1
+				end
+				if streak >= 5 then
+					BadgeAwardService.Award(player, "HotStreak") -- B48-1
 				end
 			end
 			if survived then
@@ -4382,6 +4393,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
+local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"))
 
 local C = Config.Spirit
 
@@ -4389,6 +4401,7 @@ local SpiritService = {}
 
 local lastPress: { [Player]: number } = {}
 local helpers: { string } = {} -- display names that charged the current gust
+local helperPlayers: { Player } = {}
 local charge = 0
 local sent = 0
 local lastGust = -math.huge
@@ -4407,6 +4420,7 @@ local function resetIfNewRound()
 		charge, sent = 0, 0
 		lastGust = -math.huge
 		table.clear(helpers)
+		table.clear(helperPlayers)
 		table.clear(lastPress)
 		publish()
 	end
@@ -4429,7 +4443,8 @@ function SpiritService.Start()
 		end
 		lastPress[sender] = now
 		charge += 1
-		if not table.find(helpers, sender.DisplayName) then
+		if not table.find(helperPlayers, sender) then
+			table.insert(helperPlayers, sender)
 			table.insert(helpers, sender.DisplayName)
 		end
 		if charge >= C.ChargeNeeded then
@@ -4438,13 +4453,23 @@ function SpiritService.Start()
 			lastGust = now
 			HazardService.SpiritGust(C.GustScale)
 			events:FireAllClients("Spirit", table.concat(helpers, ", "))
+			for _, helper in helperPlayers do
+				if helper.Parent then
+					BadgeAwardService.Award(helper, "StormSpirit") -- B48-1
+				end
+			end
 			table.clear(helpers)
+			table.clear(helperPlayers)
 		end
 		publish()
 	end)
 	ReplicatedStorage:GetAttributeChangedSignal("RoundNumber"):Connect(resetIfNewRound)
 	Players.PlayerRemoving:Connect(function(player)
 		lastPress[player] = nil
+		local i = table.find(helperPlayers, player)
+		if i then
+			table.remove(helperPlayers, i)
+		end
 	end)
 	resetIfNewRound()
 end

@@ -482,6 +482,10 @@ Config.Badges = {
 	NightOwl = { Id = 0, Name = "Night Owl" }, -- survive a Night Storm
 	Level10 = { Id = 0, Name = "Monsoon Veteran" }, -- reach level 10
 	Streak7 = { Id = 0, Name = "Every Day It Rains" }, -- 7-day login streak
+	Lifeguard = { Id = 0, Name = "Lifeguard" }, -- B48-1 pull someone out of the water
+	HotStreak = { Id = 0, Name = "Hot Streak" }, -- B48-1 survive 5 rounds in a row
+	StormSpirit = { Id = 0, Name = "Storm Spirit" }, -- B48-1 help send a spirit gust
+	FlashFlood = { Id = 0, Name = "Flash Flood Survivor" }, -- B48-1 survive a Flash Flood
 } :: { [string]: { Id: number, Name: string } }
 
 -- B13-1 map rotation: the maps live in ServerStorage.Maps (tools/gen_town.py). Players vote during the lobby.

@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local QuestService = require(script.Parent:WaitForChild("QuestService"))
+local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"))
 
 local C = Config.Rescue
 
@@ -86,6 +87,7 @@ local function addPrompt(swimmer: Player, root: BasePart, round: Round)
 			DataService.AddCoins(rescuer, coins, "Rescue")
 		end
 		QuestService.Add(rescuer, "Rescues", 1) -- quest progress + lifetime stat
+		BadgeAwardService.Award(rescuer, "Lifeguard") -- B48-1
 		if events then
 			events:FireAllClients("Rescue", rescuer.DisplayName, swimmer.DisplayName, rescuer.UserId, coins)
 		end

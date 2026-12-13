@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
+local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"))
 
 local C = Config.Spirit
 
@@ -16,6 +17,7 @@ local SpiritService = {}
 
 local lastPress: { [Player]: number } = {}
 local helpers: { string } = {} -- display names that charged the current gust
+local helperPlayers: { Player } = {}
 local charge = 0
 local sent = 0
 local lastGust = -math.huge
@@ -34,6 +36,7 @@ local function resetIfNewRound()
 		charge, sent = 0, 0
 		lastGust = -math.huge
 		table.clear(helpers)
+		table.clear(helperPlayers)
 		table.clear(lastPress)
 		publish()
 	end
@@ -56,7 +59,8 @@ function SpiritService.Start()
 		end
 		lastPress[sender] = now
 		charge += 1
-		if not table.find(helpers, sender.DisplayName) then
+		if not table.find(helperPlayers, sender) then
+			table.insert(helperPlayers, sender)
 			table.insert(helpers, sender.DisplayName)
 		end
 		if charge >= C.ChargeNeeded then
@@ -65,13 +69,23 @@ function SpiritService.Start()
 			lastGust = now
 			HazardService.SpiritGust(C.GustScale)
 			events:FireAllClients("Spirit", table.concat(helpers, ", "))
+			for _, helper in helperPlayers do
+				if helper.Parent then
+					BadgeAwardService.Award(helper, "StormSpirit") -- B48-1
+				end
+			end
 			table.clear(helpers)
+			table.clear(helperPlayers)
 		end
 		publish()
 	end)
 	ReplicatedStorage:GetAttributeChangedSignal("RoundNumber"):Connect(resetIfNewRound)
 	Players.PlayerRemoving:Connect(function(player)
 		lastPress[player] = nil
+		local i = table.find(helperPlayers, player)
+		if i then
+			table.remove(helperPlayers, i)
+		end
 	end)
 	resetIfNewRound()
 end

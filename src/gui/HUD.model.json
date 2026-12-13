@@ -643,6 +643,1069 @@
    ]
   },
   {
+   "name": "QuestsButton",
+   "className": "TextButton",
+   "properties": {
+    "AnchorPoint": {
+     "Vector2": [
+      0,
+      0
+     ]
+    },
+    "Position": {
+     "UDim2": [
+      [
+       0,
+       12
+      ],
+      [
+       0,
+       202
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       150
+      ],
+      [
+       0,
+       48
+      ]
+     ]
+    },
+    "Visible": true,
+    "BackgroundColor3": [
+     0.6,
+     1,
+     0.65
+    ],
+    "Font": "GothamBold",
+    "Text": "QUESTS",
+    "TextScaled": true,
+    "TextColor3": [
+     0.1,
+     0.1,
+     0.1
+    ]
+   },
+   "children": [
+    {
+     "name": "Corner",
+     "className": "UICorner",
+     "properties": {
+      "CornerRadius": {
+       "UDim": [
+        0,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "name": "Padding",
+     "className": "UIPadding",
+     "properties": {
+      "PaddingTop": {
+       "UDim": [
+        0.18,
+        0
+       ]
+      },
+      "PaddingBottom": {
+       "UDim": [
+        0.18,
+        0
+       ]
+      },
+      "PaddingLeft": {
+       "UDim": [
+        0,
+        6
+       ]
+      },
+      "PaddingRight": {
+       "UDim": [
+        0,
+        6
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Quests",
+   "className": "Frame",
+   "properties": {
+    "AnchorPoint": {
+     "Vector2": [
+      0,
+      0
+     ]
+    },
+    "Position": {
+     "UDim2": [
+      [
+       0,
+       172
+      ],
+      [
+       0,
+       72
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       268
+      ],
+      [
+       0,
+       228
+      ]
+     ]
+    },
+    "Visible": false,
+    "BackgroundColor3": [
+     0.08,
+     0.1,
+     0.16
+    ],
+    "BackgroundTransparency": 0.1
+   },
+   "children": [
+    {
+     "name": "Corner",
+     "className": "UICorner",
+     "properties": {
+      "CornerRadius": {
+       "UDim": [
+        0,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "name": "Title",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         10
+        ],
+        [
+         0,
+         6
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -70
+        ],
+        [
+         0,
+         30
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamBlack",
+      "Text": "Daily quests",
+      "TextScaled": true,
+      "TextXAlignment": "Left",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Close",
+     "className": "TextButton",
+     "properties": {
+      "AnchorPoint": {
+       "Vector2": [
+        1,
+        0
+       ]
+      },
+      "Position": {
+       "UDim2": [
+        [
+         1,
+         -6
+        ],
+        [
+         0,
+         4
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         0,
+         48
+        ],
+        [
+         0,
+         48
+        ]
+       ]
+      },
+      "Visible": true,
+      "BackgroundColor3": [
+       0.95,
+       0.35,
+       0.3
+      ],
+      "Font": "GothamBold",
+      "Text": "X",
+      "TextScaled": true,
+      "TextColor3": [
+       0.1,
+       0.1,
+       0.1
+      ]
+     },
+     "children": [
+      {
+       "name": "Corner",
+       "className": "UICorner",
+       "properties": {
+        "CornerRadius": {
+         "UDim": [
+          0,
+          10
+         ]
+        }
+       }
+      },
+      {
+       "name": "Padding",
+       "className": "UIPadding",
+       "properties": {
+        "PaddingTop": {
+         "UDim": [
+          0.18,
+          0
+         ]
+        },
+        "PaddingBottom": {
+         "UDim": [
+          0.18,
+          0
+         ]
+        },
+        "PaddingLeft": {
+         "UDim": [
+          0,
+          6
+         ]
+        },
+        "PaddingRight": {
+         "UDim": [
+          0,
+          6
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Row1",
+     "className": "Frame",
+     "properties": {
+      "AnchorPoint": {
+       "Vector2": [
+        0,
+        0
+       ]
+      },
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         8
+        ],
+        [
+         0,
+         56
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -16
+        ],
+        [
+         0,
+         50
+        ]
+       ]
+      },
+      "Visible": true,
+      "BackgroundColor3": [
+       0.16,
+       0.18,
+       0.26
+      ],
+      "BackgroundTransparency": 0
+     },
+     "children": [
+      {
+       "name": "Corner",
+       "className": "UICorner",
+       "properties": {
+        "CornerRadius": {
+         "UDim": [
+          0,
+          10
+         ]
+        }
+       }
+      },
+      {
+       "name": "Text",
+       "className": "TextLabel",
+       "properties": {
+        "Position": {
+         "UDim2": [
+          [
+           0,
+           8
+          ],
+          [
+           0,
+           4
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           1,
+           -90
+          ],
+          [
+           0,
+           24
+          ]
+         ]
+        },
+        "BackgroundTransparency": 1,
+        "Font": "GothamBold",
+        "Text": "Quest",
+        "TextScaled": true,
+        "TextXAlignment": "Left",
+        "TextColor3": [
+         1,
+         1,
+         1
+        ],
+        "TextStrokeTransparency": 0.5
+       }
+      },
+      {
+       "name": "Reward",
+       "className": "TextLabel",
+       "properties": {
+        "Position": {
+         "UDim2": [
+          [
+           1,
+           -8
+          ],
+          [
+           0,
+           4
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           0,
+           78
+          ],
+          [
+           0,
+           24
+          ]
+         ]
+        },
+        "BackgroundTransparency": 1,
+        "Font": "GothamBlack",
+        "Text": "+0",
+        "TextScaled": true,
+        "TextXAlignment": "Right",
+        "TextColor3": [
+         1,
+         0.85,
+         0.3
+        ],
+        "TextStrokeTransparency": 0.5,
+        "AnchorPoint": {
+         "Vector2": [
+          1,
+          0
+         ]
+        }
+       }
+      },
+      {
+       "name": "Bar",
+       "className": "Frame",
+       "properties": {
+        "AnchorPoint": {
+         "Vector2": [
+          0,
+          0
+         ]
+        },
+        "Position": {
+         "UDim2": [
+          [
+           0,
+           8
+          ],
+          [
+           0,
+           32
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           1,
+           -16
+          ],
+          [
+           0,
+           10
+          ]
+         ]
+        },
+        "Visible": true,
+        "BackgroundColor3": [
+         0.05,
+         0.05,
+         0.08
+        ],
+        "BackgroundTransparency": 0
+       },
+       "children": [
+        {
+         "name": "Corner",
+         "className": "UICorner",
+         "properties": {
+          "CornerRadius": {
+           "UDim": [
+            0,
+            10
+           ]
+          }
+         }
+        },
+        {
+         "name": "Fill",
+         "className": "Frame",
+         "properties": {
+          "AnchorPoint": {
+           "Vector2": [
+            0,
+            0
+           ]
+          },
+          "Position": {
+           "UDim2": [
+            [
+             0,
+             0
+            ],
+            [
+             0,
+             0
+            ]
+           ]
+          },
+          "Size": {
+           "UDim2": [
+            [
+             0,
+             0
+            ],
+            [
+             1,
+             0
+            ]
+           ]
+          },
+          "Visible": true,
+          "BackgroundColor3": [
+           0.4,
+           0.9,
+           0.5
+          ],
+          "BackgroundTransparency": 0
+         },
+         "children": [
+          {
+           "name": "Corner",
+           "className": "UICorner",
+           "properties": {
+            "CornerRadius": {
+             "UDim": [
+              0,
+              10
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Row2",
+     "className": "Frame",
+     "properties": {
+      "AnchorPoint": {
+       "Vector2": [
+        0,
+        0
+       ]
+      },
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         8
+        ],
+        [
+         0,
+         112
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -16
+        ],
+        [
+         0,
+         50
+        ]
+       ]
+      },
+      "Visible": true,
+      "BackgroundColor3": [
+       0.16,
+       0.18,
+       0.26
+      ],
+      "BackgroundTransparency": 0
+     },
+     "children": [
+      {
+       "name": "Corner",
+       "className": "UICorner",
+       "properties": {
+        "CornerRadius": {
+         "UDim": [
+          0,
+          10
+         ]
+        }
+       }
+      },
+      {
+       "name": "Text",
+       "className": "TextLabel",
+       "properties": {
+        "Position": {
+         "UDim2": [
+          [
+           0,
+           8
+          ],
+          [
+           0,
+           4
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           1,
+           -90
+          ],
+          [
+           0,
+           24
+          ]
+         ]
+        },
+        "BackgroundTransparency": 1,
+        "Font": "GothamBold",
+        "Text": "Quest",
+        "TextScaled": true,
+        "TextXAlignment": "Left",
+        "TextColor3": [
+         1,
+         1,
+         1
+        ],
+        "TextStrokeTransparency": 0.5
+       }
+      },
+      {
+       "name": "Reward",
+       "className": "TextLabel",
+       "properties": {
+        "Position": {
+         "UDim2": [
+          [
+           1,
+           -8
+          ],
+          [
+           0,
+           4
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           0,
+           78
+          ],
+          [
+           0,
+           24
+          ]
+         ]
+        },
+        "BackgroundTransparency": 1,
+        "Font": "GothamBlack",
+        "Text": "+0",
+        "TextScaled": true,
+        "TextXAlignment": "Right",
+        "TextColor3": [
+         1,
+         0.85,
+         0.3
+        ],
+        "TextStrokeTransparency": 0.5,
+        "AnchorPoint": {
+         "Vector2": [
+          1,
+          0
+         ]
+        }
+       }
+      },
+      {
+       "name": "Bar",
+       "className": "Frame",
+       "properties": {
+        "AnchorPoint": {
+         "Vector2": [
+          0,
+          0
+         ]
+        },
+        "Position": {
+         "UDim2": [
+          [
+           0,
+           8
+          ],
+          [
+           0,
+           32
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           1,
+           -16
+          ],
+          [
+           0,
+           10
+          ]
+         ]
+        },
+        "Visible": true,
+        "BackgroundColor3": [
+         0.05,
+         0.05,
+         0.08
+        ],
+        "BackgroundTransparency": 0
+       },
+       "children": [
+        {
+         "name": "Corner",
+         "className": "UICorner",
+         "properties": {
+          "CornerRadius": {
+           "UDim": [
+            0,
+            10
+           ]
+          }
+         }
+        },
+        {
+         "name": "Fill",
+         "className": "Frame",
+         "properties": {
+          "AnchorPoint": {
+           "Vector2": [
+            0,
+            0
+           ]
+          },
+          "Position": {
+           "UDim2": [
+            [
+             0,
+             0
+            ],
+            [
+             0,
+             0
+            ]
+           ]
+          },
+          "Size": {
+           "UDim2": [
+            [
+             0,
+             0
+            ],
+            [
+             1,
+             0
+            ]
+           ]
+          },
+          "Visible": true,
+          "BackgroundColor3": [
+           0.4,
+           0.9,
+           0.5
+          ],
+          "BackgroundTransparency": 0
+         },
+         "children": [
+          {
+           "name": "Corner",
+           "className": "UICorner",
+           "properties": {
+            "CornerRadius": {
+             "UDim": [
+              0,
+              10
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Row3",
+     "className": "Frame",
+     "properties": {
+      "AnchorPoint": {
+       "Vector2": [
+        0,
+        0
+       ]
+      },
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         8
+        ],
+        [
+         0,
+         168
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -16
+        ],
+        [
+         0,
+         50
+        ]
+       ]
+      },
+      "Visible": true,
+      "BackgroundColor3": [
+       0.16,
+       0.18,
+       0.26
+      ],
+      "BackgroundTransparency": 0
+     },
+     "children": [
+      {
+       "name": "Corner",
+       "className": "UICorner",
+       "properties": {
+        "CornerRadius": {
+         "UDim": [
+          0,
+          10
+         ]
+        }
+       }
+      },
+      {
+       "name": "Text",
+       "className": "TextLabel",
+       "properties": {
+        "Position": {
+         "UDim2": [
+          [
+           0,
+           8
+          ],
+          [
+           0,
+           4
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           1,
+           -90
+          ],
+          [
+           0,
+           24
+          ]
+         ]
+        },
+        "BackgroundTransparency": 1,
+        "Font": "GothamBold",
+        "Text": "Quest",
+        "TextScaled": true,
+        "TextXAlignment": "Left",
+        "TextColor3": [
+         1,
+         1,
+         1
+        ],
+        "TextStrokeTransparency": 0.5
+       }
+      },
+      {
+       "name": "Reward",
+       "className": "TextLabel",
+       "properties": {
+        "Position": {
+         "UDim2": [
+          [
+           1,
+           -8
+          ],
+          [
+           0,
+           4
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           0,
+           78
+          ],
+          [
+           0,
+           24
+          ]
+         ]
+        },
+        "BackgroundTransparency": 1,
+        "Font": "GothamBlack",
+        "Text": "+0",
+        "TextScaled": true,
+        "TextXAlignment": "Right",
+        "TextColor3": [
+         1,
+         0.85,
+         0.3
+        ],
+        "TextStrokeTransparency": 0.5,
+        "AnchorPoint": {
+         "Vector2": [
+          1,
+          0
+         ]
+        }
+       }
+      },
+      {
+       "name": "Bar",
+       "className": "Frame",
+       "properties": {
+        "AnchorPoint": {
+         "Vector2": [
+          0,
+          0
+         ]
+        },
+        "Position": {
+         "UDim2": [
+          [
+           0,
+           8
+          ],
+          [
+           0,
+           32
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           1,
+           -16
+          ],
+          [
+           0,
+           10
+          ]
+         ]
+        },
+        "Visible": true,
+        "BackgroundColor3": [
+         0.05,
+         0.05,
+         0.08
+        ],
+        "BackgroundTransparency": 0
+       },
+       "children": [
+        {
+         "name": "Corner",
+         "className": "UICorner",
+         "properties": {
+          "CornerRadius": {
+           "UDim": [
+            0,
+            10
+           ]
+          }
+         }
+        },
+        {
+         "name": "Fill",
+         "className": "Frame",
+         "properties": {
+          "AnchorPoint": {
+           "Vector2": [
+            0,
+            0
+           ]
+          },
+          "Position": {
+           "UDim2": [
+            [
+             0,
+             0
+            ],
+            [
+             0,
+             0
+            ]
+           ]
+          },
+          "Size": {
+           "UDim2": [
+            [
+             0,
+             0
+            ],
+            [
+             1,
+             0
+            ]
+           ]
+          },
+          "Visible": true,
+          "BackgroundColor3": [
+           0.4,
+           0.9,
+           0.5
+          ],
+          "BackgroundTransparency": 0
+         },
+         "children": [
+          {
+           "name": "Corner",
+           "className": "UICorner",
+           "properties": {
+            "CornerRadius": {
+             "UDim": [
+              0,
+              10
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "Effect",
    "className": "TextLabel",
    "properties": {

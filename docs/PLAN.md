@@ -36,6 +36,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B11-2 | Progression | As a player, I want levels so I see progress and unlock better umbrellas | XP each round; Lotus at Lv 3, Peacock at Lv 6 | v1.1 |
 | B12-1 | Onboarding | As a new player, I want tips during my first rounds | Tips for the first 3 rounds | v1.1 |
 | B13-1 | Maps | As a player, I want different towns and a say in which one we play | 3 maps (Monsoon Town, Old Bazaar, Riverside); vote in the lobby, most votes wins, ties random | v1.2 |
+| B14-1 | Retention | As a player, I want daily quests so each day has a small goal | 3 quests a day from a pool of 9; coins paid when done; QUESTS panel with progress bars | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 
 ## Server authority

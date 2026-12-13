@@ -173,4 +173,21 @@ function Rules.TallyVotes(votes: { [any]: string }, options: { string }, roll: n
 	return top[math.clamp(math.floor(roll * #top) + 1, 1, #top)]
 end
 
+-- B14-1: which quests (indexes into a pool) a player gets on a UTC day. Same day + user = same quests.
+function Rules.PickQuests(day: number, userId: number, poolSize: number, count: number): { number }
+	local state = (day * 7919 + (userId % 1000003) * 104729) % 2147483647
+	local bag = {}
+	for i = 1, poolSize do
+		bag[i] = i
+	end
+	local picked = {}
+	for _ = 1, math.min(count, poolSize) do
+		state = (state * 48271) % 2147483647
+		local j = state % #bag + 1
+		table.insert(picked, bag[j])
+		table.remove(bag, j)
+	end
+	return picked
+end
+
 return Rules

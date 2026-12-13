@@ -178,6 +178,23 @@ Config.UI = {
 	MinButton = 44,
 }
 
+-- B14-1 daily quests: PerDay quests a day for each player (picked from the pool by UTC day and UserId).
+-- Stat names are counted by QuestService: Rounds, Survived, Stages, PowerUps, Blocked, Votes.
+Config.Quests = {
+	PerDay = 3,
+	Pool = {
+		{ Id = "Play3", Text = "Play 3 rounds", Stat = "Rounds", Goal = 3, Coins = 40 },
+		{ Id = "Play6", Text = "Play 6 rounds", Stat = "Rounds", Goal = 6, Coins = 75 },
+		{ Id = "Survive2", Text = "Survive 2 rounds", Stat = "Survived", Goal = 2, Coins = 60 },
+		{ Id = "Survive4", Text = "Survive 4 rounds", Stat = "Survived", Goal = 4, Coins = 100 },
+		{ Id = "Stages10", Text = "Stay dry through 10 water rises", Stat = "Stages", Goal = 10, Coins = 50 },
+		{ Id = "Stages20", Text = "Stay dry through 20 water rises", Stat = "Stages", Goal = 20, Coins = 90 },
+		{ Id = "PowerUps3", Text = "Grab 3 power-ups", Stat = "PowerUps", Goal = 3, Coins = 45 },
+		{ Id = "Blocked1", Text = "Block a hit with a Raincoat", Stat = "Blocked", Goal = 1, Coins = 50 },
+		{ Id = "Vote1", Text = "Vote for a map", Stat = "Votes", Goal = 1, Coins = 20 },
+	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
+}
+
 -- B13-1 map rotation: the maps live in ServerStorage.Maps (tools/gen_town.py). Players vote during the lobby.
 Config.Maps = {
 	Order = { "MonsoonTown", "OldBazaar", "Riverside" },

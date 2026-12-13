@@ -11,6 +11,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Rules = require(Shared:WaitForChild("Rules"))
+local QuestService = require(script.Parent:WaitForChild("QuestService"))
 
 local M = Config.Maps
 
@@ -92,6 +93,9 @@ function MapService.Start()
 	remote.OnServerEvent:Connect(function(player: Player, action: any, name: any)
 		if action ~= "Vote" or not voteOpen or not isOption(name) then
 			return
+		end
+		if votes[player] == nil then
+			QuestService.Add(player, "Votes", 1)
 		end
 		votes[player] = name :: string
 		player:SetAttribute("VotedMap", name)

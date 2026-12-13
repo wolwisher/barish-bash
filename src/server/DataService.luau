@@ -28,7 +28,10 @@ export type Data = {
 	XP: number,
 	DailyDay: number,
 	Streak: number,
+	Quests: QuestState,
 }
+
+export type QuestState = { Day: number, Progress: { [string]: number }, Done: { [string]: boolean } }
 
 local TEMPLATE: Data = {
 	Coins = Config.Data.StartingCoins,
@@ -44,6 +47,7 @@ local TEMPLATE: Data = {
 	XP = 0,
 	DailyDay = -1,
 	Streak = 0,
+	Quests = { Day = -1, Progress = {}, Done = {} },
 }
 
 local store: any
@@ -70,6 +74,7 @@ local function publish(player: Player)
 	player:SetAttribute("XPToNext", Rules.XPToNext(data.Level, Config.Levels.BaseXP, Config.Levels.PerLevelXP))
 	player:SetAttribute("RoundsPlayed", data.RoundsPlayed)
 	player:SetAttribute("Streak", data.Streak)
+	player:SetAttribute("Quests", HttpService:JSONEncode(DataService.TodaysQuests(player)))
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
 		local wins = stats:FindFirstChild("Wins")
@@ -113,6 +118,63 @@ local function sanitize(data: Data)
 	if not data.Trails[data.Trail] then
 		data.Trail = S.DefaultTrail
 	end
+end
+
+-- B14-1: today's quest progress, reset when the UTC day changes.
+local function questState(data: Data): QuestState
+	local today = Rules.UtcDay(os.time())
+	if typeof(data.Quests) ~= "table" or data.Quests.Day ~= today then
+		data.Quests = { Day = today, Progress = {}, Done = {} }
+	end
+	return data.Quests
+end
+
+export type QuestView = { Id: string, Text: string, Stat: string, Goal: number, Coins: number, Progress: number, Done: boolean }
+
+function DataService.TodaysQuests(player: Player): { QuestView }
+	local data = dataOf(player)
+	local list: { QuestView } = {}
+	if not data then
+		return list
+	end
+	local state = questState(data)
+	local Q = Config.Quests
+	for _, index in Rules.PickQuests(state.Day, player.UserId, #Q.Pool, Q.PerDay) do
+		local def = Q.Pool[index]
+		table.insert(list, {
+			Id = def.Id,
+			Text = def.Text,
+			Stat = def.Stat,
+			Goal = def.Goal,
+			Coins = def.Coins,
+			Progress = math.min(def.Goal, state.Progress[def.Id] or 0),
+			Done = state.Done[def.Id] == true,
+		})
+	end
+	return list
+end
+
+-- Adds to every unfinished quest of today that counts this stat. Pays finished quests and returns them.
+function DataService.AddQuestStat(player: Player, stat: string, amount: number): { QuestView }
+	local data = dataOf(player)
+	local finished: { QuestView } = {}
+	if not data or amount <= 0 then
+		return finished
+	end
+	local state = questState(data)
+	for _, quest in DataService.TodaysQuests(player) do
+		if quest.Stat == stat and not quest.Done then
+			local progress = math.min(quest.Goal, (state.Progress[quest.Id] or 0) + amount)
+			state.Progress[quest.Id] = progress
+			if progress >= quest.Goal then
+				state.Done[quest.Id] = true
+				data.Coins += quest.Coins
+				table.insert(finished, quest)
+			end
+		end
+	end
+	publish(player)
+	return finished
 end
 
 function DataService.IsLoaded(player: Player): boolean

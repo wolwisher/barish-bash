@@ -135,6 +135,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 		if def then
 			showBanner(def.DisplayName .. "!", def.Color)
 		end
+	elseif kind == "Quest" then
+		showBanner("Quest done: " .. tostring(a) .. "  +" .. tostring(b) .. " coins", Color3.fromRGB(130, 240, 150))
 	elseif kind == "Blocked" then
 		showBanner("Your raincoat blocked the hit!", Color3.fromRGB(255, 220, 40))
 	elseif kind == "Result" then

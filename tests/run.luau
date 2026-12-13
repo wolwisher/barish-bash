@@ -128,6 +128,28 @@ do
 	check("vote: unknown choice ignored", Rules.TallyVotes({ [1] = "Z", [2] = "C" }, opts, 0) == "C")
 end
 
+do
+	local a = Rules.PickQuests(20000, 123456, 9, 3)
+	local b = Rules.PickQuests(20000, 123456, 9, 3)
+	check("quests: three picked", #a == 3)
+	check("quests: same day same quests", a[1] == b[1] and a[2] == b[2] and a[3] == b[3])
+	check("quests: all different", a[1] ~= a[2] and a[2] ~= a[3] and a[1] ~= a[3])
+	local inRange = true
+	for _, i in a do
+		inRange = inRange and i >= 1 and i <= 9
+	end
+	check("quests: in range", inRange)
+	local changed = false
+	for day = 20001, 20010 do
+		local c = Rules.PickQuests(day, 123456, 9, 3)
+		changed = changed or c[1] ~= a[1] or c[2] ~= a[2] or c[3] ~= a[3]
+	end
+	check("quests: change over days", changed)
+	check("quests: small pool", #Rules.PickQuests(5, 1, 2, 3) == 2)
+	local other = Rules.PickQuests(20000, 999, 9, 3)
+	check("quests: valid for other users", #other == 3)
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("tests failed")

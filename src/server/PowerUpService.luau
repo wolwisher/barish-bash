@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Rules = require(Shared:WaitForChild("Rules"))
+local QuestService = require(script.Parent:WaitForChild("QuestService"))
 
 local P = Config.PowerUps
 
@@ -79,6 +80,7 @@ function PowerUpService.HazardDamage(player: Player, humanoid: Humanoid, amount:
 		if events then
 			events:FireClient(player, "Blocked")
 		end
+		QuestService.Add(player, "Blocked", 1)
 		return
 	end
 	humanoid:TakeDamage(amount)
@@ -139,6 +141,7 @@ local function spawnOne(waterLevel: number)
 			claimed = true
 			pickup:Destroy()
 			apply(player, kind)
+			QuestService.Add(player, "PowerUps", 1)
 		end
 	end)
 	pickup.Parent = f

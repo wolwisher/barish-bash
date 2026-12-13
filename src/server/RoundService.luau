@@ -15,6 +15,7 @@ local Rules = require(Shared:WaitForChild("Rules"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local FloodService = require(script.Parent:WaitForChild("FloodService"))
 local MapService = require(script.Parent:WaitForChild("MapService"))
+local QuestService = require(script.Parent:WaitForChild("QuestService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
 local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
 local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
@@ -231,6 +232,12 @@ local function playRound()
 				coins *= Config.Monetization.CoinMultiplier -- for the result banner
 			end
 			DataService.RecordRound(player, survived, survived)
+			-- B14-1 quests
+			QuestService.Add(player, "Rounds", 1)
+			QuestService.Add(player, "Stages", stagesSurvived)
+			if survived then
+				QuestService.Add(player, "Survived", 1)
+			end
 			if survived then
 				LobbyService.AddSessionWin(player)
 				ProgressService.AddWin(player)

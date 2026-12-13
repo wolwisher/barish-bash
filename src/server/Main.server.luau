@@ -3,6 +3,7 @@
 
 local Server = script.Parent
 local DataService = require(Server:WaitForChild("DataService"))
+local QuestService = require(Server:WaitForChild("QuestService"))
 local MapService = require(Server:WaitForChild("MapService"))
 local FloodService = require(Server:WaitForChild("FloodService"))
 local HazardService = require(Server:WaitForChild("HazardService"))
@@ -16,6 +17,7 @@ local RoundService = require(Server:WaitForChild("RoundService"))
 local SelfTest = require(Server:WaitForChild("SelfTest"))
 
 DataService.Start()
+QuestService.Start()
 MapService.Start()
 FloodService.Start()
 HazardService.Start()

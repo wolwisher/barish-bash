@@ -56,6 +56,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B33-1** Celebration: when anyone survives, the rain stops, a rainbow arcs over the arena and survivors burst with confetti; the last one dry wears a glowing golden crown until the next round.
 - **B34-1** Stats panel: the 📊 button (next to ⚙) shows lifetime numbers: rounds, times dry, survival rate, last-one-dry wins, best round, power-ups, hazards blocked, supply drops, coins earned and cheers given. Every quest stat is saved as a lifetime stat too.
 - **B35-1** Flash Flood modifier: the river bursts its banks, so every rise comes 25% sooner and the water runs muddy brown, but hazards fall less often (+15 coins for staying dry).
+- **B36-1** Danger feedback: the screen edges pulse blue with a "Get out of the water!" warning while you are in the flood, and flash red when you get hurt (deeper red at low health). Small swimming ticks don't flash, so it never strobes.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

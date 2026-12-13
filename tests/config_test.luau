@@ -175,6 +175,17 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Danger (B36-1)
+local D = Config.Danger
+check("danger edges leave the middle clear", D.EdgeSize > 0 and D.EdgeSize <= 0.25)
+check("danger strengths in 0..1", D.WaterStrength <= 1 and D.HurtStrength <= D.HurtStrengthLow and D.HurtStrengthLow <= 1)
+check("danger low health in 0..1", D.LowHealth > 0 and D.LowHealth < 1)
+local swimTick = Config.Flood.DamagePerSecond * Config.Flood.TickSeconds
+local deepTick = Config.Flood.DeepDamagePerSecond * Config.Flood.TickSeconds
+check("swimming ticks don't flash red", swimTick < D.WaterFlashDamage)
+check("going under still flashes red", deepTick >= D.WaterFlashDamage)
+check("hurt flash is shorter than a flood tick burst", D.HurtFadeSeconds > 0 and D.HurtFadeSeconds < 2)
+
 -- Stats (B34-1)
 check("stats panel fits its 10 rows", #Config.Stats.Rows >= 1 and #Config.Stats.Rows <= 10)
 for _, quest in Config.Quests.Pool do

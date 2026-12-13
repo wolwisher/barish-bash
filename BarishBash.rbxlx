@@ -358,6 +358,22 @@ Config.SupplyDrop = {
 	Lifetime = 30,
 }
 
+-- B36-1 danger feedback on screen (client only).
+Config.Danger = {
+	EdgeSize = 0.18, -- fraction of the screen each edge glow covers
+	WaterColor = Color3.fromRGB(40, 120, 230),
+	WaterStrength = 0.55,
+	PulseSpeed = 6,
+	WarningText = "Get out of the water!",
+	HurtColor = Color3.fromRGB(220, 30, 30),
+	HurtStrength = 0.45,
+	HurtStrengthLow = 0.75,
+	LowHealth = 0.3, -- fraction of max health
+	MinFlashDamage = 1,
+	WaterFlashDamage = 5, -- while in the water only bigger hits flash (swimming ticks are about 3)
+	HurtFadeSeconds = 0.6,
+}
+
 -- B34-1 Stats panel: lifetime numbers. Tracked = the counters DataService stores (quest stats count too);
 -- Rows = what the panel shows, in order. Rounds/Survived/Wins/Best come from their own saved fields.
 export type StatRow = { Key: string, Label: string }
@@ -30739,6 +30755,153 @@ end)
         </Item>
         <Item class="LocalScript" referent="1276">
           <Properties>
+            <string name="Name">Danger</string>
+            <string name="Source"><![CDATA[--!strict
+-- B36-1 danger feedback. While your feet are in the floodwater the screen edges pulse blue and a warning says
+-- to climb out; every time you lose health the edges flash red (redder when health is low). Pure client
+-- visuals: the overlay sits under the HUD and never blocks clicks.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local C = Config.Danger
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "Danger"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.DisplayOrder = -1 -- under the HUD
+gui.Parent = playerGui
+
+-- Four edge strips whose gradients fade towards the centre.
+local function edges(name: string, color: Color3): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = name
+	holder.Size = UDim2.fromScale(1, 1)
+	holder.BackgroundTransparency = 1
+	holder.Active = false
+	holder.Parent = gui
+	local sides = {
+		{ pos = UDim2.fromScale(0, 0), size = UDim2.fromScale(1, C.EdgeSize), rot = 90 },
+		{ pos = UDim2.fromScale(0, 1 - C.EdgeSize), size = UDim2.fromScale(1, C.EdgeSize), rot = -90 },
+		{ pos = UDim2.fromScale(0, 0), size = UDim2.fromScale(C.EdgeSize, 1), rot = 0 },
+		{ pos = UDim2.fromScale(1 - C.EdgeSize, 0), size = UDim2.fromScale(C.EdgeSize, 1), rot = 180 },
+	}
+	for i, side in sides do
+		local strip = Instance.new("Frame")
+		strip.Name = "Edge" .. i
+		strip.Position = side.pos
+		strip.Size = side.size
+		strip.BorderSizePixel = 0
+		strip.BackgroundColor3 = color
+		strip.BackgroundTransparency = 0
+		strip.Active = false
+		local gradient = Instance.new("UIGradient")
+		gradient.Rotation = side.rot
+		gradient.Transparency = NumberSequence.new(0, 1)
+		gradient.Parent = strip
+		strip.Parent = holder
+	end
+	return holder
+end
+
+local water = edges("Water", C.WaterColor)
+local hurt = edges("Hurt", C.HurtColor)
+
+local warning = Instance.new("TextLabel")
+warning.Name = "Warning"
+warning.AnchorPoint = Vector2.new(0.5, 0)
+warning.Position = UDim2.new(0.5, 0, 0.62, 0)
+warning.Size = UDim2.fromOffset(300, 34)
+warning.BackgroundTransparency = 1
+warning.Font = Enum.Font.GothamBlack
+warning.TextScaled = true
+warning.TextColor3 = Color3.fromRGB(150, 210, 255)
+warning.TextStrokeTransparency = 0.3
+warning.Text = C.WarningText
+warning.Visible = false
+warning.Parent = gui
+
+-- 0 = invisible, 1 = full strength
+local function setStrength(holder: Frame, strength: number)
+	for _, strip in holder:GetChildren() do
+		if strip:IsA("Frame") then
+			strip.BackgroundTransparency = 1 - strength
+		end
+	end
+end
+setStrength(water, 0)
+setStrength(hurt, 0)
+
+local inWaterNow = false
+
+local hurtValue = Instance.new("NumberValue")
+hurtValue.Value = 0
+hurtValue.Changed:Connect(function(v: number)
+	setStrength(hurt, v)
+end)
+
+local function watchHumanoid(character: Model)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if not humanoid or not humanoid:IsA("Humanoid") then
+		return
+	end
+	local last = humanoid.Health
+	humanoid.HealthChanged:Connect(function(health: number)
+		local lost = last - health
+		last = health
+		-- small swimming ticks are already shown by the blue glow; a hit or going under still flashes
+		local minimum = if inWaterNow then C.WaterFlashDamage else C.MinFlashDamage
+		if lost >= minimum and health > 0 then
+			local low = health / math.max(humanoid.MaxHealth, 1) < C.LowHealth
+			hurtValue.Value = if low then C.HurtStrengthLow else C.HurtStrength
+			TweenService:Create(hurtValue, TweenInfo.new(C.HurtFadeSeconds), { Value = 0 }):Play()
+		end
+	end)
+end
+if player.Character then
+	task.spawn(watchHumanoid, player.Character)
+end
+player.CharacterAdded:Connect(watchHumanoid)
+
+RunService.RenderStepped:Connect(function()
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local level = ReplicatedStorage:GetAttribute("WaterLevel")
+	local inWater = false
+	if
+		root
+		and root:IsA("BasePart")
+		and humanoid
+		and humanoid.Health > 0
+		and typeof(level) == "number"
+		and player:GetAttribute("InRound") == true
+		and player:GetAttribute("Boat") ~= true -- the Paper Boat keeps you dry
+	then
+		local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
+		inWater = feet < level
+	end
+	if inWater then
+		local pulse = (math.sin(os.clock() * C.PulseSpeed) + 1) / 2
+		setStrength(water, C.WaterStrength * (0.6 + 0.4 * pulse))
+	else
+		setStrength(water, 0)
+	end
+	inWaterNow = inWater
+	warning.Visible = inWater
+end)
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="1277">
+          <Properties>
             <string name="Name">Glide</string>
             <string name="Source"><![CDATA[--!strict
 -- B7-1 umbrella glide on the local character: while falling (and GLIDE is on), downward speed is capped to
@@ -30778,7 +30941,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1277">
+        <Item class="LocalScript" referent="1278">
           <Properties>
             <string name="Name">Hud</string>
             <string name="Source"><![CDATA[--!strict
@@ -31148,7 +31311,7 @@ end
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1278">
+        <Item class="LocalScript" referent="1279">
           <Properties>
             <string name="Name">Invite</string>
             <string name="Source"><![CDATA[--!strict
@@ -31186,7 +31349,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1279">
+        <Item class="LocalScript" referent="1280">
           <Properties>
             <string name="Name">Onboarding</string>
             <string name="Source"><![CDATA[--!strict
@@ -31256,7 +31419,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1280">
+        <Item class="LocalScript" referent="1281">
           <Properties>
             <string name="Name">Quests</string>
             <string name="Source"><![CDATA[--!strict
@@ -31331,7 +31494,7 @@ refresh()
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1281">
+        <Item class="LocalScript" referent="1282">
           <Properties>
             <string name="Name">Settings</string>
             <string name="Source"><![CDATA[--!strict
@@ -31445,7 +31608,7 @@ refresh()
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1282">
+        <Item class="LocalScript" referent="1283">
           <Properties>
             <string name="Name">Sounds</string>
             <string name="Source"><![CDATA[--!strict
@@ -31532,7 +31695,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1283">
+        <Item class="LocalScript" referent="1284">
           <Properties>
             <string name="Name">Spectate</string>
             <string name="Source"><![CDATA[--!strict
@@ -31616,7 +31779,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1284">
+        <Item class="LocalScript" referent="1285">
           <Properties>
             <string name="Name">Stats</string>
             <string name="Source"><![CDATA[--!strict
@@ -31709,7 +31872,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1285">
+        <Item class="LocalScript" referent="1286">
           <Properties>
             <string name="Name">Summary</string>
             <string name="Source"><![CDATA[--!strict
@@ -31787,7 +31950,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1286">
+        <Item class="LocalScript" referent="1287">
           <Properties>
             <string name="Name">Tips</string>
             <string name="Source"><![CDATA[--!strict
@@ -31821,7 +31984,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1287">
+        <Item class="LocalScript" referent="1288">
           <Properties>
             <string name="Name">Vote</string>
             <string name="Source"><![CDATA[--!strict
@@ -31887,7 +32050,7 @@ refresh()
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="1288">
+        <Item class="LocalScript" referent="1289">
           <Properties>
             <string name="Name">Weather</string>
             <string name="Source"><![CDATA[--!strict
@@ -32006,17 +32169,17 @@ end)
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="1289">
+  <Item class="Workspace" referent="1290">
     <Properties>
       <string name="Name">Workspace</string>
       <bool name="FilteringEnabled">true</bool>
       <bool name="NeedsPivotMigration">false</bool>
     </Properties>
-    <Item class="Folder" referent="1290">
+    <Item class="Folder" referent="1291">
       <Properties>
         <string name="Name">Town</string>
       </Properties>
-      <Item class="Part" referent="1291">
+      <Item class="Part" referent="1292">
         <Properties>
           <string name="Name">Ground</string>
           <bool name="Anchored">true</bool>
@@ -32036,11 +32199,11 @@ end)
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Folder" referent="1292">
+      <Item class="Folder" referent="1293">
         <Properties>
           <string name="Name">Walls</string>
         </Properties>
-        <Item class="Part" referent="1293">
+        <Item class="Part" referent="1294">
           <Properties>
             <string name="Name">WallN</string>
             <bool name="Anchored">true</bool>
@@ -32062,7 +32225,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="1294">
+        <Item class="Part" referent="1295">
           <Properties>
             <string name="Name">WallS</string>
             <bool name="Anchored">true</bool>
@@ -32084,7 +32247,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="1295">
+        <Item class="Part" referent="1296">
           <Properties>
             <string name="Name">WallW</string>
             <bool name="Anchored">true</bool>
@@ -32106,7 +32269,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="1296">
+        <Item class="Part" referent="1297">
           <Properties>
             <string name="Name">WallE</string>
             <bool name="Anchored">true</bool>
@@ -32129,12 +32292,12 @@ end)
           </Properties>
         </Item>
       </Item>
-      <Item class="Model" referent="1297">
+      <Item class="Model" referent="1298">
         <Properties>
           <string name="Name">Lobby</string>
           <bool name="NeedsPivotMigration">false</bool>
         </Properties>
-        <Item class="Part" referent="1298">
+        <Item class="Part" referent="1299">
           <Properties>
             <string name="Name">Floor</string>
             <bool name="Anchored">true</bool>
@@ -32154,7 +32317,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="SpawnLocation" referent="1299">
+        <Item class="SpawnLocation" referent="1300">
           <Properties>
             <string name="Name">Spawn</string>
             <bool name="Anchored">true</bool>
@@ -32175,7 +32338,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="1300">
+        <Item class="Part" referent="1301">
           <Properties>
             <string name="Name">RailN</string>
             <bool name="Anchored">true</bool>
@@ -32196,7 +32359,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="1301">
+        <Item class="Part" referent="1302">
           <Properties>
             <string name="Name">RailS</string>
             <bool name="Anchored">true</bool>
@@ -32217,7 +32380,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="1302">
+        <Item class="Part" referent="1303">
           <Properties>
             <string name="Name">RailW1</string>
             <bool name="Anchored">true</bool>
@@ -32238,7 +32401,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="1303">
+        <Item class="Part" referent="1304">
           <Properties>
             <string name="Name">RailW2</string>
             <bool name="Anchored">true</bool>
@@ -32259,7 +32422,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="1304">
+        <Item class="Part" referent="1305">
           <Properties>
             <string name="Name">RailE</string>
             <bool name="Anchored">true</bool>
@@ -32280,7 +32443,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="1305">
+        <Item class="Part" referent="1306">
           <Properties>
             <string name="Name">Board</string>
             <bool name="Anchored">true</bool>
@@ -32300,7 +32463,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="1306">
+        <Item class="Part" referent="1307">
           <Properties>
             <string name="Name">WeeklyBoard</string>
             <bool name="Anchored">true</bool>
@@ -32320,12 +32483,12 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Model" referent="1307">
+        <Item class="Model" referent="1308">
           <Properties>
             <string name="Name">SkyPath</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="1308">
+          <Item class="Part" referent="1309">
             <Properties>
               <string name="Name">Step01</string>
               <bool name="Anchored">true</bool>
@@ -32345,7 +32508,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1309">
+          <Item class="Part" referent="1310">
             <Properties>
               <string name="Name">Step02</string>
               <bool name="Anchored">true</bool>
@@ -32365,7 +32528,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1310">
+          <Item class="Part" referent="1311">
             <Properties>
               <string name="Name">Step03</string>
               <bool name="Anchored">true</bool>
@@ -32385,7 +32548,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1311">
+          <Item class="Part" referent="1312">
             <Properties>
               <string name="Name">Step04</string>
               <bool name="Anchored">true</bool>
@@ -32405,7 +32568,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1312">
+          <Item class="Part" referent="1313">
             <Properties>
               <string name="Name">Step05</string>
               <bool name="Anchored">true</bool>
@@ -32425,7 +32588,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1313">
+          <Item class="Part" referent="1314">
             <Properties>
               <string name="Name">Step06</string>
               <bool name="Anchored">true</bool>
@@ -32445,7 +32608,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1314">
+          <Item class="Part" referent="1315">
             <Properties>
               <string name="Name">Step07</string>
               <bool name="Anchored">true</bool>
@@ -32465,7 +32628,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1315">
+          <Item class="Part" referent="1316">
             <Properties>
               <string name="Name">Step08</string>
               <bool name="Anchored">true</bool>
@@ -32485,7 +32648,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1316">
+          <Item class="Part" referent="1317">
             <Properties>
               <string name="Name">Step09</string>
               <bool name="Anchored">true</bool>
@@ -32505,7 +32668,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1317">
+          <Item class="Part" referent="1318">
             <Properties>
               <string name="Name">Goal</string>
               <bool name="Anchored">true</bool>
@@ -32526,7 +32689,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="1318">
+          <Item class="Part" referent="1319">
             <Properties>
               <string name="Name">Sign</string>
               <bool name="Anchored">true</bool>

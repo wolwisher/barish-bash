@@ -60,6 +60,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B33-1 | Results | As a winner, I want a moment of glory | Rainbow + clear sky at Results, confetti on survivors, crown for the last one dry | v1.2 |
 | B34-1 | Progress | As a player, I want to see how far I have come | 📊 Stats panel with 10 saved lifetime numbers; quest stats double as lifetime stats | v1.2 |
 | B35-1 | Modifiers | As a player, I want rounds to feel different | Flash Flood: rises 25% sooner, muddy water, fewer hazards, +15 coins | v1.2 |
+| B36-1 | Feel | As a player, I want to feel the danger | Blue pulsing edges + warning while in water; red flash on damage | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

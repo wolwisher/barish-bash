@@ -298,6 +298,22 @@ Config.SupplyDrop = {
 	Lifetime = 30,
 }
 
+-- B36-1 danger feedback on screen (client only).
+Config.Danger = {
+	EdgeSize = 0.18, -- fraction of the screen each edge glow covers
+	WaterColor = Color3.fromRGB(40, 120, 230),
+	WaterStrength = 0.55,
+	PulseSpeed = 6,
+	WarningText = "Get out of the water!",
+	HurtColor = Color3.fromRGB(220, 30, 30),
+	HurtStrength = 0.45,
+	HurtStrengthLow = 0.75,
+	LowHealth = 0.3, -- fraction of max health
+	MinFlashDamage = 1,
+	WaterFlashDamage = 5, -- while in the water only bigger hits flash (swimming ticks are about 3)
+	HurtFadeSeconds = 0.6,
+}
+
 -- B34-1 Stats panel: lifetime numbers. Tracked = the counters DataService stores (quest stats count too);
 -- Rows = what the panel shows, in order. Rounds/Survived/Wins/Best come from their own saved fields.
 export type StatRow = { Key: string, Label: string }

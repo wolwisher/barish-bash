@@ -8,7 +8,8 @@
         "$className": "Folder",
         "RoundEvents": { "$className": "RemoteEvent" },
         "ShopRequest": { "$className": "RemoteFunction" },
-        "MapVote": { "$className": "RemoteEvent" }
+        "MapVote": { "$className": "RemoteEvent" },
+        "SettingsRequest": { "$className": "RemoteEvent" }
       }
     },
     "ServerScriptService": {

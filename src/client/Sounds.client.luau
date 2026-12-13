@@ -23,9 +23,13 @@ for name, def in Config.Sounds do
 	end
 end
 
+local function soundsOn(): boolean
+	return player:GetAttribute("Set_Sounds") ~= false -- B21-1 setting
+end
+
 local function play(name: string)
 	local sound = sounds[name]
-	if sound then
+	if sound and soundsOn() then
 		sound.TimePosition = 0
 		sound:Play()
 	end
@@ -36,7 +40,7 @@ local function updateRain()
 	if not rain then
 		return
 	end
-	if ReplicatedStorage:GetAttribute("Phase") == "Round" then
+	if ReplicatedStorage:GetAttribute("Phase") == "Round" and soundsOn() then
 		if not rain.IsPlaying then
 			rain:Play()
 		end
@@ -45,6 +49,7 @@ local function updateRain()
 	end
 end
 ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(updateRain)
+player:GetAttributeChangedSignal("Set_Sounds"):Connect(updateRain)
 updateRain()
 
 events.OnClientEvent:Connect(function(kind: string, a: any)

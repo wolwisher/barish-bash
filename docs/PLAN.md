@@ -45,6 +45,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B18-1 | Audio | As a player, I want to hear the storm | Sound hooks for every round event; ids in Config.Sounds | v1.2 |
 | B19-1 | Social | As a player, I want to invite friends easily | INVITE button using the Roblox invite prompt | v1.2 |
 | B20-1 | Results | As a player, I want to see how my round went | Summary panel in the Results phase: result, map, rises survived, coins, XP | v1.2 |
+| B21-1 | Comfort | As a player on a slow phone, I want to turn effects off | Settings panel: rain, sounds, lightning flash; saved | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

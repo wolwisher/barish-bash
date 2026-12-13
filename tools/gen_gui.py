@@ -44,6 +44,16 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
     ]),
     button("QuestsButton", U2(0, 12, 0, 202), U2(0, 150, 0, 48), "QUESTS", (0.6, 1, 0.65)),
     button("InviteButton", U2(0, 12, 0, 258), U2(0, 150, 0, 48), "INVITE", (1, 0.6, 0.75)),
+    button("SettingsButton", U2(1, -8, 0, 8), U2(0, 48, 0, 48), "⚙", (0.85, 0.87, 0.92), anchor=(1, 0)),
+    frame("Settings", U2(0.5, 0, 0.5, 0), U2(0, 280, 0, 236), anchor=(0.5, 0.5), visible=False,
+          color=(0.08, 0.1, 0.16), transparency=0.06, children=[
+        label("Title", U2(0, 12, 0, 6), U2(1, -76, 0, 34), "Settings", "GothamBlack", "Left"),
+        button("Close", U2(1, -6, 0, 4), U2(0, 48, 0, 48), "X", (0.95, 0.35, 0.3), anchor=(1, 0)),
+        *[frame(f"Row{i}", U2(0, 8, 0, 60 + (i - 1) * 58), U2(1, -16, 0, 52), color=(0.16, 0.18, 0.26), transparency=0, children=[
+            label("Name", U2(0, 10, 0, 0), U2(1, -110, 1, 0), "Setting", "GothamBold", "Left"),
+            button("Toggle", U2(1, -6, 0.5, 0), U2(0, 90, 0, 44), "ON", (0.45, 0.9, 0.55), anchor=(1, 0.5)),
+        ]) for i in (1, 2, 3)],
+    ]),
     frame("Quests", U2(0, 172, 0, 72), U2(0, 268, 0, 228), visible=False, color=(0.08, 0.1, 0.16), transparency=0.1, children=[
         label("Title", U2(0, 10, 0, 6), U2(1, -70, 0, 30), "Daily quests", "GothamBlack", "Left"),
         button("Close", U2(1, -6, 0, 4), U2(0, 48, 0, 48), "X", (0.95, 0.35, 0.3), anchor=(1, 0)),

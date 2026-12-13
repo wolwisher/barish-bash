@@ -30,6 +30,7 @@ export type Data = {
 	Streak: number,
 	Quests: QuestState,
 	ObbyDay: number,
+	Settings: { [string]: boolean },
 }
 
 export type QuestState = { Day: number, Progress: { [string]: number }, Done: { [string]: boolean } }
@@ -50,6 +51,7 @@ local TEMPLATE: Data = {
 	Streak = 0,
 	Quests = { Day = -1, Progress = {}, Done = {} },
 	ObbyDay = -1,
+	Settings = {},
 }
 
 local store: any
@@ -77,6 +79,10 @@ local function publish(player: Player)
 	player:SetAttribute("RoundsPlayed", data.RoundsPlayed)
 	player:SetAttribute("Streak", data.Streak)
 	player:SetAttribute("Quests", HttpService:JSONEncode(DataService.TodaysQuests(player)))
+	for _, key in Config.Settings.Order do
+		local value = data.Settings[key]
+		player:SetAttribute("Set_" .. key, if typeof(value) == "boolean" then value else Config.Settings.Defaults[key])
+	end
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
 		local wins = stats:FindFirstChild("Wins")
@@ -110,6 +116,14 @@ local function sanitize(data: Data)
 	for id in data.Trails do
 		if not S.Trails[id] then
 			data.Trails[id] = nil
+		end
+	end
+	if typeof(data.Settings) ~= "table" then
+		data.Settings = {}
+	end
+	for key, value in data.Settings do
+		if Config.Settings.Defaults[key] == nil or typeof(value) ~= "boolean" then
+			data.Settings[key] = nil
 		end
 	end
 	data.Umbrellas[S.DefaultUmbrella] = true
@@ -326,6 +340,16 @@ function DataService.ClaimDaily(player: Player): (number, number)
 	return coins, data.Streak
 end
 
+-- B21-1: save one on/off setting (unknown keys are ignored).
+function DataService.SetSetting(player: Player, key: string, value: boolean)
+	local data = dataOf(player)
+	if not data or Config.Settings.Defaults[key] == nil then
+		return
+	end
+	data.Settings[key] = value
+	publish(player)
+end
+
 -- B17-1: Sky Path reward, once per UTC day. Returns the coins paid (0 if already today).
 function DataService.ClaimObby(player: Player): number
 	local data = dataOf(player)
@@ -382,6 +406,22 @@ end
 
 function DataService.Start()
 	store = ProfileStore.New(Config.Data.StoreName, TEMPLATE)
+	local settingsRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SettingsRequest") :: RemoteEvent
+	local lastSet: { [Player]: number } = {}
+	settingsRemote.OnServerEvent:Connect(function(player: Player, key: any, value: any)
+		if typeof(key) ~= "string" or typeof(value) ~= "boolean" then
+			return
+		end
+		local now = os.clock()
+		if lastSet[player] and now - lastSet[player] < 0.2 then
+			return
+		end
+		lastSet[player] = now
+		DataService.SetSetting(player, key, value)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		lastSet[player] = nil
+	end)
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)

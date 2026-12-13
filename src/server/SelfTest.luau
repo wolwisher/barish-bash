@@ -59,6 +59,8 @@ local function run()
 		check(player.Name .. ": leaderstats", player:FindFirstChild("leaderstats") ~= nil)
 		check(player.Name .. ": level published", typeof(player:GetAttribute("Level")) == "number")
 		check(player.Name .. ": daily streak published", typeof(player:GetAttribute("Streak")) == "number")
+		check(player.Name .. ": quests published", typeof(player:GetAttribute("Quests")) == "string")
+		check(player.Name .. ": settings published", typeof(player:GetAttribute("Set_Rain")) == "boolean")
 		check(player.Name .. ": umbrella on character", player.Character ~= nil and player.Character:FindFirstChild("Umbrella") ~= nil)
 	end
 	if phase ~= "Round" then

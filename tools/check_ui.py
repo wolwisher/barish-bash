@@ -47,6 +47,9 @@ NEVER_TOGETHER = {
         ("Quests", "Effect"), ("Quests", "Tip"), ("Quests", "Spectate"),  # player-opened panel on top
         ("Summary", "Effect"), ("Summary", "Tip"), ("Summary", "Vote"), ("Summary", "Spectate"),  # Summary only in Results
         ("Summary", "Quests"),         # Summary.client closes the Quests panel when it opens
+        # Settings is a player-opened modal: Settings.client closes Quests and Shop when it opens
+        ("Settings", "Quests"), ("Settings", "Effect"), ("Settings", "Tip"), ("Settings", "Vote"),
+        ("Settings", "Summary"), ("Settings", "Spectate"), ("Settings", "Top"),
     ]
 }
 hud_path = os.path.join(root, "HUD.model.json")

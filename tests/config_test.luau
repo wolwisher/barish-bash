@@ -106,6 +106,13 @@ for key, sound in Config.Sounds do
 	check("sound " .. key .. " volume", sound.Volume > 0 and sound.Volume <= 1)
 end
 
+-- Settings
+orderMatches("Settings", Config.Settings.Order, Config.Settings.Defaults)
+check("at most 3 settings (3 rows)", #Config.Settings.Order <= 3)
+for _, key in Config.Settings.Order do
+	check("setting " .. key .. " has a label", typeof(Config.Settings.Labels[key]) == "string")
+end
+
 -- Shop
 orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)
 check("default umbrella is free", Config.Shop.Umbrellas[Config.Shop.DefaultUmbrella].Price == 0)

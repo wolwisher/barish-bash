@@ -1,0 +1,77 @@
+--!strict
+-- B21-1 settings panel. The gear button opens it; each row toggles a saved setting through SettingsRequest.
+-- Current values come from player attributes Set_<Name> (published by DataService).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local C = Config.Settings
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local hud = playerGui:WaitForChild("HUD")
+local panel = hud:WaitForChild("Settings") :: Frame
+local openButton = hud:WaitForChild("SettingsButton") :: TextButton
+local close = panel:WaitForChild("Close") :: TextButton
+local questsPanel = hud:WaitForChild("Quests") :: Frame
+local shopGui = playerGui:WaitForChild("Shop") :: ScreenGui
+local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SettingsRequest") :: RemoteEvent
+
+local function value(key: string): boolean
+	local v = player:GetAttribute("Set_" .. key)
+	if typeof(v) == "boolean" then
+		return v
+	end
+	return C.Defaults[key] ~= false
+end
+
+local function refresh()
+	for i = 1, 3 do
+		local row = panel:WaitForChild("Row" .. i) :: Frame
+		local key = C.Order[i]
+		row.Visible = key ~= nil
+		if key then
+			(row:WaitForChild("Name") :: TextLabel).Text = C.Labels[key] or key
+			local toggle = row:WaitForChild("Toggle") :: TextButton
+			local on = value(key)
+			toggle.Text = if on then "ON" else "OFF"
+			toggle.BackgroundColor3 = if on then Color3.fromRGB(115, 230, 140) else Color3.fromRGB(150, 155, 170)
+		end
+	end
+end
+
+for i = 1, 3 do
+	local row = panel:WaitForChild("Row" .. i) :: Frame
+	local toggle = row:WaitForChild("Toggle") :: TextButton
+	toggle.Activated:Connect(function()
+		local key = C.Order[i]
+		if key then
+			local on = not value(key)
+			player:SetAttribute("Set_" .. key, on) -- show it at once; the server saves and confirms
+			remote:FireServer(key, on)
+			refresh()
+		end
+	end)
+end
+
+openButton.Activated:Connect(function()
+	panel.Visible = not panel.Visible
+	if panel.Visible then
+		questsPanel.Visible = false
+		shopGui.Enabled = false
+		refresh()
+	end
+end)
+close.Activated:Connect(function()
+	panel.Visible = false
+end)
+shopGui:GetPropertyChangedSignal("Enabled"):Connect(function()
+	if shopGui.Enabled then
+		panel.Visible = false
+	end
+end)
+for _, key in C.Order do
+	player:GetAttributeChangedSignal("Set_" .. key):Connect(refresh)
+end
+refresh()

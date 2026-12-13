@@ -12,6 +12,7 @@ local panel = hud:WaitForChild("Quests") :: Frame
 local button = hud:WaitForChild("QuestsButton") :: TextButton
 local close = panel:WaitForChild("Close") :: TextButton
 local shopGui = playerGui:WaitForChild("Shop") :: ScreenGui
+local settingsPanel = hud:WaitForChild("Settings") :: Frame
 
 type Quest = { Text: string, Goal: number, Progress: number, Coins: number, Done: boolean }
 
@@ -53,6 +54,7 @@ button.Activated:Connect(function()
 	panel.Visible = not panel.Visible
 	if panel.Visible then
 		shopGui.Enabled = false
+		settingsPanel.Visible = false
 	end
 end)
 close.Activated:Connect(function()

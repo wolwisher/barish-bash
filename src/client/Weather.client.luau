@@ -46,7 +46,8 @@ local function applyWeather()
 	local cyclone = ReplicatedStorage:GetAttribute("Cyclone") == true
 	local storm = phase == "Round"
 	local windy = ReplicatedStorage:GetAttribute("Modifier") == "WindyDay"
-	rain.Rate = if storm then (if cyclone then 900 elseif windy then 700 else 500) else 60
+	local rainOn = player:GetAttribute("Set_Rain") ~= false -- B21-1 setting
+	rain.Rate = if not rainOn then 0 elseif storm then (if cyclone then 900 elseif windy then 700 else 500) else 60
 	local goal = if storm
 		then {
 			TintColor = if cyclone then Config.Cyclone.SkyTint else Color3.fromRGB(190, 200, 220),
@@ -59,6 +60,7 @@ end
 ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(applyWeather)
 ReplicatedStorage:GetAttributeChangedSignal("Cyclone"):Connect(applyWeather)
 ReplicatedStorage:GetAttributeChangedSignal("Modifier"):Connect(applyWeather)
+player:GetAttributeChangedSignal("Set_Rain"):Connect(applyWeather)
 applyWeather()
 
 RunService.RenderStepped:Connect(function()
@@ -97,7 +99,7 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: a
 	if kind == "Hazard" and a == "Gust" and typeof(b) == "Vector3" then
 		gustVelocity = b * (if typeof(d) == "number" then d else Config.Hazards.Gust.Speed)
 		gustUntil = os.clock() + (if typeof(c) == "number" then c else Config.Hazards.Gust.Seconds)
-	elseif kind == "Strike" then
+	elseif kind == "Strike" and player:GetAttribute("Set_Shake") ~= false then
 		flash.Brightness = 0.5
 		TweenService:Create(flash, TweenInfo.new(0.4), { Brightness = 0 }):Play()
 	end

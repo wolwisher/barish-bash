@@ -247,6 +247,13 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B21-1 player settings (saved). Each is on/off; published as player attributes Set_<Name>.
+Config.Settings = {
+	Order = { "Rain", "Sounds", "Shake" },
+	Defaults = { Rain = true, Sounds = true, Shake = true } :: { [string]: boolean },
+	Labels = { Rain = "Rain effects", Sounds = "Sounds", Shake = "Lightning flash" } :: { [string]: string },
+}
+
 -- B18-1 sounds. Paste audio asset ids (numbers) from the Creator Store; 0 = no sound. Played on each client.
 Config.Sounds = {
 	RainLoop = { Id = 0, Volume = 0.35 }, -- loops during a round

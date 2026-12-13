@@ -13,6 +13,10 @@ Config.Round = {
 	EndWhenOneLeft = true, -- only if the round started with 2+ players
 	DropHeight = 40, -- players are dropped this far above a random roof
 	LobbyName = "Lobby", -- Workspace.Town.Lobby (spawn platform)
+	-- B51-1 the last FinaleSeconds are the Final Downpour: heavier rain, hazards every FinaleGap seconds.
+	FinaleSeconds = 25,
+	FinaleMinGap = 4,
+	FinaleMaxGap = 7,
 }
 
 -- B3: flood. Water rises to each stage's Level at its Time (seconds into the round).

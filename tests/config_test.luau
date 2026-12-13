@@ -183,6 +183,11 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Finale (B51-1)
+local Rd = Config.Round
+check("finale is the end of the round", Rd.FinaleSeconds > 0 and Rd.FinaleSeconds < Rd.RoundSeconds / 3)
+check("finale gaps are quick but fair", Rd.FinaleMinGap >= 3 and Rd.FinaleMaxGap >= Rd.FinaleMinGap and Rd.FinaleMaxGap < Config.Hazards.MinGap)
+
 -- Causes (B50-1)
 for _, id in Config.Hazards.Order do
 	if id ~= "Gust" then -- gusts push, they never hurt

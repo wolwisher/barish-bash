@@ -70,7 +70,9 @@ local function refreshTop()
 	elseif phase == "Round" then
 		local cyclone = ReplicatedStorage:GetAttribute("Cyclone") == true
 		local mod = Config.Modifiers.Kinds[ReplicatedStorage:GetAttribute("Modifier") :: any]
-		phaseLabel.Text = (if cyclone then "CYCLONE " elseif mod then mod.DisplayName .. " " else "Storm ") .. clock(left) .. "  |  " .. num("Alive") .. " dry"
+		local finale = ReplicatedStorage:GetAttribute("Finale") == true -- B51-1
+		phaseLabel.Text = (if finale then "FINAL DOWNPOUR " elseif cyclone then "CYCLONE " elseif mod then mod.DisplayName .. " " else "Storm ")
+			.. clock(left) .. "  |  " .. num("Alive") .. " dry"
 		local info = string.format("Water %d", math.floor(num("WaterLevel")))
 		local heading = ReplicatedStorage:GetAttribute("NextWater") -- B37-1
 		if typeof(heading) == "number" then

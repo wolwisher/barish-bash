@@ -48,13 +48,15 @@ local function applyWeather()
 	local windy = ReplicatedStorage:GetAttribute("Modifier") == "WindyDay"
 	local rainOn = player:GetAttribute("Set_Rain") ~= false -- B21-1 setting
 	local clearing = phase == "Results" -- B33-1 the rain stops for the rainbow
+	local finale = storm and ReplicatedStorage:GetAttribute("Finale") == true -- B51-1
 	rain.Rate = if not rainOn or clearing then 0
+		elseif finale then 1100
 		elseif storm then (if cyclone then 900 elseif windy then 700 else 500)
 		else 60
 	local goal = if storm
 		then {
 			TintColor = if cyclone then Config.Cyclone.SkyTint else Color3.fromRGB(190, 200, 220),
-			Brightness = if cyclone then -0.12 else -0.06,
+			Brightness = if finale then -0.15 elseif cyclone then -0.12 else -0.06,
 			Saturation = -0.2,
 		}
 		elseif clearing then { TintColor = Color3.fromRGB(255, 245, 225), Brightness = 0.04, Saturation = 0.15 }
@@ -64,6 +66,7 @@ end
 ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(applyWeather)
 ReplicatedStorage:GetAttributeChangedSignal("Cyclone"):Connect(applyWeather)
 ReplicatedStorage:GetAttributeChangedSignal("Modifier"):Connect(applyWeather)
+ReplicatedStorage:GetAttributeChangedSignal("Finale"):Connect(applyWeather)
 player:GetAttributeChangedSignal("Set_Rain"):Connect(applyWeather)
 applyWeather()
 

@@ -398,9 +398,18 @@ function HazardService.Run(round: Round)
 		xpcall(RUN[name], function(err)
 			warn("[Hazard] " .. name .. " failed: " .. tostring(err) .. "\n" .. debug.traceback())
 		end, round)
-		local gap = rng:NextNumber(H.MinGap, H.MaxGap) * (if mod then mod.GapScale else 1)
+		local R = Config.Round
+		local function finale(): boolean
+			return ReplicatedStorage:GetAttribute("Finale") == true
+		end
+		local gap = if finale() then rng:NextNumber(R.FinaleMinGap, R.FinaleMaxGap)
+			else rng:NextNumber(H.MinGap, H.MaxGap) * (if mod then mod.GapScale else 1)
 		local until_ = os.clock() + gap
 		while round.active() and os.clock() < until_ do
+			-- B51-1 the Final Downpour cuts a long wait short
+			if finale() and until_ - os.clock() > R.FinaleMaxGap then
+				until_ = os.clock() + rng:NextNumber(R.FinaleMinGap, R.FinaleMaxGap)
+			end
 			task.wait(0.5)
 		end
 	end

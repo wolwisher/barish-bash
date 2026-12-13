@@ -78,6 +78,10 @@ Config.Round = {
 	EndWhenOneLeft = true, -- only if the round started with 2+ players
 	DropHeight = 40, -- players are dropped this far above a random roof
 	LobbyName = "Lobby", -- Workspace.Town.Lobby (spawn platform)
+	-- B51-1 the last FinaleSeconds are the Final Downpour: heavier rain, hazards every FinaleGap seconds.
+	FinaleSeconds = 25,
+	FinaleMinGap = 4,
+	FinaleMaxGap = 7,
 }
 
 -- B3: flood. Water rises to each stage's Level at its Time (seconds into the round).
@@ -2632,9 +2636,18 @@ function HazardService.Run(round: Round)
 		xpcall(RUN[name], function(err)
 			warn("[Hazard] " .. name .. " failed: " .. tostring(err) .. "\n" .. debug.traceback())
 		end, round)
-		local gap = rng:NextNumber(H.MinGap, H.MaxGap) * (if mod then mod.GapScale else 1)
+		local R = Config.Round
+		local function finale(): boolean
+			return ReplicatedStorage:GetAttribute("Finale") == true
+		end
+		local gap = if finale() then rng:NextNumber(R.FinaleMinGap, R.FinaleMaxGap)
+			else rng:NextNumber(H.MinGap, H.MaxGap) * (if mod then mod.GapScale else 1)
 		local until_ = os.clock() + gap
 		while round.active() and os.clock() < until_ do
+			-- B51-1 the Final Downpour cuts a long wait short
+			if finale() and until_ - os.clock() > R.FinaleMaxGap then
+				until_ = os.clock() + rng:NextNumber(R.FinaleMinGap, R.FinaleMaxGap)
+			end
 			task.wait(0.5)
 		end
 	end
@@ -4092,6 +4105,11 @@ local function playRound()
 	while true do
 		task.wait(F.TickSeconds)
 		local elapsed = os.clock() - started
+		-- B51-1 Final Downpour
+		if elapsed >= R.RoundSeconds - R.FinaleSeconds and ReplicatedStorage:GetAttribute("Finale") ~= true then
+			ReplicatedStorage:SetAttribute("Finale", true)
+			fireAll("Banner", "FINAL DOWNPOUR! Hold on!")
+		end
 		-- Warnings before each rise (B3-1).
 		local nextStage = Rules.NextStage(elapsed, stages)
 		if nextStage and not warned[nextStage] and stages[nextStage].Time - elapsed <= F.WarningSeconds then
@@ -4239,6 +4257,7 @@ local function results()
 	CelebrationService.Clear()
 	RescueService.Clear()
 	ReplicatedStorage:SetAttribute("Modifier", nil)
+	ReplicatedStorage:SetAttribute("Finale", nil)
 	Lighting.ClockTime = dayClockTime
 	PowerUpService.Clear()
 	-- Everyone back to the lobby.
@@ -33727,7 +33746,9 @@ local function refreshTop()
 	elseif phase == "Round" then
 		local cyclone = ReplicatedStorage:GetAttribute("Cyclone") == true
 		local mod = Config.Modifiers.Kinds[ReplicatedStorage:GetAttribute("Modifier") :: any]
-		phaseLabel.Text = (if cyclone then "CYCLONE " elseif mod then mod.DisplayName .. " " else "Storm ") .. clock(left) .. "  |  " .. num("Alive") .. " dry"
+		local finale = ReplicatedStorage:GetAttribute("Finale") == true -- B51-1
+		phaseLabel.Text = (if finale then "FINAL DOWNPOUR " elseif cyclone then "CYCLONE " elseif mod then mod.DisplayName .. " " else "Storm ")
+			.. clock(left) .. "  |  " .. num("Alive") .. " dry"
 		local info = string.format("Water %d", math.floor(num("WaterLevel")))
 		local heading = ReplicatedStorage:GetAttribute("NextWater") -- B37-1
 		if typeof(heading) == "number" then
@@ -34958,13 +34979,15 @@ local function applyWeather()
 	local windy = ReplicatedStorage:GetAttribute("Modifier") == "WindyDay"
 	local rainOn = player:GetAttribute("Set_Rain") ~= false -- B21-1 setting
 	local clearing = phase == "Results" -- B33-1 the rain stops for the rainbow
+	local finale = storm and ReplicatedStorage:GetAttribute("Finale") == true -- B51-1
 	rain.Rate = if not rainOn or clearing then 0
+		elseif finale then 1100
 		elseif storm then (if cyclone then 900 elseif windy then 700 else 500)
 		else 60
 	local goal = if storm
 		then {
 			TintColor = if cyclone then Config.Cyclone.SkyTint else Color3.fromRGB(190, 200, 220),
-			Brightness = if cyclone then -0.12 else -0.06,
+			Brightness = if finale then -0.15 elseif cyclone then -0.12 else -0.06,
 			Saturation = -0.2,
 		}
 		elseif clearing then { TintColor = Color3.fromRGB(255, 245, 225), Brightness = 0.04, Saturation = 0.15 }
@@ -34974,6 +34997,7 @@ end
 ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(applyWeather)
 ReplicatedStorage:GetAttributeChangedSignal("Cyclone"):Connect(applyWeather)
 ReplicatedStorage:GetAttributeChangedSignal("Modifier"):Connect(applyWeather)
+ReplicatedStorage:GetAttributeChangedSignal("Finale"):Connect(applyWeather)
 player:GetAttributeChangedSignal("Set_Rain"):Connect(applyWeather)
 applyWeather()
 

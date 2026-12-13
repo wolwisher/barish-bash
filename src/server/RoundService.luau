@@ -251,6 +251,11 @@ local function playRound()
 	while true do
 		task.wait(F.TickSeconds)
 		local elapsed = os.clock() - started
+		-- B51-1 Final Downpour
+		if elapsed >= R.RoundSeconds - R.FinaleSeconds and ReplicatedStorage:GetAttribute("Finale") ~= true then
+			ReplicatedStorage:SetAttribute("Finale", true)
+			fireAll("Banner", "FINAL DOWNPOUR! Hold on!")
+		end
 		-- Warnings before each rise (B3-1).
 		local nextStage = Rules.NextStage(elapsed, stages)
 		if nextStage and not warned[nextStage] and stages[nextStage].Time - elapsed <= F.WarningSeconds then
@@ -398,6 +403,7 @@ local function results()
 	CelebrationService.Clear()
 	RescueService.Clear()
 	ReplicatedStorage:SetAttribute("Modifier", nil)
+	ReplicatedStorage:SetAttribute("Finale", nil)
 	Lighting.ClockTime = dayClockTime
 	PowerUpService.Clear()
 	-- Everyone back to the lobby.

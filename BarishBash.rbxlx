@@ -254,6 +254,9 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B52-1 round highlights in the feed at the end of a round.
+Config.Highlights = { CloseCallHealth = 35 } -- a survivor this hurt or worse gets "Closest call"
+
 -- B50-1 what knocked you out: shown as the summary title and in the feed. A hazard hit counts if it was
 -- within RecentSeconds of going out; otherwise the flood (or a fall when your character is gone) gets the blame.
 export type Cause = { Title: string, Feed: string }
@@ -3732,6 +3735,7 @@ local events: RemoteEvent? = nil
 local prompts: { [Player]: ProximityPrompt } = {}
 local lastRescue: { [Player]: number } = {}
 local earned: { [Player]: number } = {}
+local rescues: { [Player]: number } = {} -- this round, for the B52-1 highlights
 
 export type Round = { active: () -> boolean, alive: () -> { Player }, waterLevel: () -> number }
 
@@ -3798,6 +3802,7 @@ local function addPrompt(swimmer: Player, root: BasePart, round: Round)
 			earned[rescuer] = got + coins
 			DataService.AddCoins(rescuer, coins, "Rescue")
 		end
+		rescues[rescuer] = (rescues[rescuer] or 0) + 1
 		QuestService.Add(rescuer, "Rescues", 1) -- quest progress + lifetime stat
 		BadgeAwardService.Award(rescuer, "Lifeguard") -- B48-1
 		if events then
@@ -3806,8 +3811,20 @@ local function addPrompt(swimmer: Player, root: BasePart, round: Round)
 	end)
 end
 
+-- B52-1 the player with the most rescues this round (and how many), or nil.
+function RescueService.TopRescuer(): (Player?, number)
+	local best, count = nil, 0
+	for player, n in rescues do
+		if n > count and player.Parent then
+			best, count = player, n
+		end
+	end
+	return best, count
+end
+
 function RescueService.Run(round: Round)
 	table.clear(earned)
+	table.clear(rescues)
 	while round.active() do
 		local level = round.waterLevel()
 		local alive = round.alive()
@@ -3842,6 +3859,7 @@ function RescueService.Start()
 		removePrompt(player)
 		lastRescue[player] = nil
 		earned[player] = nil
+		rescues[player] = nil
 	end)
 end
 
@@ -4238,6 +4256,35 @@ local function playRound()
 		end
 	end
 	CelebrationService.Celebrate(survivors, lastStanding) -- B33-1
+	-- B52-1 round highlights in the feed
+	local highlights: { string } = {}
+	if #survivors >= 2 then
+		local top, topY, close, closeHp = nil, -math.huge, nil, math.huge
+		for _, p in survivors do
+			local character = p.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if root and root:IsA("BasePart") and root.Position.Y > topY then
+				top, topY = p, root.Position.Y
+			end
+			if humanoid and humanoid.Health < closeHp then
+				close, closeHp = p, humanoid.Health
+			end
+		end
+		if top then
+			table.insert(highlights, "🏆 Highest perch: " .. top.DisplayName)
+		end
+		if close and closeHp < Config.Highlights.CloseCallHealth then
+			table.insert(highlights, "😅 Closest call: " .. close.DisplayName .. " (" .. math.ceil(closeHp) .. " health)")
+		end
+	end
+	local lifeguard, saves = RescueService.TopRescuer()
+	if lifeguard then
+		table.insert(highlights, "🛟 Lifeguard: " .. lifeguard.DisplayName .. " (" .. saves .. (if saves == 1 then " rescue)" else " rescues)"))
+	end
+	if #highlights > 0 then
+		fireAll("Highlights", table.concat(highlights, "\n"))
+	end
 	if #survivors == 0 then
 		fireAll("Banner", "The flood won this time!")
 	elseif lastStanding then
@@ -33198,6 +33245,11 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: a
 		push(tostring(a) .. " cheered for " .. tostring(b) .. "!", Color3.fromRGB(255, 200, 90))
 		if c == player.UserId and (tonumber(d) or 0) > 0 then
 			push("+" .. tostring(d) .. " coins from cheers", Color3.fromRGB(255, 225, 120))
+		end
+	elseif kind == "Highlights" and typeof(a) == "string" then -- B52-1 one feed line each, top line first
+		local list = string.split(a, "\n")
+		for i = #list, 1, -1 do
+			push(list[i], Color3.fromRGB(255, 230, 150))
 		end
 	elseif kind == "Rescue" then -- B45-1
 		push(tostring(a) .. " pulled " .. tostring(b) .. " out of the water!", Color3.fromRGB(130, 230, 255))

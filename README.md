@@ -73,6 +73,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B49-1** Whirlpool hazard: once the streets are flooded, a swirling vortex opens in the water. Swimmers within 16 studs are dragged around and in, and the dark eye hurts (25/s). Swim away, climb out, or ride a Paper Boat. Flash Flood rounds get more of them.
 - **B50-1** Knock-out causes: the banner, round summary and feed say what got you (struck by lightning, knocked out by hail, hit by a flying sign, pulled under, washed away, fell out of town), so players learn what to avoid.
 - **B51-1** Final Downpour: the last 25 seconds of every round bring the heaviest rain, a darker sky and a hazard every 4 to 7 seconds, so rounds end with a bang instead of a timer.
+- **B52-1** Round highlights: at the end of a round the feed calls out the highest perch, the closest call (a survivor on 35 health or less) and the round's top lifeguard.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

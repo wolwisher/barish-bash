@@ -183,6 +183,10 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Highlights (B52-1)
+check("closest call is a real scare", Config.Highlights.CloseCallHealth > 0 and Config.Highlights.CloseCallHealth < 100)
+check("feed fits the 3 highlight lines", Config.Cheer.FeedLines >= 3)
+
 -- Finale (B51-1)
 local Rd = Config.Round
 check("finale is the end of the round", Rd.FinaleSeconds > 0 and Rd.FinaleSeconds < Rd.RoundSeconds / 3)

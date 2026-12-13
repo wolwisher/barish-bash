@@ -384,6 +384,35 @@ local function playRound()
 		end
 	end
 	CelebrationService.Celebrate(survivors, lastStanding) -- B33-1
+	-- B52-1 round highlights in the feed
+	local highlights: { string } = {}
+	if #survivors >= 2 then
+		local top, topY, close, closeHp = nil, -math.huge, nil, math.huge
+		for _, p in survivors do
+			local character = p.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if root and root:IsA("BasePart") and root.Position.Y > topY then
+				top, topY = p, root.Position.Y
+			end
+			if humanoid and humanoid.Health < closeHp then
+				close, closeHp = p, humanoid.Health
+			end
+		end
+		if top then
+			table.insert(highlights, "🏆 Highest perch: " .. top.DisplayName)
+		end
+		if close and closeHp < Config.Highlights.CloseCallHealth then
+			table.insert(highlights, "😅 Closest call: " .. close.DisplayName .. " (" .. math.ceil(closeHp) .. " health)")
+		end
+	end
+	local lifeguard, saves = RescueService.TopRescuer()
+	if lifeguard then
+		table.insert(highlights, "🛟 Lifeguard: " .. lifeguard.DisplayName .. " (" .. saves .. (if saves == 1 then " rescue)" else " rescues)"))
+	end
+	if #highlights > 0 then
+		fireAll("Highlights", table.concat(highlights, "\n"))
+	end
 	if #survivors == 0 then
 		fireAll("Banner", "The flood won this time!")
 	elseif lastStanding then

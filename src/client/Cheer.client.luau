@@ -58,6 +58,11 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: a
 		if c == player.UserId and (tonumber(d) or 0) > 0 then
 			push("+" .. tostring(d) .. " coins from cheers", Color3.fromRGB(255, 225, 120))
 		end
+	elseif kind == "Highlights" and typeof(a) == "string" then -- B52-1 one feed line each, top line first
+		local list = string.split(a, "\n")
+		for i = #list, 1, -1 do
+			push(list[i], Color3.fromRGB(255, 230, 150))
+		end
 	elseif kind == "Rescue" then -- B45-1
 		push(tostring(a) .. " pulled " .. tostring(b) .. " out of the water!", Color3.fromRGB(130, 230, 255))
 		if c == player.UserId and (tonumber(d) or 0) > 0 then

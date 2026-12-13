@@ -20,6 +20,7 @@ local events: RemoteEvent? = nil
 local prompts: { [Player]: ProximityPrompt } = {}
 local lastRescue: { [Player]: number } = {}
 local earned: { [Player]: number } = {}
+local rescues: { [Player]: number } = {} -- this round, for the B52-1 highlights
 
 export type Round = { active: () -> boolean, alive: () -> { Player }, waterLevel: () -> number }
 
@@ -86,6 +87,7 @@ local function addPrompt(swimmer: Player, root: BasePart, round: Round)
 			earned[rescuer] = got + coins
 			DataService.AddCoins(rescuer, coins, "Rescue")
 		end
+		rescues[rescuer] = (rescues[rescuer] or 0) + 1
 		QuestService.Add(rescuer, "Rescues", 1) -- quest progress + lifetime stat
 		BadgeAwardService.Award(rescuer, "Lifeguard") -- B48-1
 		if events then
@@ -94,8 +96,20 @@ local function addPrompt(swimmer: Player, root: BasePart, round: Round)
 	end)
 end
 
+-- B52-1 the player with the most rescues this round (and how many), or nil.
+function RescueService.TopRescuer(): (Player?, number)
+	local best, count = nil, 0
+	for player, n in rescues do
+		if n > count and player.Parent then
+			best, count = player, n
+		end
+	end
+	return best, count
+end
+
 function RescueService.Run(round: Round)
 	table.clear(earned)
+	table.clear(rescues)
 	while round.active() do
 		local level = round.waterLevel()
 		local alive = round.alive()
@@ -130,6 +144,7 @@ function RescueService.Start()
 		removePrompt(player)
 		lastRescue[player] = nil
 		earned[player] = nil
+		rescues[player] = nil
 	end)
 end
 

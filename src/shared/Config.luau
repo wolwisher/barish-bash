@@ -189,6 +189,9 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B52-1 round highlights in the feed at the end of a round.
+Config.Highlights = { CloseCallHealth = 35 } -- a survivor this hurt or worse gets "Closest call"
+
 -- B50-1 what knocked you out: shown as the summary title and in the feed. A hazard hit counts if it was
 -- within RecentSeconds of going out; otherwise the flood (or a fall when your character is gone) gets the blame.
 export type Cause = { Title: string, Feed: string }

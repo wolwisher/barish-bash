@@ -14,6 +14,20 @@ Create each item in Creator Hub → your game → Monetization, then paste its i
 | `Products.CoinsSmall` | Developer product | 49 |
 | `Products.CoinsLarge` | Developer product | 249 |
 
+## Badges
+Create each badge in Creator Hub → your game → Badges (an icon is required), then paste its id into
+`Config.Badges`. A badge with id 0 is simply not awarded.
+
+| Config key | Name | Awarded for |
+|---|---|---|
+| `FirstRound` | First Drops | playing a round |
+| `FirstDry` | Still Dry | surviving a round |
+| `LastOneDry` | Last One Dry | last survivor with 2+ players |
+| `CycloneSurvivor` | Cyclone Survivor | surviving a cyclone round |
+| `NightOwl` | Night Owl | surviving a Night Storm |
+| `Level10` | Monsoon Veteran | reaching level 10 |
+| `Streak7` | Every Day It Rains | a 7-day login streak |
+
 ## Sounds
 Add rain, thunder and splash sounds from the Creator Store and put their ids in a script if you want audio
 (none are bundled, as only the owner can choose licensed audio).

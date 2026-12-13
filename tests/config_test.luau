@@ -89,6 +89,17 @@ end
 check("enough quests for a day", #Config.Quests.Pool >= Config.Quests.PerDay)
 check("quest panel has rows for a day", Config.Quests.PerDay <= 3)
 
+-- Badges
+local badgeIds = {}
+for key, badge in Config.Badges do
+	check("badge " .. key .. " has a name", #badge.Name > 0)
+	check("badge " .. key .. " id ok", badge.Id >= 0 and badge.Id == math.floor(badge.Id))
+	if badge.Id ~= 0 then
+		check("badge " .. key .. " id unique", not badgeIds[badge.Id])
+		badgeIds[badge.Id] = true
+	end
+end
+
 -- Shop
 orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)
 check("default umbrella is free", Config.Shop.Umbrellas[Config.Shop.DefaultUmbrella].Price == 0)

@@ -17,6 +17,7 @@ local DataService = require(script.Parent:WaitForChild("DataService"))
 local FloodService = require(script.Parent:WaitForChild("FloodService"))
 local MapService = require(script.Parent:WaitForChild("MapService"))
 local QuestService = require(script.Parent:WaitForChild("QuestService"))
+local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
 local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
 local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
@@ -263,6 +264,20 @@ local function playRound()
 			if survived then
 				QuestService.Add(player, "Survived", 1)
 			end
+			-- B16-1 badges
+			BadgeAwardService.Award(player, "FirstRound")
+			if survived then
+				BadgeAwardService.Award(player, "FirstDry")
+				if lastStanding then
+					BadgeAwardService.Award(player, "LastOneDry")
+				end
+				if cyclone then
+					BadgeAwardService.Award(player, "CycloneSurvivor")
+				end
+				if modifierId == "NightStorm" then
+					BadgeAwardService.Award(player, "NightOwl")
+				end
+			end
 			if survived then
 				LobbyService.AddSessionWin(player)
 				ProgressService.AddWin(player)
@@ -272,6 +287,9 @@ local function playRound()
 			local newLevel = DataService.AddXP(player, Rules.RoundXP(L.PerRound, L.PerStage, L.SurvivedBonus, stagesSurvived, survived))
 			if newLevel and events then
 				events:FireClient(player, "LevelUp", newLevel)
+			end
+			if DataService.GetLevel(player) >= 10 then
+				BadgeAwardService.Award(player, "Level10")
 			end
 			player:SetAttribute("InRound", nil)
 		end

@@ -241,6 +241,17 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B16-1 badges. Create each badge in Creator Hub and paste its id; badges with Id 0 are skipped.
+Config.Badges = {
+	FirstRound = { Id = 0, Name = "First Drops" }, -- play a round
+	FirstDry = { Id = 0, Name = "Still Dry" }, -- survive a round
+	LastOneDry = { Id = 0, Name = "Last One Dry" }, -- be the last survivor (2+ players)
+	CycloneSurvivor = { Id = 0, Name = "Cyclone Survivor" }, -- survive a cyclone round
+	NightOwl = { Id = 0, Name = "Night Owl" }, -- survive a Night Storm
+	Level10 = { Id = 0, Name = "Monsoon Veteran" }, -- reach level 10
+	Streak7 = { Id = 0, Name = "Every Day It Rains" }, -- 7-day login streak
+} :: { [string]: { Id: number, Name: string } }
+
 -- B13-1 map rotation: the maps live in ServerStorage.Maps (tools/gen_town.py). Players vote during the lobby.
 Config.Maps = {
 	Order = { "MonsoonTown", "OldBazaar", "Riverside" },

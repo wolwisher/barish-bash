@@ -2,7 +2,7 @@
 
 ## Status (2026-12-13)
 - Started on its own after Bo Kata! was finished (the owner asked for a new game once that one was done and tested).
-- Done: B1-1, B1-2, B2-1, B3-1, B3-2, B4-1, B4-2, B5-1, B5-2, B6-1, B7-1, B8-1, B9-1, B9-2, in-Studio self-test, monetization (2x Coins pass, coin packs; needs ids), B9-3, B10-1, B10-2, B11-1, B11-2, B12-1, B13-1 (3 maps + lobby vote), B14-1 (daily quests), B10-3 (Paper Boat), B15-1 (round modifiers).
+- Done: B1-1, B1-2, B2-1, B3-1, B3-2, B4-1, B4-2, B5-1, B5-2, B6-1, B7-1, B8-1, B9-1, B9-2, in-Studio self-test, monetization (2x Coins pass, coin packs; needs ids), B9-3, B10-1, B10-2, B11-1, B11-2, B12-1, B13-1 (3 maps + lobby vote), B14-1 (daily quests), B10-3 (Paper Boat), B15-1 (round modifiers), B16-1 (badges; need ids).
 - Next: sounds (need audio asset IDs from the owner), playtest tuning, a weekly global board.
 - Not tested in a live Studio session yet: built, type-checked, unit-tested and map-checked offline only.
 

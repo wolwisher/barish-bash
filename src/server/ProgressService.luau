@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Rules = require(Shared:WaitForChild("Rules"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
+local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"))
 
 local W = Config.WeeklyBoard
 
@@ -129,6 +130,9 @@ local function claimDaily(player: Player)
 	local coins, streak = DataService.ClaimDaily(player)
 	if coins > 0 and events then
 		events:FireClient(player, "Daily", coins, streak)
+	end
+	if streak >= 7 then
+		BadgeAwardService.Award(player, "Streak7")
 	end
 end
 

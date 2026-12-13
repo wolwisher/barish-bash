@@ -61,6 +61,52 @@ for j in range(ROWS):
                 kids.append(part(f"Crate{s+1}", (3, top, 3), (sx, top / 2, sz), [0.62, 0.45, 0.26], "WoodPlanks"))
         buildings.append({"name": f"House{idx:02d}" if not is_tower else f"Tower{idx:02d}", "className": "Model", "children": kids})
 
+# B10-2 rope bridges: planks between neighbouring roofs whose heights are close, so players can cross
+# without going down to the water. Each is a sloped plank with two thin rope rails.
+import math
+bridges = []
+grid = {}
+for k, b in enumerate(buildings):
+    i, j = k % COLS, k // COLS
+    size = b["children"][0]["properties"]["Size"]
+    pos = b["children"][0]["properties"]["Position"]
+    grid[(i, j)] = (pos[0], size[1] + 1, pos[2])  # x, roof top, z
+def plank(name, a, b, width, thick, color, material):
+    dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+    length = math.sqrt(dx * dx + dy * dy + dz * dz)
+    f = [dx / length, dy / length, dz / length]           # forward (the plank's -Z axis)
+    up = [0, 1, 0]
+    r = [f[1] * up[2] - f[2] * up[1], f[2] * up[0] - f[0] * up[2], f[0] * up[1] - f[1] * up[0]]  # right = f x up
+    rl = math.sqrt(sum(c * c for c in r)); r = [c / rl for c in r]
+    u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]]      # up = r x f
+    back = [-c for c in f]                                 # +Z axis points backwards
+    rot = [[r[0], u[0], back[0]], [r[1], u[1], back[1]], [r[2], u[2], back[2]]]
+    mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
+    return {"name": name, "className": "Part", "properties": {
+        "Anchored": True, "Size": v3(width, thick, length), "Color": color, "Material": material,
+        "TopSurface": "Smooth", "BottomSurface": "Smooth",
+        "CFrame": {"CFrame": {"position": v3(*mid), "orientation": [[round(c, 5) for c in row] for row in rot]}}}}
+edge = FOOT / 2 + 0.5
+n = 0
+for (i, j), (x, top, z) in sorted(grid.items()):
+    for di, dj in ((1, 0), (0, 1)):
+        other = grid.get((i + di, j + dj))
+        if not other or top < 12 or other[1] < 12 or abs(top - other[1]) > 8 or rng.random() > 0.5:
+            continue
+        ox, otop, oz = other
+        a = (x + di * edge, top, z + dj * edge)
+        b = (ox - di * edge, otop, oz - dj * edge)
+        n += 1
+        kids = [plank("Plank", a, b, 3, 0.5, [0.55, 0.4, 0.25], "WoodPlanks")]
+        side = (dj, 0, di)  # perpendicular to the bridge, horizontal
+        for k, sgn in (("RopeL", 1), ("RopeR", -1)):
+            ra = (a[0] + side[0] * 1.6 * sgn, a[1] + 2.2, a[2] + side[2] * 1.6 * sgn)
+            rb = (b[0] + side[0] * 1.6 * sgn, b[1] + 2.2, b[2] + side[2] * 1.6 * sgn)
+            rope = plank(k, ra, rb, 0.2, 0.2, [0.75, 0.65, 0.45], "Fabric")
+            rope["properties"]["CanCollide"] = False
+            kids.append(rope)
+        bridges.append({"name": f"Bridge{n:02d}", "className": "Model", "children": kids})
+
 half = COLS * pitch / 2 + 20
 walls = []
 for name, size, pos in (
@@ -79,6 +125,7 @@ lobby = {"name": "Lobby", "className": "Model", "children": [
     part("RailW", (1, 5, 44), (-22, LOBBY_Y + 3.5, 0), [0.9, 0.9, 0.95], extra={"Transparency": 0.5}),
     part("RailE", (1, 5, 44), (22, LOBBY_Y + 3.5, 0), [0.9, 0.9, 0.95], extra={"Transparency": 0.5}),
     part("Board", (20, 12, 1), (0, LOBBY_Y + 9, -21), [0.12, 0.12, 0.18]),
+    part("WeeklyBoard", (1, 12, 20), (21, LOBBY_Y + 9, 0), [0.1, 0.14, 0.22]),
 ]}
 
 town = {"className": "Folder", "children": [
@@ -86,10 +133,11 @@ town = {"className": "Folder", "children": [
     part("Streets", (COLS * pitch + STREET, 0.2, ROWS * pitch + STREET), (0, 0.1, 0), [0.3, 0.3, 0.34], "Asphalt"),
     {"name": "Houses", "className": "Folder", "children": buildings},
     {"name": "Walls", "className": "Folder", "children": walls},
+    {"name": "Bridges", "className": "Folder", "children": bridges},
     lobby,
 ]}
 out = os.path.join(os.path.dirname(__file__), "..", "src", "map", "Town.model.json")
 with open(out, "w") as f:
     json.dump(town, f, indent=1)
 tall = sum(1 for b in buildings if b["children"][0]["properties"]["Size"][1] >= 58)
-print(f"wrote {out}: {len(buildings)} buildings, {tall} at 58+ studs, half-size {half}")
+print(f"wrote {out}: {len(buildings)} buildings, {tall} at 58+ studs, {len(bridges)} bridges, half-size {half}")

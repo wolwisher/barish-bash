@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local ProfileStore = require(script.Parent:WaitForChild("Vendor"):WaitForChild("ProfileStore"))
+local Rules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Rules"))
 
 local S = Config.Shop
 
@@ -23,6 +24,10 @@ export type Data = {
 	Umbrella: string,
 	Trail: string,
 	PurchaseIds: { string },
+	Level: number,
+	XP: number,
+	DailyDay: number,
+	Streak: number,
 }
 
 local TEMPLATE: Data = {
@@ -35,6 +40,10 @@ local TEMPLATE: Data = {
 	Umbrella = S.DefaultUmbrella,
 	Trail = S.DefaultTrail,
 	PurchaseIds = {},
+	Level = 1,
+	XP = 0,
+	DailyDay = -1,
+	Streak = 0,
 }
 
 local store: any
@@ -56,6 +65,11 @@ local function publish(player: Player)
 	player:SetAttribute("Trails", HttpService:JSONEncode(data.Trails))
 	player:SetAttribute("Umbrella", data.Umbrella)
 	player:SetAttribute("Trail", data.Trail)
+	player:SetAttribute("Level", data.Level)
+	player:SetAttribute("XP", data.XP)
+	player:SetAttribute("XPToNext", Rules.XPToNext(data.Level, Config.Levels.BaseXP, Config.Levels.PerLevelXP))
+	player:SetAttribute("RoundsPlayed", data.RoundsPlayed)
+	player:SetAttribute("Streak", data.Streak)
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
 		local wins = stats:FindFirstChild("Wins")
@@ -70,6 +84,13 @@ local function publish(player: Player)
 end
 
 local function sanitize(data: Data)
+	if typeof(data.Level) ~= "number" or data.Level < 1 then
+		data.Level = 1
+	end
+	data.Level = math.min(math.floor(data.Level), Config.Levels.MaxLevel)
+	if typeof(data.XP) ~= "number" or data.XP < 0 then
+		data.XP = 0
+	end
 	if typeof(data.Coins) ~= "number" or data.Coins ~= data.Coins or data.Coins < 0 then
 		data.Coins = 0
 	end
@@ -204,6 +225,41 @@ function DataService.HandlePurchase(player: Player, purchaseId: string, grant: (
 		task.wait(0.5)
 	end
 	return saved()
+end
+
+function DataService.GetLevel(player: Player): number
+	local data = dataOf(player)
+	return if data then data.Level else 1
+end
+
+-- B11-2: add XP; returns the new level if the player levelled up.
+function DataService.AddXP(player: Player, amount: number): number?
+	local data = dataOf(player)
+	if not data or amount <= 0 then
+		return nil
+	end
+	local L = Config.Levels
+	local before = data.Level
+	data.Level, data.XP = Rules.AddXP(data.Level, data.XP, amount, L.BaseXP, L.PerLevelXP, L.MaxLevel)
+	publish(player)
+	return if data.Level > before then data.Level else nil
+end
+
+-- B11-1: pay today's login bonus once. Returns (coins, streak); coins = 0 if already paid today.
+function DataService.ClaimDaily(player: Player): (number, number)
+	local data = dataOf(player)
+	if not data then
+		return 0, 0
+	end
+	local D = Config.Daily
+	local today = Rules.UtcDay(os.time())
+	local streak, coins = Rules.DailyBonus(data.DailyDay, today, data.Streak, D.Base, D.PerDay, D.MaxDays)
+	if coins > 0 then
+		data.DailyDay = today
+		data.Streak = streak
+		DataService.AddCoins(player, coins, "Daily")
+	end
+	return coins, data.Streak
 end
 
 local function addLeaderstats(player: Player)

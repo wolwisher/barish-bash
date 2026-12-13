@@ -30,11 +30,18 @@ local function run()
 	check("lobby with spawn", lobby ~= nil and lobby:FindFirstChild("Spawn") ~= nil)
 	local board = lobby and lobby:FindFirstChild("Board")
 	check("lobby board built", board ~= nil and board:FindFirstChild("Leaders") ~= nil)
+	local weekly = lobby and lobby:FindFirstChild("WeeklyBoard")
+	check("weekly board built", weekly ~= nil and weekly:FindFirstChild("Weekly") ~= nil)
+	local bridges = town and town:FindFirstChild("Bridges")
+	check("rope bridges present", bridges ~= nil and #bridges:GetChildren() > 0)
+	check("power-up folder", workspace:FindFirstChild("PowerUps") ~= nil)
 	local phase = ReplicatedStorage:GetAttribute("Phase")
 	check("round loop running", phase == "Lobby" or phase == "Round" or phase == "Results", tostring(phase))
 	for _, player in Players:GetPlayers() do
 		check(player.Name .. ": data loaded", player:GetAttribute("DataLoaded") == true)
 		check(player.Name .. ": leaderstats", player:FindFirstChild("leaderstats") ~= nil)
+		check(player.Name .. ": level published", typeof(player:GetAttribute("Level")) == "number")
+		check(player.Name .. ": daily streak published", typeof(player:GetAttribute("Streak")) == "number")
 		check(player.Name .. ": umbrella on character", player.Character ~= nil and player.Character:FindFirstChild("Umbrella") ~= nil)
 	end
 	if phase ~= "Round" then

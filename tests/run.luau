@@ -92,6 +92,33 @@ end
 
 check("in radius", Rules.InRadius(3, 4, 5) and not Rules.InRadius(4, 4, 5))
 
+do
+	local s, c = Rules.DailyBonus(-1, 100, 0, 25, 10, 7)
+	check("daily first ever", s == 1 and c == 25)
+	s, c = Rules.DailyBonus(100, 100, 1, 25, 10, 7)
+	check("daily same day pays nothing", s == 1 and c == 0)
+	s, c = Rules.DailyBonus(100, 101, 1, 25, 10, 7)
+	check("daily streak 2", s == 2 and c == 35)
+	s, c = Rules.DailyBonus(101, 102, 9, 25, 10, 7)
+	check("daily streak capped", s == 10 and c == 85)
+	s, c = Rules.DailyBonus(98, 101, 5, 25, 10, 7)
+	check("daily missed day resets", s == 1 and c == 25)
+	check("utc day", Rules.UtcDay(86399) == 0 and Rules.UtcDay(86400) == 1)
+	check("week starts monday", Rules.WeekId(1797206400) == Rules.WeekId(1797206399) + 1)
+	check("week ends", Rules.WeekEnds(1797206400 + 10) == 1797206400 + 7 * 86400)
+end
+
+do
+	check("xp to next", Rules.XPToNext(1, 100, 50) == 100 and Rules.XPToNext(3, 100, 50) == 200)
+	local l, x = Rules.AddXP(1, 0, 90, 100, 50, 30)
+	check("xp below level", l == 1 and x == 90)
+	l, x = Rules.AddXP(1, 90, 170, 100, 50, 30)
+	check("xp two levels", l == 3 and x == 10)
+	l, x = Rules.AddXP(29, 0, 99999, 100, 50, 30)
+	check("xp max level", l == 30 and x == 0)
+	check("round xp", Rules.RoundXP(10, 5, 20, 6, true) == 60 and Rules.RoundXP(10, 5, 20, 2, false) == 20)
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("tests failed")

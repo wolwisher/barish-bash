@@ -123,6 +123,17 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 		showBanner(HAZARD_TEXT[a] or tostring(a), Color3.fromRGB(255, 160, 90))
 	elseif kind == "Eliminated" and a == player.UserId then
 		showBanner("Washed away! Watch the rest from above.", Color3.fromRGB(150, 200, 255))
+	elseif kind == "Daily" then
+		showBanner("Daily bonus! +" .. tostring(a) .. " coins (day " .. tostring(b) .. " streak)", Color3.fromRGB(255, 200, 80))
+	elseif kind == "LevelUp" then
+		showBanner("Level " .. tostring(a) .. "!", Color3.fromRGB(120, 210, 255))
+	elseif kind == "PowerUp" then
+		local def = Config.PowerUps.Kinds[a]
+		if def then
+			showBanner(def.DisplayName .. "!", def.Color)
+		end
+	elseif kind == "Blocked" then
+		showBanner("Your raincoat blocked the hit!", Color3.fromRGB(255, 220, 40))
 	elseif kind == "Result" then
 		local coins = tonumber(a) or 0
 		if c then
@@ -141,6 +152,42 @@ local function refreshCoins()
 end
 player:GetAttributeChangedSignal("Coins"):Connect(refreshCoins)
 refreshCoins()
+
+--------------------------------------------------------------------------------
+-- Level bar (B11-2) and the active power-up (B10-1)
+--------------------------------------------------------------------------------
+
+local levelFrame = hud:WaitForChild("Level") :: Frame
+local levelLabel = levelFrame:WaitForChild("Label") :: TextLabel
+local levelFill = levelFrame:WaitForChild("Bar"):WaitForChild("Fill") :: Frame
+local effectLabel = hud:WaitForChild("Effect") :: TextLabel
+
+local function refreshLevel()
+	local level = tonumber(player:GetAttribute("Level")) or 1
+	local xp = tonumber(player:GetAttribute("XP")) or 0
+	local need = math.max(1, tonumber(player:GetAttribute("XPToNext")) or 1)
+	levelLabel.Text = "Lv " .. level
+	levelFill.Size = UDim2.fromScale(math.clamp(xp / need, 0, 1), 1)
+end
+for _, name in { "Level", "XP", "XPToNext" } do
+	player:GetAttributeChangedSignal(name):Connect(refreshLevel)
+end
+refreshLevel()
+
+task.spawn(function()
+	while true do
+		local kind = player:GetAttribute("PowerUp")
+		local def = if typeof(kind) == "string" then Config.PowerUps.Kinds[kind] else nil
+		local ends = tonumber(player:GetAttribute("PowerUpEnds"))
+		if def and ends then
+			effectLabel.Text = string.format("%s  %ds", def.DisplayName, math.max(0, math.ceil(ends - workspace:GetServerTimeNow())))
+			effectLabel.TextColor3 = def.Color
+		else
+			effectLabel.Text = ""
+		end
+		task.wait(0.25)
+	end
+end)
 
 --------------------------------------------------------------------------------
 -- Glide toggle (Glide.client reads the local GlideOn attribute)
@@ -194,7 +241,7 @@ local function rebuildShop()
 		;(row:WaitForChild("Detail") :: TextLabel).Text = detail
 		local action = row:WaitForChild("Action") :: TextButton
 		local enabled = not equipped and (have or coins >= price)
-		action.Text = if equipped then "EQUIPPED" elseif have then "EQUIP" else price .. " coins"
+		action.Text = if equipped then "EQUIPPED" elseif have then "EQUIP" elseif price == math.huge then "LOCKED" else price .. " coins"
 		action.AutoButtonColor = enabled
 		action.BackgroundColor3 = if enabled then Color3.fromRGB(255, 196, 0) else Color3.fromRGB(120, 125, 140)
 		action.Activated:Connect(function()
@@ -211,10 +258,14 @@ local function rebuildShop()
 	end
 	local S = Config.Shop
 	local umbrellas, trails = owned("Umbrellas"), owned("Trails")
+	local myLevel = tonumber(player:GetAttribute("Level")) or 1
 	for _, id in S.UmbrellaOrder do
 		local u = S.Umbrellas[id]
-		add("Umbrella", id, u.DisplayName, string.format("Umbrella | glide fall speed %d", u.FallSpeed), u.Color, u.Price,
-			umbrellas[id] == true, player:GetAttribute("Umbrella") == id)
+		local needLevel = u.Level or 1
+		local locked = myLevel < needLevel and umbrellas[id] ~= true
+		add("Umbrella", id, u.DisplayName,
+			string.format("Umbrella | glide fall speed %d", u.FallSpeed) .. (if locked then " | unlocks at Lv " .. needLevel else ""),
+			u.Color, if locked then math.huge else u.Price, umbrellas[id] == true, player:GetAttribute("Umbrella") == id)
 	end
 	for _, id in S.TrailOrder do
 		local t = S.Trails[id]
@@ -270,6 +321,6 @@ end)
 close.Activated:Connect(function()
 	shopGui.Enabled = false
 end)
-for _, name in { "Coins", "Umbrellas", "Trails", "Umbrella", "Trail", "Pass_DoubleCoins" } do
+for _, name in { "Coins", "Umbrellas", "Trails", "Umbrella", "Trail", "Pass_DoubleCoins", "Level" } do
 	player:GetAttributeChangedSignal(name):Connect(rebuildShop)
 end

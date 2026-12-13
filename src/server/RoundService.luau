@@ -16,6 +16,8 @@ local DataService = require(script.Parent:WaitForChild("DataService"))
 local FloodService = require(script.Parent:WaitForChild("FloodService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
 local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
+local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
+local ProgressService = require(script.Parent:WaitForChild("ProgressService"))
 
 local R, F = Config.Round, Config.Flood
 
@@ -154,6 +156,12 @@ local function playRound()
 	setPhase("Round", R.RoundSeconds)
 	FloodService.Begin(stages)
 	fireAll("Banner", if cyclone then "CYCLONE ROUND! Water rises faster. Double coins!" else "The monsoon is here! Stay dry!")
+	task.spawn(PowerUpService.Run, {
+		active = function()
+			return roundActive
+		end,
+		waterLevel = FloodService.Level,
+	})
 	task.spawn(HazardService.Run, {
 		active = function()
 			return roundActive
@@ -213,6 +221,13 @@ local function playRound()
 			DataService.RecordRound(player, survived, survived)
 			if survived then
 				LobbyService.AddSessionWin(player)
+				ProgressService.AddWin(player)
+			end
+			-- B11-2 XP and levels.
+			local L = Config.Levels
+			local newLevel = DataService.AddXP(player, Rules.RoundXP(L.PerRound, L.PerStage, L.SurvivedBonus, stagesSurvived, survived))
+			if newLevel and events then
+				events:FireClient(player, "LevelUp", newLevel)
 			end
 			if events then
 				events:FireClient(player, "Result", coins, survived, survived and lastStanding)
@@ -234,6 +249,7 @@ local function results()
 	task.wait(R.ResultsSeconds)
 	FloodService.Drain()
 	HazardService.Clear()
+	PowerUpService.Clear()
 	-- Everyone back to the lobby.
 	for player in entries do
 		if player.Parent then

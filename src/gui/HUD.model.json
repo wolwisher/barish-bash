@@ -431,6 +431,317 @@
    ]
   },
   {
+   "name": "Level",
+   "className": "Frame",
+   "properties": {
+    "AnchorPoint": {
+     "Vector2": [
+      0,
+      0
+     ]
+    },
+    "Position": {
+     "UDim2": [
+      [
+       0,
+       12
+      ],
+      [
+       0,
+       168
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       150
+      ],
+      [
+       0,
+       26
+      ]
+     ]
+    },
+    "Visible": true,
+    "BackgroundColor3": [
+     0.08,
+     0.1,
+     0.16
+    ],
+    "BackgroundTransparency": 0.25
+   },
+   "children": [
+    {
+     "name": "Corner",
+     "className": "UICorner",
+     "properties": {
+      "CornerRadius": {
+       "UDim": [
+        0,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "name": "Label",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         6
+        ],
+        [
+         0,
+         3
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         0,
+         44
+        ],
+        [
+         0,
+         20
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamBlack",
+      "Text": "Lv 1",
+      "TextScaled": true,
+      "TextXAlignment": "Left",
+      "TextColor3": [
+       1,
+       0.9,
+       0.4
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Bar",
+     "className": "Frame",
+     "properties": {
+      "AnchorPoint": {
+       "Vector2": [
+        0,
+        0
+       ]
+      },
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         52
+        ],
+        [
+         0.5,
+         -5
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         -60
+        ],
+        [
+         0,
+         10
+        ]
+       ]
+      },
+      "Visible": true,
+      "BackgroundColor3": [
+       0.05,
+       0.05,
+       0.08
+      ],
+      "BackgroundTransparency": 0
+     },
+     "children": [
+      {
+       "name": "Corner",
+       "className": "UICorner",
+       "properties": {
+        "CornerRadius": {
+         "UDim": [
+          0,
+          10
+         ]
+        }
+       }
+      },
+      {
+       "name": "Fill",
+       "className": "Frame",
+       "properties": {
+        "AnchorPoint": {
+         "Vector2": [
+          0,
+          0
+         ]
+        },
+        "Position": {
+         "UDim2": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           0
+          ]
+         ]
+        },
+        "Size": {
+         "UDim2": [
+          [
+           0,
+           0
+          ],
+          [
+           1,
+           0
+          ]
+         ]
+        },
+        "Visible": true,
+        "BackgroundColor3": [
+         0.4,
+         0.85,
+         1
+        ],
+        "BackgroundTransparency": 0
+       },
+       "children": [
+        {
+         "name": "Corner",
+         "className": "UICorner",
+         "properties": {
+          "CornerRadius": {
+           "UDim": [
+            0,
+            10
+           ]
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Effect",
+   "className": "TextLabel",
+   "properties": {
+    "Position": {
+     "UDim2": [
+      [
+       0.5,
+       0
+      ],
+      [
+       0,
+       72
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       280
+      ],
+      [
+       0,
+       28
+      ]
+     ]
+    },
+    "BackgroundTransparency": 1,
+    "Font": "GothamBold",
+    "Text": "",
+    "TextScaled": true,
+    "TextXAlignment": "Center",
+    "TextColor3": [
+     0.6,
+     1,
+     0.7
+    ],
+    "TextStrokeTransparency": 0.5,
+    "AnchorPoint": {
+     "Vector2": [
+      0.5,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "name": "Tip",
+   "className": "TextLabel",
+   "properties": {
+    "Position": {
+     "UDim2": [
+      [
+       0.5,
+       0
+      ],
+      [
+       1,
+       -84
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       420
+      ],
+      [
+       0,
+       30
+      ]
+     ]
+    },
+    "BackgroundTransparency": 0.4,
+    "Font": "GothamMedium",
+    "Text": "",
+    "TextScaled": true,
+    "TextXAlignment": "Center",
+    "TextColor3": [
+     1,
+     1,
+     1
+    ],
+    "TextStrokeTransparency": 0.5,
+    "AnchorPoint": {
+     "Vector2": [
+      0.5,
+      1
+     ]
+    },
+    "BackgroundColor3": [
+     0.05,
+     0.07,
+     0.12
+    ]
+   }
+  },
+  {
    "name": "Spectate",
    "className": "Frame",
    "properties": {

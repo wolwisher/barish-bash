@@ -29,6 +29,12 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B7-1 | Shop | As a player, I want umbrellas that let me glide and trails to show off | Shop with coin prices; equip; glide slows falling | MVP |
 | B8-1 | UI | As a phone player, I want big, clear buttons | All buttons ≥ 44 px on a 667×375 screen | MVP |
 | B9-1 | Events | As a player, I want a rare Cyclone round with faster water and double coins | 1 in 6 rounds; announced at start | v1.1 |
+| B9-3 | Social | As a competitor, I want a weekly global board of wins | OrderedDataStore per week, board in the lobby | v1.1 |
+| B10-1 | Power-ups | As a player, I want power-ups on roofs (Speed Chai, Spring Chappals, Raincoat) | Spawn on dry roofs; touch to use; Raincoat blocks one hazard hit | v1.1 |
+| B10-2 | Town | As a player, I want rope bridges between nearby roofs | Generated planks with rope rails between close roofs | v1.1 |
+| B11-1 | Retention | As a player, I want a daily login bonus that grows with my streak | Paid once per UTC day; streak up to 7 days | v1.1 |
+| B11-2 | Progression | As a player, I want levels so I see progress and unlock better umbrellas | XP each round; Lotus at Lv 3, Peacock at Lv 6 | v1.1 |
+| B12-1 | Onboarding | As a new player, I want tips during my first rounds | Tips for the first 3 rounds | v1.1 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 
 ## Server authority

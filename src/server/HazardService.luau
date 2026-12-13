@@ -4,11 +4,13 @@
 -- Clients get ("Hazard", name, ...) on RoundEvents for banners and sounds.
 
 local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Rules = require(Shared:WaitForChild("Rules"))
+local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
 
 local H = Config.Hazards
 
@@ -119,7 +121,7 @@ local function lightning(round: Round)
 			if root and humanoid then
 				local d = root.Position - t
 				if Rules.InRadius(d.X, d.Z, L.Radius) and math.abs(d.Y) < 14 then
-					humanoid:TakeDamage(L.Damage)
+					PowerUpService.HazardDamage(player, humanoid, L.Damage)
 				end
 			end
 		end
@@ -159,9 +161,10 @@ local function hail(round: Round)
 		stone.Touched:Connect(function(other: BasePart)
 			local model = other:FindFirstAncestorOfClass("Model")
 			local humanoid = model and model:FindFirstChildOfClass("Humanoid")
-			if humanoid and not hit[humanoid] and stone.AssemblyLinearVelocity.Magnitude > 20 then
+			local victim = model and Players:GetPlayerFromCharacter(model)
+			if humanoid and victim and not hit[humanoid] and stone.AssemblyLinearVelocity.Magnitude > 20 then
 				hit[humanoid] = true
-				humanoid:TakeDamage(A.Damage)
+				PowerUpService.HazardDamage(victim, humanoid, A.Damage)
 			end
 		end)
 		Debris:AddItem(stone, 5)

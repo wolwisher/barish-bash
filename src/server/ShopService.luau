@@ -43,6 +43,10 @@ local function onRequest(player: Player, action: unknown, kind: unknown, id: unk
 		if DataService.Owns(player, k, itemId) then
 			return { ok = false, message = "You already have it" }
 		end
+		local needLevel = (item :: any).Level
+		if typeof(needLevel) == "number" and DataService.GetLevel(player) < needLevel then
+			return { ok = false, message = "Reach level " .. needLevel .. " to unlock this" }
+		end
 		if not DataService.TrySpend(player, item.Price) then
 			return { ok = false, message = "Not enough coins" }
 		end

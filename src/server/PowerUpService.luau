@@ -1,0 +1,183 @@
+--!strict
+-- B10-1 power-ups. During a round they appear on dry roofs; touching one gives an effect for a few seconds:
+--   Speed Chai (faster walking), Spring Chappals (higher jumps), Raincoat (blocks the next lightning/hail hit).
+-- Effects are set on the server (Humanoid properties replicate). Player attributes PowerUp / PowerUpEnds
+-- tell the HUD what is active; Raincoat sets Shield = true until used or expired.
+
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local Rules = require(Shared:WaitForChild("Rules"))
+
+local P = Config.PowerUps
+
+local PowerUpService = {}
+
+local rng = Random.new()
+local folder: Folder? = nil
+local events: RemoteEvent? = nil
+local tokens: { [Player]: number } = {}
+local defaults: { [Humanoid]: { walk: number, jump: number } } = {}
+
+local function clearEffect(player: Player, humanoid: Humanoid?)
+	if humanoid and defaults[humanoid] then
+		humanoid.WalkSpeed = defaults[humanoid].walk
+		humanoid.JumpHeight = defaults[humanoid].jump
+		defaults[humanoid] = nil
+	end
+	if player.Parent then
+		player:SetAttribute("PowerUp", nil)
+		player:SetAttribute("PowerUpEnds", nil)
+		player:SetAttribute("Shield", nil)
+	end
+end
+
+local function apply(player: Player, kind: string)
+	local def = P.Kinds[kind]
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not def or not humanoid then
+		return
+	end
+	clearEffect(player, humanoid) -- one power-up at a time; a new one replaces the old
+	defaults[humanoid] = { walk = humanoid.WalkSpeed, jump = humanoid.JumpHeight }
+	if def.WalkSpeed then
+		humanoid.WalkSpeed = def.WalkSpeed
+	end
+	if def.JumpHeight then
+		humanoid.UseJumpPower = false
+		humanoid.JumpHeight = def.JumpHeight
+	end
+	if kind == "Raincoat" then
+		player:SetAttribute("Shield", true)
+	end
+	player:SetAttribute("PowerUp", kind)
+	player:SetAttribute("PowerUpEnds", workspace:GetServerTimeNow() + def.Seconds)
+	tokens[player] = (tokens[player] or 0) + 1
+	local token = tokens[player]
+	task.delay(def.Seconds, function()
+		if tokens[player] == token then
+			clearEffect(player, humanoid)
+		end
+	end)
+	if events then
+		events:FireClient(player, "PowerUp", kind)
+	end
+end
+
+-- Hazards call this instead of TakeDamage, so a Raincoat can block the hit.
+function PowerUpService.HazardDamage(player: Player, humanoid: Humanoid, amount: number)
+	if player:GetAttribute("Shield") == true then
+		player:SetAttribute("Shield", nil)
+		if player:GetAttribute("PowerUp") == "Raincoat" then
+			player:SetAttribute("PowerUp", nil)
+			player:SetAttribute("PowerUpEnds", nil)
+		end
+		if events then
+			events:FireClient(player, "Blocked")
+		end
+		return
+	end
+	humanoid:TakeDamage(amount)
+end
+
+local function spawnOne(waterLevel: number)
+	local f = folder
+	if not f or #f:GetChildren() >= P.MaxActive then
+		return
+	end
+	local dry = {}
+	for _, roof in CollectionService:GetTagged("Roof") do
+		if roof:IsA("BasePart") and roof.Position.Y + roof.Size.Y / 2 > waterLevel + P.MinHeightAboveWater then
+			table.insert(dry, roof)
+		end
+	end
+	if #dry == 0 then
+		return
+	end
+	local roof = dry[rng:NextInteger(1, #dry)] :: BasePart
+	local kind = Rules.WeightedPick(P.Weights, P.Order, rng:NextNumber())
+	local def = P.Kinds[kind]
+	local spread = roof.Size.X / 2 - 3
+	local pickup = Instance.new("Part")
+	pickup.Name = kind
+	pickup.Shape = Enum.PartType.Ball
+	pickup.Size = Vector3.new(2.4, 2.4, 2.4)
+	pickup.Anchored = true
+	pickup.CanCollide = false
+	pickup.Material = Enum.Material.Neon
+	pickup.Color = def.Color
+	pickup.Position = roof.Position + Vector3.new(rng:NextNumber(-spread, spread), roof.Size.Y / 2 + 2.5, rng:NextNumber(-spread, spread))
+	local sparkles = Instance.new("Sparkles")
+	sparkles.SparkleColor = def.Color
+	sparkles.Parent = pickup
+	local sign = Instance.new("BillboardGui")
+	sign.Size = UDim2.fromOffset(150, 30)
+	sign.StudsOffset = Vector3.new(0, 2.5, 0)
+	sign.MaxDistance = 90
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBlack
+	label.TextScaled = true
+	label.TextColor3 = def.Color
+	label.TextStrokeTransparency = 0.3
+	label.Text = def.DisplayName
+	label.Parent = sign
+	sign.Parent = pickup
+	local claimed = false
+	pickup.Touched:Connect(function(other: BasePart)
+		if claimed then
+			return
+		end
+		local model = other:FindFirstAncestorOfClass("Model")
+		local player = model and Players:GetPlayerFromCharacter(model)
+		if player and player:GetAttribute("InRound") == true then
+			claimed = true
+			pickup:Destroy()
+			apply(player, kind)
+		end
+	end)
+	pickup.Parent = f
+	Debris:AddItem(pickup, P.Lifetime)
+end
+
+export type Round = { active: () -> boolean, waterLevel: () -> number }
+
+function PowerUpService.Run(round: Round)
+	task.wait(P.FirstAfter)
+	while round.active() do
+		spawnOne(round.waterLevel())
+		local untilTime = os.clock() + P.SpawnEvery
+		while round.active() and os.clock() < untilTime do
+			task.wait(0.5)
+		end
+	end
+end
+
+function PowerUpService.Clear()
+	if folder then
+		folder:ClearAllChildren()
+	end
+	for _, player in Players:GetPlayers() do
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		tokens[player] = (tokens[player] or 0) + 1
+		clearEffect(player, humanoid)
+	end
+end
+
+function PowerUpService.Start()
+	events = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RoundEvents") :: RemoteEvent
+	local f = Instance.new("Folder")
+	f.Name = "PowerUps"
+	f.Parent = workspace
+	folder = f
+	Players.PlayerRemoving:Connect(function(player)
+		tokens[player] = nil
+	end)
+end
+
+return PowerUpService

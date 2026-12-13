@@ -92,6 +92,55 @@ Config.Monetization = {
 	SaveWaitSeconds = 10,
 }
 
+-- B10-1: power-ups that appear on dry roofs during a round. Touch one to use it.
+Config.PowerUps = {
+	SpawnEvery = 12,
+	MaxActive = 4,
+	FirstAfter = 8,
+	MinHeightAboveWater = 4, -- only on roofs at least this far above the water
+	Lifetime = 30, -- unclaimed power-ups fade after this
+	Weights = { SpeedChai = 40, SpringChappals = 35, Raincoat = 25 } :: { [string]: number },
+	Order = { "SpeedChai", "SpringChappals", "Raincoat" },
+	Kinds = {
+		SpeedChai = { DisplayName = "Speed Chai", Seconds = 10, Color = Color3.fromRGB(200, 120, 60), WalkSpeed = 26 },
+		SpringChappals = { DisplayName = "Spring Chappals", Seconds = 10, Color = Color3.fromRGB(90, 200, 120), JumpHeight = 13 },
+		Raincoat = { DisplayName = "Raincoat", Seconds = 40, Color = Color3.fromRGB(255, 220, 40) }, -- blocks one lightning or hail hit
+	} :: { [string]: { DisplayName: string, Seconds: number, Color: Color3, WalkSpeed: number?, JumpHeight: number? } },
+}
+
+-- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
+Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+
+-- B11-2: levels from XP earned each round.
+Config.Levels = {
+	BaseXP = 100,
+	PerLevelXP = 50,
+	MaxLevel = 50,
+	PerRound = 10,
+	PerStage = 5,
+	SurvivedBonus = 20,
+}
+
+-- B12-1: tips for new players (shown in their first rounds).
+Config.Tips = {
+	ForRounds = 3,
+	Lines = {
+		"Water rises in stages. Climb ladders and crates to higher roofs!",
+		"Red circle on the ground? Lightning is coming. Move!",
+		"Glowing pickups are power-ups. Grab them!",
+		"Falling? Your umbrella lets you glide down slowly.",
+	},
+	EverySeconds = 9,
+}
+
+-- B9-3: weekly global board of wins (OrderedDataStore, resets Monday 00:00 UTC).
+Config.WeeklyBoard = {
+	StoreName = "BarishBashWeeklyWins_v1",
+	FlushSeconds = 60,
+	RefreshSeconds = 120,
+	Rows = 8,
+}
+
 -- B6: data
 Config.Data = {
 	StoreName = "BarishBashData_v1",
@@ -105,9 +154,9 @@ Config.Shop = {
 	Umbrellas = {
 		Plain = { DisplayName = "Plain Umbrella", Price = 0, Color = Color3.fromRGB(40, 40, 50), FallSpeed = 18 },
 		Sunflower = { DisplayName = "Sunflower", Price = 150, Color = Color3.fromRGB(255, 200, 40), FallSpeed = 14 },
-		Lotus = { DisplayName = "Lotus", Price = 400, Color = Color3.fromRGB(255, 120, 180), FallSpeed = 11 },
-		Peacock = { DisplayName = "Peacock", Price = 900, Color = Color3.fromRGB(20, 140, 150), FallSpeed = 8 },
-	} :: { [string]: { DisplayName: string, Price: number, Color: Color3, FallSpeed: number } },
+		Lotus = { DisplayName = "Lotus", Price = 400, Color = Color3.fromRGB(255, 120, 180), FallSpeed = 11, Level = 3 },
+		Peacock = { DisplayName = "Peacock", Price = 900, Color = Color3.fromRGB(20, 140, 150), FallSpeed = 8, Level = 6 },
+	} :: { [string]: { DisplayName: string, Price: number, Color: Color3, FallSpeed: number, Level: number? } },
 	UmbrellaOrder = { "Plain", "Sunflower", "Lotus", "Peacock" },
 	DefaultUmbrella = "Plain",
 	Trails = {

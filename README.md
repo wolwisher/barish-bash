@@ -27,6 +27,12 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B8-1** All buttons ≥ 44 px on a 667×375 phone (`tools/check_ui.py`).
 - **B9-2** Lobby board: driest players in the server (wins this session / all time). Players who fall off the lobby are put back.
 - Monetization: a 2x Coins pass and coin packs (ProcessReceipt with a saved purchase-id history). Hidden until ids are set; see [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md).
+- **B10-1** Power-ups on dry roofs: Speed Chai (fast for 10 s), Spring Chappals (high jumps for 10 s), Raincoat (blocks the next lightning or hail hit).
+- **B10-2** Rope bridges between nearby roofs (14 in the current town).
+- **B11-1** Daily login bonus: 25 coins, +10 per streak day up to 7 days.
+- **B11-2** Levels from round XP (level bar on the HUD). Lotus umbrella unlocks at Lv 3, Peacock at Lv 6.
+- **B12-1** Tips at the bottom of the screen during a new player's first 3 rounds.
+- **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.
 
 ## Testing in Studio

@@ -109,4 +109,50 @@ function Rules.InRadius(dx: number, dz: number, radius: number): boolean
 	return dx * dx + dz * dz <= radius * radius
 end
 
+-- Daily login bonus (B11-1). Days are UTC day numbers. Returns the new streak and the coins to pay
+-- (0 if already paid today). Missing a day resets the streak to 1.
+function Rules.DailyBonus(lastDay: number, today: number, streak: number, base: number, perDay: number, maxDays: number): (number, number)
+	if lastDay == today then
+		return streak, 0
+	end
+	local newStreak = if lastDay == today - 1 then streak + 1 else 1
+	return newStreak, base + perDay * (math.min(newStreak, maxDays) - 1)
+end
+
+function Rules.UtcDay(unixTime: number): number
+	return math.floor(unixTime / 86400)
+end
+
+-- Weeks start Monday 00:00 UTC (1970-01-05 was the first Monday after the epoch).
+function Rules.WeekId(unixTime: number): number
+	return math.floor((unixTime - 4 * 86400) / (7 * 86400))
+end
+
+function Rules.WeekEnds(unixTime: number): number
+	return (Rules.WeekId(unixTime) + 1) * 7 * 86400 + 4 * 86400
+end
+
+-- Levels (B11-2): XP to go from `level` to the next.
+function Rules.XPToNext(level: number, base: number, perLevel: number): number
+	return base + perLevel * (level - 1)
+end
+
+-- Add XP; returns the new level and leftover XP.
+function Rules.AddXP(level: number, xp: number, gained: number, base: number, perLevel: number, maxLevel: number): (number, number)
+	xp += gained
+	while level < maxLevel and xp >= Rules.XPToNext(level, base, perLevel) do
+		xp -= Rules.XPToNext(level, base, perLevel)
+		level += 1
+	end
+	if level >= maxLevel then
+		xp = 0
+	end
+	return level, xp
+end
+
+-- XP for one round.
+function Rules.RoundXP(perRound: number, perStage: number, survivedBonus: number, stages: number, survived: boolean): number
+	return perRound + perStage * stages + (if survived then survivedBonus else 0)
+end
+
 return Rules

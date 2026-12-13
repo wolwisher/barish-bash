@@ -224,4 +224,15 @@ function Rules.WeekendMultiplier(unixTime: number, days: { number }, multiplier:
 	return if table.find(days, Rules.Weekday(unixTime)) then multiplier else 1
 end
 
+-- B29-1: index of the highest title level that is <= level (levels sorted ascending).
+function Rules.TitleIndex(levels: { number }, level: number): number
+	local best = 1
+	for i, need in levels do
+		if level >= need then
+			best = i
+		end
+	end
+	return best
+end
+
 return Rules

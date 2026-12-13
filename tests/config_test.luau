@@ -138,6 +138,13 @@ check("supply drop coins", Config.SupplyDrop.Coins > 0)
 -- Friends
 check("friends bonus 0..1", Config.Friends.Bonus >= 0 and Config.Friends.Bonus <= 1)
 
+-- Titles
+check("first title at level 1", Config.Titles[1].Level == 1)
+for i = 2, #Config.Titles do
+	check("titles sorted " .. i, Config.Titles[i].Level > Config.Titles[i - 1].Level)
+	check("title " .. i .. " within max level", Config.Titles[i].Level <= Config.Levels.MaxLevel)
+end
+
 -- Shop
 orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)
 check("default umbrella is free", Config.Shop.Umbrellas[Config.Shop.DefaultUmbrella].Price == 0)

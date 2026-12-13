@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Rules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Rules"))
 
 local S = Config.Shop
 
@@ -127,19 +128,72 @@ local function dress(player: Player, character: Model)
 	end
 end
 
+-- B29-1 overhead tag: name, level and title. Rebuilt with the character and when the level changes.
+local function tag(player: Player, character: Model)
+	local head = character:FindFirstChild("Head")
+	if not head or not head:IsA("BasePart") then
+		return
+	end
+	local old = head:FindFirstChild("BashTag")
+	if old then
+		old:Destroy()
+	end
+	local level = tonumber(player:GetAttribute("Level")) or 1
+	local levels = {}
+	for i, t in Config.Titles do
+		levels[i] = t.Level
+	end
+	local title = Config.Titles[Rules.TitleIndex(levels, level)]
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "BashTag"
+	gui.Size = UDim2.fromOffset(200, 46)
+	gui.StudsOffset = Vector3.new(0, 2.6, 0)
+	gui.MaxDistance = 80
+	gui.AlwaysOnTop = false
+	gui.LightInfluence = 0
+	local function line(name: string, y: number, h: number, text: string, color: Color3, font: Enum.Font)
+		local t = Instance.new("TextLabel")
+		t.Name = name
+		t.BackgroundTransparency = 1
+		t.Position = UDim2.fromOffset(0, y)
+		t.Size = UDim2.new(1, 0, 0, h)
+		t.Font = font
+		t.TextScaled = true
+		t.TextColor3 = color
+		t.TextStrokeTransparency = 0.4
+		t.Text = text
+		t.Parent = gui
+	end
+	line("Name", 0, 24, player.DisplayName, Color3.new(1, 1, 1), Enum.Font.GothamBold)
+	line("Title", 24, 20, string.format("Lv %d  %s", level, title.Name), title.Color, Enum.Font.GothamMedium)
+	gui.Parent = head
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None -- our tag replaces the default name
+	end
+end
+
 function CosmeticService.Start()
 	local function watch(player: Player)
 		local function redo()
 			if player.Character then
 				dress(player, player.Character)
+				tag(player, player.Character)
 			end
 		end
 		player.CharacterAdded:Connect(function(character)
 			character:WaitForChild("HumanoidRootPart", 10)
+			character:WaitForChild("Head", 10)
 			dress(player, character)
+			tag(player, character)
 		end)
 		player:GetAttributeChangedSignal("Umbrella"):Connect(redo)
 		player:GetAttributeChangedSignal("Trail"):Connect(redo)
+		player:GetAttributeChangedSignal("Level"):Connect(function()
+			if player.Character then
+				tag(player, player.Character)
+			end
+		end)
 		redo()
 	end
 	Players.PlayerAdded:Connect(watch)

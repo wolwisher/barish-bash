@@ -304,6 +304,15 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B29-1 titles shown on the overhead name tag, by level (highest reached wins).
+Config.Titles = {
+	{ Level = 1, Name = "Puddle Jumper", Color = Color3.fromRGB(200, 220, 255) },
+	{ Level = 5, Name = "Roof Runner", Color = Color3.fromRGB(140, 230, 160) },
+	{ Level = 10, Name = "Monsoon Veteran", Color = Color3.fromRGB(110, 200, 255) },
+	{ Level = 20, Name = "Storm Chaser", Color = Color3.fromRGB(255, 190, 90) },
+	{ Level = 35, Name = "Cyclone Legend", Color = Color3.fromRGB(255, 120, 200) },
+} :: { { Level: number, Name: string, Color: Color3 } }
+
 -- B28-1 friends bonus: extra round coins (fraction) when a Roblox friend played the same round.
 Config.Friends = { Bonus = 0.1 }
 
@@ -612,6 +621,17 @@ function Rules.WeekendMultiplier(unixTime: number, days: { number }, multiplier:
 	return if table.find(days, Rules.Weekday(unixTime)) then multiplier else 1
 end
 
+-- B29-1: index of the highest title level that is <= level (levels sorted ascending).
+function Rules.TitleIndex(levels: { number }, level: number): number
+	local best = 1
+	for i, need in levels do
+		if level >= need then
+			best = i
+		end
+	end
+	return best
+end
+
 return Rules
 ]]></string>
         </Properties>
@@ -755,6 +775,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Rules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Rules"))
 
 local S = Config.Shop
 
@@ -876,19 +897,72 @@ local function dress(player: Player, character: Model)
 	end
 end
 
+-- B29-1 overhead tag: name, level and title. Rebuilt with the character and when the level changes.
+local function tag(player: Player, character: Model)
+	local head = character:FindFirstChild("Head")
+	if not head or not head:IsA("BasePart") then
+		return
+	end
+	local old = head:FindFirstChild("BashTag")
+	if old then
+		old:Destroy()
+	end
+	local level = tonumber(player:GetAttribute("Level")) or 1
+	local levels = {}
+	for i, t in Config.Titles do
+		levels[i] = t.Level
+	end
+	local title = Config.Titles[Rules.TitleIndex(levels, level)]
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "BashTag"
+	gui.Size = UDim2.fromOffset(200, 46)
+	gui.StudsOffset = Vector3.new(0, 2.6, 0)
+	gui.MaxDistance = 80
+	gui.AlwaysOnTop = false
+	gui.LightInfluence = 0
+	local function line(name: string, y: number, h: number, text: string, color: Color3, font: Enum.Font)
+		local t = Instance.new("TextLabel")
+		t.Name = name
+		t.BackgroundTransparency = 1
+		t.Position = UDim2.fromOffset(0, y)
+		t.Size = UDim2.new(1, 0, 0, h)
+		t.Font = font
+		t.TextScaled = true
+		t.TextColor3 = color
+		t.TextStrokeTransparency = 0.4
+		t.Text = text
+		t.Parent = gui
+	end
+	line("Name", 0, 24, player.DisplayName, Color3.new(1, 1, 1), Enum.Font.GothamBold)
+	line("Title", 24, 20, string.format("Lv %d  %s", level, title.Name), title.Color, Enum.Font.GothamMedium)
+	gui.Parent = head
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None -- our tag replaces the default name
+	end
+end
+
 function CosmeticService.Start()
 	local function watch(player: Player)
 		local function redo()
 			if player.Character then
 				dress(player, player.Character)
+				tag(player, player.Character)
 			end
 		end
 		player.CharacterAdded:Connect(function(character)
 			character:WaitForChild("HumanoidRootPart", 10)
+			character:WaitForChild("Head", 10)
 			dress(player, character)
+			tag(player, character)
 		end)
 		player:GetAttributeChangedSignal("Umbrella"):Connect(redo)
 		player:GetAttributeChangedSignal("Trail"):Connect(redo)
+		player:GetAttributeChangedSignal("Level"):Connect(function()
+			if player.Character then
+				tag(player, player.Character)
+			end
+		end)
 		redo()
 	end
 	Players.PlayerAdded:Connect(watch)

@@ -179,6 +179,14 @@ do
 	check("weekend: Monday normal", Rules.WeekendMultiplier(1797206400 + 10, { 6, 7 }, 1.5) == 1)
 end
 
+do
+	local titles = { 1, 5, 10 }
+	check("title: level 1", Rules.TitleIndex(titles, 1) == 1)
+	check("title: level 4", Rules.TitleIndex(titles, 4) == 1)
+	check("title: level 5", Rules.TitleIndex(titles, 5) == 2)
+	check("title: level 50", Rules.TitleIndex(titles, 50) == 3)
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("tests failed")

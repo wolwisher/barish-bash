@@ -249,6 +249,15 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B29-1 titles shown on the overhead name tag, by level (highest reached wins).
+Config.Titles = {
+	{ Level = 1, Name = "Puddle Jumper", Color = Color3.fromRGB(200, 220, 255) },
+	{ Level = 5, Name = "Roof Runner", Color = Color3.fromRGB(140, 230, 160) },
+	{ Level = 10, Name = "Monsoon Veteran", Color = Color3.fromRGB(110, 200, 255) },
+	{ Level = 20, Name = "Storm Chaser", Color = Color3.fromRGB(255, 190, 90) },
+	{ Level = 35, Name = "Cyclone Legend", Color = Color3.fromRGB(255, 120, 200) },
+} :: { { Level: number, Name: string, Color: Color3 } }
+
 -- B28-1 friends bonus: extra round coins (fraction) when a Roblox friend played the same round.
 Config.Friends = { Bonus = 0.1 }
 

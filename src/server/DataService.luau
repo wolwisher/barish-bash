@@ -1,6 +1,6 @@
 --!strict
 -- B6-1 saved data with ProfileStore (vendored, Apache 2.0). Clients see data only as attributes:
--- Coins, Wins, Umbrellas (JSON), Trails (JSON), Umbrella, Trail, DataLoaded. leaderstats shows Wins and Coins.
+-- Coins, Wins, Umbrellas (JSON), Trails (JSON), Umbrella, Trail, DataLoaded. leaderstats shows Wins, Level, Coins.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -106,6 +106,10 @@ local function publish(player: Player)
 		end
 		if coins and coins:IsA("IntValue") then
 			coins.Value = data.Coins
+		end
+		local level = stats:FindFirstChild("Level")
+		if level and level:IsA("IntValue") then
+			level.Value = data.Level
 		end
 	end
 end
@@ -439,7 +443,7 @@ end
 local function addLeaderstats(player: Player)
 	local folder = Instance.new("Folder")
 	folder.Name = "leaderstats"
-	for _, name in { "Wins", "Coins" } do
+	for _, name in { "Wins", "Level", "Coins" } do -- the player list shows these columns, in this order
 		local value = Instance.new("IntValue")
 		value.Name = name
 		value.Parent = folder

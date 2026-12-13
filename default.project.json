@@ -17,7 +17,8 @@
       "Debug": {
         "$className": "Folder",
         "SkipIntermission": { "$className": "BindableEvent" },
-        "ForceCyclone": { "$className": "BindableEvent" }
+        "ForceCyclone": { "$className": "BindableEvent" },
+        "RunSelfTest": { "$className": "BindableEvent" }
       }
     },
     "StarterPlayer": {

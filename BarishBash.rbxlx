@@ -109,6 +109,13 @@ Config.Cyclone = {
 	SkyTint = Color3.fromRGB(120, 130, 160),
 }
 
+-- B9-2: lobby board and safety net
+Config.Lobby = {
+	BoardRows = 8,
+	BoardRefreshSeconds = 5,
+	FallRescueDepth = 30, -- players not in the round who fall this far below the lobby are put back
+}
+
 -- B6: data
 Config.Data = {
 	StoreName = "BarishBashData_v1",
@@ -957,7 +964,128 @@ return HazardService
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Script" referent="15">
+      <Item class="ModuleScript" referent="15">
+        <Properties>
+          <string name="Name">LobbyService</string>
+          <string name="Source"><![CDATA[--!strict
+-- B9-2 lobby: a board of the top players in this server (wins this session, and all-time wins), and a
+-- safety net that puts anyone not in the round back on the lobby if they fall off it.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+
+local L = Config.Lobby
+
+local LobbyService = {}
+
+local sessionWins: { [Player]: number } = {}
+local rows: { TextLabel } = {}
+
+function LobbyService.AddSessionWin(player: Player)
+	sessionWins[player] = (sessionWins[player] or 0) + 1
+end
+
+local function lobbyModel(): Model?
+	local town = workspace:FindFirstChild("Town")
+	local lobby = town and town:FindFirstChild(Config.Round.LobbyName)
+	return if lobby and lobby:IsA("Model") then lobby else nil
+end
+
+local function buildBoard()
+	local lobby = lobbyModel()
+	local board = lobby and lobby:FindFirstChild("Board")
+	if not board or not board:IsA("BasePart") then
+		return
+	end
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "Leaders"
+	gui.Face = Enum.NormalId.Back -- faces the middle of the lobby
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 25
+	gui.LightInfluence = 0
+	local layout = Instance.new("UIListLayout")
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.Padding = UDim.new(0, 4)
+	layout.Parent = gui
+	local function line(order: number, text: string, height: number, color: Color3): TextLabel
+		local t = Instance.new("TextLabel")
+		t.LayoutOrder = order
+		t.Size = UDim2.new(0.94, 0, 0, height)
+		t.BackgroundTransparency = 1
+		t.Font = Enum.Font.GothamBold
+		t.TextScaled = true
+		t.TextColor3 = color
+		t.Text = text
+		t.Parent = gui
+		return t
+	end
+	line(0, "Driest players here", 44, Color3.fromRGB(255, 215, 80))
+	line(1, "name   wins today / all time", 22, Color3.fromRGB(170, 190, 220))
+	for i = 1, L.BoardRows do
+		table.insert(rows, line(i + 1, "", 26, Color3.new(1, 1, 1)))
+	end
+	gui.Parent = board
+end
+
+local function refreshBoard()
+	local list = Players:GetPlayers()
+	table.sort(list, function(a, b)
+		local sa, sb = sessionWins[a] or 0, sessionWins[b] or 0
+		if sa ~= sb then
+			return sa > sb
+		end
+		return (tonumber(a:GetAttribute("Wins")) or 0) > (tonumber(b:GetAttribute("Wins")) or 0)
+	end)
+	for i, label in rows do
+		local p = list[i]
+		label.Text = if p
+			then string.format("%d. %s   %d / %d", i, p.DisplayName, sessionWins[p] or 0, tonumber(p:GetAttribute("Wins")) or 0)
+			else ""
+	end
+end
+
+local function rescue()
+	local lobby = lobbyModel()
+	local spawn = lobby and lobby:FindFirstChild("Spawn")
+	if not spawn or not spawn:IsA("BasePart") then
+		return
+	end
+	for _, player in Players:GetPlayers() do
+		if player:GetAttribute("InRound") ~= true then
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") and root.Position.Y < spawn.Position.Y - L.FallRescueDepth then
+				player.Character:PivotTo(spawn.CFrame + Vector3.new(0, 4, 0))
+			end
+		end
+	end
+end
+
+function LobbyService.Start()
+	buildBoard()
+	Players.PlayerRemoving:Connect(function(player)
+		sessionWins[player] = nil
+	end)
+	task.spawn(function()
+		local t = 0
+		while true do
+			rescue()
+			if t % L.BoardRefreshSeconds == 0 then
+				refreshBoard()
+			end
+			t += 1
+			task.wait(1)
+		end
+	end)
+end
+
+return LobbyService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="16">
         <Properties>
           <string name="Name">Main</string>
           <token name="RunContext">0</token>
@@ -970,18 +1098,22 @@ local FloodService = require(Server:WaitForChild("FloodService"))
 local HazardService = require(Server:WaitForChild("HazardService"))
 local ShopService = require(Server:WaitForChild("ShopService"))
 local CosmeticService = require(Server:WaitForChild("CosmeticService"))
+local LobbyService = require(Server:WaitForChild("LobbyService"))
 local RoundService = require(Server:WaitForChild("RoundService"))
+local SelfTest = require(Server:WaitForChild("SelfTest"))
 
 DataService.Start()
 FloodService.Start()
 HazardService.Start()
 ShopService.Start()
 CosmeticService.Start()
+LobbyService.Start()
 RoundService.Start()
+SelfTest.Start()
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="16">
+      <Item class="ModuleScript" referent="17">
         <Properties>
           <string name="Name">RoundService</string>
           <string name="Source"><![CDATA[--!strict
@@ -1001,6 +1133,7 @@ local Rules = require(Shared:WaitForChild("Rules"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local FloodService = require(script.Parent:WaitForChild("FloodService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
+local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
 
 local R, F = Config.Round, Config.Flood
 
@@ -1193,6 +1326,9 @@ local function playRound()
 			local coins = Rules.Reward(Config.Rewards, stagesSurvived, survived, survived and lastStanding, cyclone)
 			DataService.AddCoins(player, coins)
 			DataService.RecordRound(player, survived, survived)
+			if survived then
+				LobbyService.AddSessionWin(player)
+			end
 			if events then
 				events:FireClient(player, "Result", coins, survived, survived and lastStanding)
 			end
@@ -1267,7 +1403,75 @@ return RoundService
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="17">
+      <Item class="ModuleScript" referent="18">
+        <Properties>
+          <string name="Name">SelfTest</string>
+          <string name="Source"><![CDATA[--!strict
+-- In-Studio self-test. Start a test, then in the server command bar run:
+--     game.ServerStorage.Debug.RunSelfTest:Fire()
+-- Prints PASS / FAIL lines for the map, data, round state, and a short flood fill-and-drain.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+
+local SelfTest = {}
+
+local function run()
+	local passed, failed = 0, 0
+	local function check(name: string, ok: boolean, detail: string?)
+		if ok then
+			passed += 1
+			print("[SelfTest] PASS " .. name)
+		else
+			failed += 1
+			warn("[SelfTest] FAIL " .. name .. (if detail then " (" .. detail .. ")" else ""))
+		end
+	end
+	local roofs = CollectionService:GetTagged("Roof")
+	check("36 roofs tagged", #roofs == 36, tostring(#roofs))
+	local town = workspace:FindFirstChild("Town")
+	local lobby = town and town:FindFirstChild(Config.Round.LobbyName)
+	check("lobby with spawn", lobby ~= nil and lobby:FindFirstChild("Spawn") ~= nil)
+	local board = lobby and lobby:FindFirstChild("Board")
+	check("lobby board built", board ~= nil and board:FindFirstChild("Leaders") ~= nil)
+	local phase = ReplicatedStorage:GetAttribute("Phase")
+	check("round loop running", phase == "Lobby" or phase == "Round" or phase == "Results", tostring(phase))
+	for _, player in Players:GetPlayers() do
+		check(player.Name .. ": data loaded", player:GetAttribute("DataLoaded") == true)
+		check(player.Name .. ": leaderstats", player:FindFirstChild("leaderstats") ~= nil)
+		check(player.Name .. ": umbrella on character", player.Character ~= nil and player.Character:FindFirstChild("Umbrella") ~= nil)
+	end
+	if phase ~= "Round" then
+		-- Terrain water test: fill a small block and read it back.
+		local terrain = workspace.Terrain
+		local region = Region3.new(Vector3.new(-200, 300, -200), Vector3.new(-196, 304, -196)):ExpandToGrid(4)
+		terrain:FillBlock(CFrame.new(-198, 302, -198), Vector3.new(4, 4, 4), Enum.Material.Water)
+		local materials = terrain:ReadVoxels(region, 4)
+		check("terrain water can be filled", materials[1][1][1] == Enum.Material.Water)
+		terrain:FillBlock(CFrame.new(-198, 302, -198), Vector3.new(4, 4, 4), Enum.Material.Air)
+	end
+	print(string.format("[SelfTest] done: %d passed, %d failed", passed, failed))
+end
+
+function SelfTest.Start()
+	local debugFolder = ServerStorage:FindFirstChild("Debug")
+	local event = debugFolder and debugFolder:FindFirstChild("RunSelfTest")
+	if event and event:IsA("BindableEvent") then
+		event.Event:Connect(function()
+			task.spawn(run)
+		end)
+	end
+end
+
+return SelfTest
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="19">
         <Properties>
           <string name="Name">ShopService</string>
           <string name="Source"><![CDATA[--!strict
@@ -1342,11 +1546,11 @@ return ShopService
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Folder" referent="18">
+      <Item class="Folder" referent="20">
         <Properties>
           <string name="Name">Vendor</string>
         </Properties>
-        <Item class="ModuleScript" referent="19">
+        <Item class="ModuleScript" referent="21">
           <Properties>
             <string name="Name">ProfileStore</string>
             <string name="Source">--[[
@@ -3597,38 +3801,43 @@ return ProfileStore</string>
       </Item>
     </Item>
   </Item>
-  <Item class="ServerStorage" referent="20">
+  <Item class="ServerStorage" referent="22">
     <Properties>
       <string name="Name">ServerStorage</string>
     </Properties>
-    <Item class="Folder" referent="21">
+    <Item class="Folder" referent="23">
       <Properties>
         <string name="Name">Debug</string>
       </Properties>
-      <Item class="BindableEvent" referent="22">
+      <Item class="BindableEvent" referent="24">
         <Properties>
           <string name="Name">ForceCyclone</string>
         </Properties>
       </Item>
-      <Item class="BindableEvent" referent="23">
+      <Item class="BindableEvent" referent="25">
+        <Properties>
+          <string name="Name">RunSelfTest</string>
+        </Properties>
+      </Item>
+      <Item class="BindableEvent" referent="26">
         <Properties>
           <string name="Name">SkipIntermission</string>
         </Properties>
       </Item>
     </Item>
   </Item>
-  <Item class="StarterGui" referent="24">
+  <Item class="StarterGui" referent="27">
     <Properties>
       <string name="Name">StarterGui</string>
     </Properties>
-    <Item class="ScreenGui" referent="25">
+    <Item class="ScreenGui" referent="28">
       <Properties>
         <string name="Name">HUD</string>
         <token name="ScreenInsets">2</token>
         <bool name="ResetOnSpawn">false</bool>
         <token name="ZIndexBehavior">1</token>
       </Properties>
-      <Item class="Frame" referent="26">
+      <Item class="Frame" referent="29">
         <Properties>
           <string name="Name">Top</string>
           <Vector2 name="AnchorPoint">
@@ -3655,7 +3864,7 @@ return ProfileStore</string>
           </UDim2>
           <bool name="Visible">true</bool>
         </Properties>
-        <Item class="UICorner" referent="27">
+        <Item class="UICorner" referent="30">
           <Properties>
             <string name="Name">Corner</string>
             <UDim name="CornerRadius">
@@ -3664,7 +3873,7 @@ return ProfileStore</string>
             </UDim>
           </Properties>
         </Item>
-        <Item class="TextLabel" referent="28">
+        <Item class="TextLabel" referent="31">
           <Properties>
             <string name="Name">Phase</string>
             <float name="BackgroundTransparency">1</float>
@@ -3698,7 +3907,7 @@ return ProfileStore</string>
             <token name="TextXAlignment">2</token>
           </Properties>
         </Item>
-        <Item class="TextLabel" referent="29">
+        <Item class="TextLabel" referent="32">
           <Properties>
             <string name="Name">Info</string>
             <float name="BackgroundTransparency">1</float>
@@ -3733,7 +3942,7 @@ return ProfileStore</string>
           </Properties>
         </Item>
       </Item>
-      <Item class="TextLabel" referent="30">
+      <Item class="TextLabel" referent="33">
         <Properties>
           <string name="Name">Banner</string>
           <Vector2 name="AnchorPoint">
@@ -3770,14 +3979,14 @@ return ProfileStore</string>
           <float name="TextStrokeTransparency">0.5</float>
           <token name="TextXAlignment">2</token>
         </Properties>
-        <Item class="UIScale" referent="31">
+        <Item class="UIScale" referent="34">
           <Properties>
             <string name="Name">PopScale</string>
             <float name="Scale">1</float>
           </Properties>
         </Item>
       </Item>
-      <Item class="TextLabel" referent="32">
+      <Item class="TextLabel" referent="35">
         <Properties>
           <string name="Name">Coins</string>
           <float name="BackgroundTransparency">1</float>
@@ -3811,7 +4020,7 @@ return ProfileStore</string>
           <token name="TextXAlignment">0</token>
         </Properties>
       </Item>
-      <Item class="TextButton" referent="33">
+      <Item class="TextButton" referent="36">
         <Properties>
           <string name="Name">ShopButton</string>
           <Vector2 name="AnchorPoint">
@@ -3851,7 +4060,7 @@ return ProfileStore</string>
           <bool name="TextScaled">true</bool>
           <bool name="Visible">true</bool>
         </Properties>
-        <Item class="UICorner" referent="34">
+        <Item class="UICorner" referent="37">
           <Properties>
             <string name="Name">Corner</string>
             <UDim name="CornerRadius">
@@ -3860,7 +4069,7 @@ return ProfileStore</string>
             </UDim>
           </Properties>
         </Item>
-        <Item class="UIPadding" referent="35">
+        <Item class="UIPadding" referent="38">
           <Properties>
             <string name="Name">Padding</string>
             <UDim name="PaddingBottom">
@@ -3882,7 +4091,7 @@ return ProfileStore</string>
           </Properties>
         </Item>
       </Item>
-      <Item class="TextButton" referent="36">
+      <Item class="TextButton" referent="39">
         <Properties>
           <string name="Name">UmbrellaButton</string>
           <Vector2 name="AnchorPoint">
@@ -3922,7 +4131,7 @@ return ProfileStore</string>
           <bool name="TextScaled">true</bool>
           <bool name="Visible">true</bool>
         </Properties>
-        <Item class="UICorner" referent="37">
+        <Item class="UICorner" referent="40">
           <Properties>
             <string name="Name">Corner</string>
             <UDim name="CornerRadius">
@@ -3931,7 +4140,7 @@ return ProfileStore</string>
             </UDim>
           </Properties>
         </Item>
-        <Item class="UIPadding" referent="38">
+        <Item class="UIPadding" referent="41">
           <Properties>
             <string name="Name">Padding</string>
             <UDim name="PaddingBottom">
@@ -3953,7 +4162,7 @@ return ProfileStore</string>
           </Properties>
         </Item>
       </Item>
-      <Item class="Frame" referent="39">
+      <Item class="Frame" referent="42">
         <Properties>
           <string name="Name">Spectate</string>
           <Vector2 name="AnchorPoint">
@@ -3980,7 +4189,7 @@ return ProfileStore</string>
           </UDim2>
           <bool name="Visible">false</bool>
         </Properties>
-        <Item class="UICorner" referent="40">
+        <Item class="UICorner" referent="43">
           <Properties>
             <string name="Name">Corner</string>
             <UDim name="CornerRadius">
@@ -3989,7 +4198,7 @@ return ProfileStore</string>
             </UDim>
           </Properties>
         </Item>
-        <Item class="TextButton" referent="41">
+        <Item class="TextButton" referent="44">
           <Properties>
             <string name="Name">Prev</string>
             <Vector2 name="AnchorPoint">
@@ -4029,7 +4238,7 @@ return ProfileStore</string>
             <bool name="TextScaled">true</bool>
             <bool name="Visible">true</bool>
           </Properties>
-          <Item class="UICorner" referent="42">
+          <Item class="UICorner" referent="45">
             <Properties>
               <string name="Name">Corner</string>
               <UDim name="CornerRadius">
@@ -4038,7 +4247,7 @@ return ProfileStore</string>
               </UDim>
             </Properties>
           </Item>
-          <Item class="UIPadding" referent="43">
+          <Item class="UIPadding" referent="46">
             <Properties>
               <string name="Name">Padding</string>
               <UDim name="PaddingBottom">
@@ -4060,7 +4269,7 @@ return ProfileStore</string>
             </Properties>
           </Item>
         </Item>
-        <Item class="TextLabel" referent="44">
+        <Item class="TextLabel" referent="47">
           <Properties>
             <string name="Name">Name</string>
             <float name="BackgroundTransparency">1</float>
@@ -4094,7 +4303,7 @@ return ProfileStore</string>
             <token name="TextXAlignment">2</token>
           </Properties>
         </Item>
-        <Item class="TextButton" referent="45">
+        <Item class="TextButton" referent="48">
           <Properties>
             <string name="Name">Next</string>
             <Vector2 name="AnchorPoint">
@@ -4134,7 +4343,7 @@ return ProfileStore</string>
             <bool name="TextScaled">true</bool>
             <bool name="Visible">true</bool>
           </Properties>
-          <Item class="UICorner" referent="46">
+          <Item class="UICorner" referent="49">
             <Properties>
               <string name="Name">Corner</string>
               <UDim name="CornerRadius">
@@ -4143,7 +4352,7 @@ return ProfileStore</string>
               </UDim>
             </Properties>
           </Item>
-          <Item class="UIPadding" referent="47">
+          <Item class="UIPadding" referent="50">
             <Properties>
               <string name="Name">Padding</string>
               <UDim name="PaddingBottom">
@@ -4167,7 +4376,7 @@ return ProfileStore</string>
         </Item>
       </Item>
     </Item>
-    <Item class="ScreenGui" referent="48">
+    <Item class="ScreenGui" referent="51">
       <Properties>
         <string name="Name">Shop</string>
         <int name="DisplayOrder">5</int>
@@ -4175,7 +4384,7 @@ return ProfileStore</string>
         <bool name="ResetOnSpawn">false</bool>
         <token name="ZIndexBehavior">1</token>
       </Properties>
-      <Item class="Frame" referent="49">
+      <Item class="Frame" referent="52">
         <Properties>
           <string name="Name">Panel</string>
           <Vector2 name="AnchorPoint">
@@ -4201,7 +4410,7 @@ return ProfileStore</string>
             <YO>0</YO>
           </UDim2>
         </Properties>
-        <Item class="UICorner" referent="50">
+        <Item class="UICorner" referent="53">
           <Properties>
             <string name="Name">Corner</string>
             <UDim name="CornerRadius">
@@ -4210,7 +4419,7 @@ return ProfileStore</string>
             </UDim>
           </Properties>
         </Item>
-        <Item class="UISizeConstraint" referent="51">
+        <Item class="UISizeConstraint" referent="54">
           <Properties>
             <string name="Name">SizeLimit</string>
             <Vector2 name="MaxSize">
@@ -4219,7 +4428,7 @@ return ProfileStore</string>
             </Vector2>
           </Properties>
         </Item>
-        <Item class="TextLabel" referent="52">
+        <Item class="TextLabel" referent="55">
           <Properties>
             <string name="Name">Title</string>
             <float name="BackgroundTransparency">1</float>
@@ -4253,7 +4462,7 @@ return ProfileStore</string>
             <token name="TextXAlignment">0</token>
           </Properties>
         </Item>
-        <Item class="TextButton" referent="53">
+        <Item class="TextButton" referent="56">
           <Properties>
             <string name="Name">Close</string>
             <Vector2 name="AnchorPoint">
@@ -4293,7 +4502,7 @@ return ProfileStore</string>
             <bool name="TextScaled">true</bool>
             <bool name="Visible">true</bool>
           </Properties>
-          <Item class="UICorner" referent="54">
+          <Item class="UICorner" referent="57">
             <Properties>
               <string name="Name">Corner</string>
               <UDim name="CornerRadius">
@@ -4302,7 +4511,7 @@ return ProfileStore</string>
               </UDim>
             </Properties>
           </Item>
-          <Item class="UIPadding" referent="55">
+          <Item class="UIPadding" referent="58">
             <Properties>
               <string name="Name">Padding</string>
               <UDim name="PaddingBottom">
@@ -4324,7 +4533,7 @@ return ProfileStore</string>
             </Properties>
           </Item>
         </Item>
-        <Item class="TextLabel" referent="56">
+        <Item class="TextLabel" referent="59">
           <Properties>
             <string name="Name">Message</string>
             <float name="BackgroundTransparency">1</float>
@@ -4358,7 +4567,7 @@ return ProfileStore</string>
             <token name="TextXAlignment">0</token>
           </Properties>
         </Item>
-        <Item class="ScrollingFrame" referent="57">
+        <Item class="ScrollingFrame" referent="60">
           <Properties>
             <string name="Name">List</string>
             <token name="AutomaticCanvasSize">2</token>
@@ -4384,7 +4593,7 @@ return ProfileStore</string>
               <YO>-96</YO>
             </UDim2>
           </Properties>
-          <Item class="UIListLayout" referent="58">
+          <Item class="UIListLayout" referent="61">
             <Properties>
               <string name="Name">Layout</string>
               <UDim name="Padding">
@@ -4395,7 +4604,7 @@ return ProfileStore</string>
             </Properties>
           </Item>
         </Item>
-        <Item class="Frame" referent="59">
+        <Item class="Frame" referent="62">
           <Properties>
             <string name="Name">Template</string>
             <Color3 name="BackgroundColor3">
@@ -4411,7 +4620,7 @@ return ProfileStore</string>
             </UDim2>
             <bool name="Visible">false</bool>
           </Properties>
-          <Item class="UICorner" referent="60">
+          <Item class="UICorner" referent="63">
             <Properties>
               <string name="Name">Corner</string>
               <UDim name="CornerRadius">
@@ -4420,7 +4629,7 @@ return ProfileStore</string>
               </UDim>
             </Properties>
           </Item>
-          <Item class="Frame" referent="61">
+          <Item class="Frame" referent="64">
             <Properties>
               <string name="Name">Swatch</string>
               <Color3 name="BackgroundColor3">
@@ -4441,7 +4650,7 @@ return ProfileStore</string>
                 <YO>44</YO>
               </UDim2>
             </Properties>
-            <Item class="UICorner" referent="62">
+            <Item class="UICorner" referent="65">
               <Properties>
                 <string name="Name">Corner</string>
                 <UDim name="CornerRadius">
@@ -4451,7 +4660,7 @@ return ProfileStore</string>
               </Properties>
             </Item>
           </Item>
-          <Item class="TextLabel" referent="63">
+          <Item class="TextLabel" referent="66">
             <Properties>
               <string name="Name">ItemName</string>
               <float name="BackgroundTransparency">1</float>
@@ -4485,7 +4694,7 @@ return ProfileStore</string>
               <token name="TextXAlignment">0</token>
             </Properties>
           </Item>
-          <Item class="TextLabel" referent="64">
+          <Item class="TextLabel" referent="67">
             <Properties>
               <string name="Name">Detail</string>
               <float name="BackgroundTransparency">1</float>
@@ -4519,7 +4728,7 @@ return ProfileStore</string>
               <token name="TextXAlignment">0</token>
             </Properties>
           </Item>
-          <Item class="TextButton" referent="65">
+          <Item class="TextButton" referent="68">
             <Properties>
               <string name="Name">Action</string>
               <Vector2 name="AnchorPoint">
@@ -4559,7 +4768,7 @@ return ProfileStore</string>
               <bool name="TextScaled">true</bool>
               <bool name="Visible">true</bool>
             </Properties>
-            <Item class="UICorner" referent="66">
+            <Item class="UICorner" referent="69">
               <Properties>
                 <string name="Name">Corner</string>
                 <UDim name="CornerRadius">
@@ -4568,7 +4777,7 @@ return ProfileStore</string>
                 </UDim>
               </Properties>
             </Item>
-            <Item class="UIPadding" referent="67">
+            <Item class="UIPadding" referent="70">
               <Properties>
                 <string name="Name">Padding</string>
                 <UDim name="PaddingBottom">
@@ -4594,19 +4803,19 @@ return ProfileStore</string>
       </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="68">
+  <Item class="StarterPlayer" referent="71">
     <Properties>
       <string name="Name">StarterPlayer</string>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="69">
+    <Item class="StarterPlayerScripts" referent="72">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="Folder" referent="70">
+      <Item class="Folder" referent="73">
         <Properties>
           <string name="Name">Client</string>
         </Properties>
-        <Item class="LocalScript" referent="71">
+        <Item class="LocalScript" referent="74">
           <Properties>
             <string name="Name">Glide</string>
             <string name="Source"><![CDATA[--!strict
@@ -4647,7 +4856,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="72">
+        <Item class="LocalScript" referent="75">
           <Properties>
             <string name="Name">Hud</string>
             <string name="Source"><![CDATA[--!strict
@@ -4888,7 +5097,7 @@ end
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="73">
+        <Item class="LocalScript" referent="76">
           <Properties>
             <string name="Name">Spectate</string>
             <string name="Source"><![CDATA[--!strict
@@ -4970,7 +5179,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="74">
+        <Item class="LocalScript" referent="77">
           <Properties>
             <string name="Name">Weather</string>
             <string name="Source"><![CDATA[--!strict
@@ -5080,17 +5289,17 @@ end)
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="75">
+  <Item class="Workspace" referent="78">
     <Properties>
       <string name="Name">Workspace</string>
       <bool name="FilteringEnabled">true</bool>
       <bool name="NeedsPivotMigration">false</bool>
     </Properties>
-    <Item class="Folder" referent="76">
+    <Item class="Folder" referent="79">
       <Properties>
         <string name="Name">Town</string>
       </Properties>
-      <Item class="Part" referent="77">
+      <Item class="Part" referent="80">
         <Properties>
           <string name="Name">Ground</string>
           <bool name="Anchored">true</bool>
@@ -5110,7 +5319,7 @@ end)
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="78">
+      <Item class="Part" referent="81">
         <Properties>
           <string name="Name">Streets</string>
           <bool name="Anchored">true</bool>
@@ -5130,16 +5339,16 @@ end)
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Folder" referent="79">
+      <Item class="Folder" referent="82">
         <Properties>
           <string name="Name">Houses</string>
         </Properties>
-        <Item class="Model" referent="80">
+        <Item class="Model" referent="83">
           <Properties>
             <string name="Name">House01</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="81">
+          <Item class="Part" referent="84">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -5159,7 +5368,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="82">
+          <Item class="Part" referent="85">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -5180,7 +5389,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="83">
+          <Item class="TrussPart" referent="86">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -5201,12 +5410,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="84">
+        <Item class="Model" referent="87">
           <Properties>
             <string name="Name">House02</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="85">
+          <Item class="Part" referent="88">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -5226,7 +5435,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="86">
+          <Item class="Part" referent="89">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -5247,7 +5456,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="87">
+          <Item class="TrussPart" referent="90">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -5268,12 +5477,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="88">
+        <Item class="Model" referent="91">
           <Properties>
             <string name="Name">House03</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="89">
+          <Item class="Part" referent="92">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -5293,7 +5502,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="90">
+          <Item class="Part" referent="93">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -5314,7 +5523,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="91">
+          <Item class="TrussPart" referent="94">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -5335,12 +5544,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="92">
+        <Item class="Model" referent="95">
           <Properties>
             <string name="Name">House04</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="93">
+          <Item class="Part" referent="96">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -5360,7 +5569,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="94">
+          <Item class="Part" referent="97">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -5381,7 +5590,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="95">
+          <Item class="TrussPart" referent="98">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -5402,12 +5611,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="96">
+        <Item class="Model" referent="99">
           <Properties>
             <string name="Name">House05</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="97">
+          <Item class="Part" referent="100">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -5427,7 +5636,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="98">
+          <Item class="Part" referent="101">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -5448,7 +5657,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="99">
+          <Item class="TrussPart" referent="102">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -5469,12 +5678,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="100">
+        <Item class="Model" referent="103">
           <Properties>
             <string name="Name">House06</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="101">
+          <Item class="Part" referent="104">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -5494,7 +5703,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="102">
+          <Item class="Part" referent="105">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -5515,7 +5724,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="103">
+          <Item class="TrussPart" referent="106">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -5536,12 +5745,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="104">
+        <Item class="Model" referent="107">
           <Properties>
             <string name="Name">House07</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="105">
+          <Item class="Part" referent="108">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -5561,7 +5770,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="106">
+          <Item class="Part" referent="109">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -5582,7 +5791,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="107">
+          <Item class="TrussPart" referent="110">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -5602,7 +5811,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="108">
+          <Item class="Part" referent="111">
             <Properties>
               <string name="Name">Crate1</string>
               <bool name="Anchored">true</bool>
@@ -5622,7 +5831,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="109">
+          <Item class="Part" referent="112">
             <Properties>
               <string name="Name">Crate2</string>
               <bool name="Anchored">true</bool>
@@ -5642,7 +5851,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="110">
+          <Item class="Part" referent="113">
             <Properties>
               <string name="Name">Crate3</string>
               <bool name="Anchored">true</bool>
@@ -5662,7 +5871,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="111">
+          <Item class="Part" referent="114">
             <Properties>
               <string name="Name">Crate4</string>
               <bool name="Anchored">true</bool>
@@ -5682,7 +5891,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="112">
+          <Item class="Part" referent="115">
             <Properties>
               <string name="Name">Crate5</string>
               <bool name="Anchored">true</bool>
@@ -5703,12 +5912,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="113">
+        <Item class="Model" referent="116">
           <Properties>
             <string name="Name">House08</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="114">
+          <Item class="Part" referent="117">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -5728,7 +5937,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="115">
+          <Item class="Part" referent="118">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -5749,7 +5958,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="116">
+          <Item class="TrussPart" referent="119">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -5769,7 +5978,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="117">
+          <Item class="Part" referent="120">
             <Properties>
               <string name="Name">Crate1</string>
               <bool name="Anchored">true</bool>
@@ -5789,7 +5998,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="118">
+          <Item class="Part" referent="121">
             <Properties>
               <string name="Name">Crate2</string>
               <bool name="Anchored">true</bool>
@@ -5809,7 +6018,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="119">
+          <Item class="Part" referent="122">
             <Properties>
               <string name="Name">Crate3</string>
               <bool name="Anchored">true</bool>
@@ -5829,7 +6038,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="120">
+          <Item class="Part" referent="123">
             <Properties>
               <string name="Name">Crate4</string>
               <bool name="Anchored">true</bool>
@@ -5850,12 +6059,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="121">
+        <Item class="Model" referent="124">
           <Properties>
             <string name="Name">House09</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="122">
+          <Item class="Part" referent="125">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -5875,7 +6084,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="123">
+          <Item class="Part" referent="126">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -5896,7 +6105,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="124">
+          <Item class="TrussPart" referent="127">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -5917,12 +6126,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="125">
+        <Item class="Model" referent="128">
           <Properties>
             <string name="Name">House10</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="126">
+          <Item class="Part" referent="129">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -5942,7 +6151,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="127">
+          <Item class="Part" referent="130">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -5963,7 +6172,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="128">
+          <Item class="TrussPart" referent="131">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -5984,12 +6193,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="129">
+        <Item class="Model" referent="132">
           <Properties>
             <string name="Name">House11</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="130">
+          <Item class="Part" referent="133">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6009,7 +6218,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="131">
+          <Item class="Part" referent="134">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6030,7 +6239,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="132">
+          <Item class="TrussPart" referent="135">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6051,12 +6260,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="133">
+        <Item class="Model" referent="136">
           <Properties>
             <string name="Name">House12</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="134">
+          <Item class="Part" referent="137">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6076,7 +6285,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="135">
+          <Item class="Part" referent="138">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6097,7 +6306,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="136">
+          <Item class="TrussPart" referent="139">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6118,12 +6327,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="137">
+        <Item class="Model" referent="140">
           <Properties>
             <string name="Name">House13</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="138">
+          <Item class="Part" referent="141">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6143,7 +6352,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="139">
+          <Item class="Part" referent="142">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6164,7 +6373,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="140">
+          <Item class="TrussPart" referent="143">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6185,12 +6394,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="141">
+        <Item class="Model" referent="144">
           <Properties>
             <string name="Name">House14</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="142">
+          <Item class="Part" referent="145">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6210,7 +6419,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="143">
+          <Item class="Part" referent="146">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6231,7 +6440,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="144">
+          <Item class="TrussPart" referent="147">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6251,7 +6460,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="145">
+          <Item class="Part" referent="148">
             <Properties>
               <string name="Name">Crate1</string>
               <bool name="Anchored">true</bool>
@@ -6271,7 +6480,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="146">
+          <Item class="Part" referent="149">
             <Properties>
               <string name="Name">Crate2</string>
               <bool name="Anchored">true</bool>
@@ -6291,7 +6500,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="147">
+          <Item class="Part" referent="150">
             <Properties>
               <string name="Name">Crate3</string>
               <bool name="Anchored">true</bool>
@@ -6312,12 +6521,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="148">
+        <Item class="Model" referent="151">
           <Properties>
             <string name="Name">Tower15</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="149">
+          <Item class="Part" referent="152">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6337,7 +6546,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="150">
+          <Item class="Part" referent="153">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6358,7 +6567,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="151">
+          <Item class="TrussPart" referent="154">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6379,12 +6588,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="152">
+        <Item class="Model" referent="155">
           <Properties>
             <string name="Name">Tower16</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="153">
+          <Item class="Part" referent="156">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6404,7 +6613,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="154">
+          <Item class="Part" referent="157">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6425,7 +6634,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="155">
+          <Item class="TrussPart" referent="158">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6446,12 +6655,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="156">
+        <Item class="Model" referent="159">
           <Properties>
             <string name="Name">House17</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="157">
+          <Item class="Part" referent="160">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6471,7 +6680,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="158">
+          <Item class="Part" referent="161">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6492,7 +6701,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="159">
+          <Item class="TrussPart" referent="162">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6513,12 +6722,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="160">
+        <Item class="Model" referent="163">
           <Properties>
             <string name="Name">House18</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="161">
+          <Item class="Part" referent="164">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6538,7 +6747,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="162">
+          <Item class="Part" referent="165">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6559,7 +6768,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="163">
+          <Item class="TrussPart" referent="166">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6579,7 +6788,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="164">
+          <Item class="Part" referent="167">
             <Properties>
               <string name="Name">Crate1</string>
               <bool name="Anchored">true</bool>
@@ -6599,7 +6808,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="165">
+          <Item class="Part" referent="168">
             <Properties>
               <string name="Name">Crate2</string>
               <bool name="Anchored">true</bool>
@@ -6619,7 +6828,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="166">
+          <Item class="Part" referent="169">
             <Properties>
               <string name="Name">Crate3</string>
               <bool name="Anchored">true</bool>
@@ -6640,12 +6849,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="167">
+        <Item class="Model" referent="170">
           <Properties>
             <string name="Name">House19</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="168">
+          <Item class="Part" referent="171">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6665,7 +6874,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="169">
+          <Item class="Part" referent="172">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6686,7 +6895,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="170">
+          <Item class="TrussPart" referent="173">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6707,12 +6916,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="171">
+        <Item class="Model" referent="174">
           <Properties>
             <string name="Name">House20</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="172">
+          <Item class="Part" referent="175">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6732,7 +6941,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="173">
+          <Item class="Part" referent="176">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6753,7 +6962,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="174">
+          <Item class="TrussPart" referent="177">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6774,12 +6983,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="175">
+        <Item class="Model" referent="178">
           <Properties>
             <string name="Name">Tower21</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="176">
+          <Item class="Part" referent="179">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6799,7 +7008,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="177">
+          <Item class="Part" referent="180">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6820,7 +7029,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="178">
+          <Item class="TrussPart" referent="181">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6841,12 +7050,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="179">
+        <Item class="Model" referent="182">
           <Properties>
             <string name="Name">Tower22</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="180">
+          <Item class="Part" referent="183">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6866,7 +7075,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="181">
+          <Item class="Part" referent="184">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6887,7 +7096,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="182">
+          <Item class="TrussPart" referent="185">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6908,12 +7117,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="183">
+        <Item class="Model" referent="186">
           <Properties>
             <string name="Name">House23</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="184">
+          <Item class="Part" referent="187">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -6933,7 +7142,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="185">
+          <Item class="Part" referent="188">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -6954,7 +7163,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="186">
+          <Item class="TrussPart" referent="189">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -6975,12 +7184,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="187">
+        <Item class="Model" referent="190">
           <Properties>
             <string name="Name">House24</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="188">
+          <Item class="Part" referent="191">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7000,7 +7209,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="189">
+          <Item class="Part" referent="192">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7021,7 +7230,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="190">
+          <Item class="TrussPart" referent="193">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7042,12 +7251,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="191">
+        <Item class="Model" referent="194">
           <Properties>
             <string name="Name">House25</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="192">
+          <Item class="Part" referent="195">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7067,7 +7276,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="193">
+          <Item class="Part" referent="196">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7088,7 +7297,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="194">
+          <Item class="TrussPart" referent="197">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7109,12 +7318,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="195">
+        <Item class="Model" referent="198">
           <Properties>
             <string name="Name">House26</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="196">
+          <Item class="Part" referent="199">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7134,7 +7343,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="197">
+          <Item class="Part" referent="200">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7155,7 +7364,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="198">
+          <Item class="TrussPart" referent="201">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7176,12 +7385,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="199">
+        <Item class="Model" referent="202">
           <Properties>
             <string name="Name">House27</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="200">
+          <Item class="Part" referent="203">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7201,7 +7410,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="201">
+          <Item class="Part" referent="204">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7222,7 +7431,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="202">
+          <Item class="TrussPart" referent="205">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7243,12 +7452,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="203">
+        <Item class="Model" referent="206">
           <Properties>
             <string name="Name">House28</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="204">
+          <Item class="Part" referent="207">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7268,7 +7477,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="205">
+          <Item class="Part" referent="208">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7289,7 +7498,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="206">
+          <Item class="TrussPart" referent="209">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7309,7 +7518,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="207">
+          <Item class="Part" referent="210">
             <Properties>
               <string name="Name">Crate1</string>
               <bool name="Anchored">true</bool>
@@ -7329,7 +7538,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="208">
+          <Item class="Part" referent="211">
             <Properties>
               <string name="Name">Crate2</string>
               <bool name="Anchored">true</bool>
@@ -7349,7 +7558,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="209">
+          <Item class="Part" referent="212">
             <Properties>
               <string name="Name">Crate3</string>
               <bool name="Anchored">true</bool>
@@ -7369,7 +7578,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="210">
+          <Item class="Part" referent="213">
             <Properties>
               <string name="Name">Crate4</string>
               <bool name="Anchored">true</bool>
@@ -7390,12 +7599,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="211">
+        <Item class="Model" referent="214">
           <Properties>
             <string name="Name">House29</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="212">
+          <Item class="Part" referent="215">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7415,7 +7624,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="213">
+          <Item class="Part" referent="216">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7436,7 +7645,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="214">
+          <Item class="TrussPart" referent="217">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7457,12 +7666,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="215">
+        <Item class="Model" referent="218">
           <Properties>
             <string name="Name">House30</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="216">
+          <Item class="Part" referent="219">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7482,7 +7691,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="217">
+          <Item class="Part" referent="220">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7503,7 +7712,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="218">
+          <Item class="TrussPart" referent="221">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7524,12 +7733,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="219">
+        <Item class="Model" referent="222">
           <Properties>
             <string name="Name">House31</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="220">
+          <Item class="Part" referent="223">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7549,7 +7758,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="221">
+          <Item class="Part" referent="224">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7570,7 +7779,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="222">
+          <Item class="TrussPart" referent="225">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7591,12 +7800,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="223">
+        <Item class="Model" referent="226">
           <Properties>
             <string name="Name">House32</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="224">
+          <Item class="Part" referent="227">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7616,7 +7825,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="225">
+          <Item class="Part" referent="228">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7637,7 +7846,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="226">
+          <Item class="TrussPart" referent="229">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7657,7 +7866,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="227">
+          <Item class="Part" referent="230">
             <Properties>
               <string name="Name">Crate1</string>
               <bool name="Anchored">true</bool>
@@ -7677,7 +7886,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="228">
+          <Item class="Part" referent="231">
             <Properties>
               <string name="Name">Crate2</string>
               <bool name="Anchored">true</bool>
@@ -7697,7 +7906,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="229">
+          <Item class="Part" referent="232">
             <Properties>
               <string name="Name">Crate3</string>
               <bool name="Anchored">true</bool>
@@ -7718,12 +7927,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="230">
+        <Item class="Model" referent="233">
           <Properties>
             <string name="Name">House33</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="231">
+          <Item class="Part" referent="234">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7743,7 +7952,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="232">
+          <Item class="Part" referent="235">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7764,7 +7973,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="233">
+          <Item class="TrussPart" referent="236">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7784,7 +7993,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="234">
+          <Item class="Part" referent="237">
             <Properties>
               <string name="Name">Crate1</string>
               <bool name="Anchored">true</bool>
@@ -7804,7 +8013,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="235">
+          <Item class="Part" referent="238">
             <Properties>
               <string name="Name">Crate2</string>
               <bool name="Anchored">true</bool>
@@ -7825,12 +8034,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="236">
+        <Item class="Model" referent="239">
           <Properties>
             <string name="Name">House34</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="237">
+          <Item class="Part" referent="240">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7850,7 +8059,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="238">
+          <Item class="Part" referent="241">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7871,7 +8080,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="239">
+          <Item class="TrussPart" referent="242">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7891,7 +8100,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="240">
+          <Item class="Part" referent="243">
             <Properties>
               <string name="Name">Crate1</string>
               <bool name="Anchored">true</bool>
@@ -7911,7 +8120,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="241">
+          <Item class="Part" referent="244">
             <Properties>
               <string name="Name">Crate2</string>
               <bool name="Anchored">true</bool>
@@ -7932,12 +8141,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="242">
+        <Item class="Model" referent="245">
           <Properties>
             <string name="Name">House35</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="243">
+          <Item class="Part" referent="246">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -7957,7 +8166,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="244">
+          <Item class="Part" referent="247">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -7978,7 +8187,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="245">
+          <Item class="TrussPart" referent="248">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -7998,7 +8207,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="246">
+          <Item class="Part" referent="249">
             <Properties>
               <string name="Name">Crate1</string>
               <bool name="Anchored">true</bool>
@@ -8018,7 +8227,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="247">
+          <Item class="Part" referent="250">
             <Properties>
               <string name="Name">Crate2</string>
               <bool name="Anchored">true</bool>
@@ -8038,7 +8247,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="248">
+          <Item class="Part" referent="251">
             <Properties>
               <string name="Name">Crate3</string>
               <bool name="Anchored">true</bool>
@@ -8058,7 +8267,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="249">
+          <Item class="Part" referent="252">
             <Properties>
               <string name="Name">Crate4</string>
               <bool name="Anchored">true</bool>
@@ -8078,7 +8287,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="250">
+          <Item class="Part" referent="253">
             <Properties>
               <string name="Name">Crate5</string>
               <bool name="Anchored">true</bool>
@@ -8099,12 +8308,12 @@ end)
             </Properties>
           </Item>
         </Item>
-        <Item class="Model" referent="251">
+        <Item class="Model" referent="254">
           <Properties>
             <string name="Name">House36</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="252">
+          <Item class="Part" referent="255">
             <Properties>
               <string name="Name">Building</string>
               <bool name="Anchored">true</bool>
@@ -8124,7 +8333,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="253">
+          <Item class="Part" referent="256">
             <Properties>
               <string name="Name">Roof</string>
               <bool name="Anchored">true</bool>
@@ -8145,7 +8354,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="TrussPart" referent="254">
+          <Item class="TrussPart" referent="257">
             <Properties>
               <string name="Name">Ladder</string>
               <bool name="Anchored">true</bool>
@@ -8165,7 +8374,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="255">
+          <Item class="Part" referent="258">
             <Properties>
               <string name="Name">Crate1</string>
               <bool name="Anchored">true</bool>
@@ -8185,7 +8394,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="256">
+          <Item class="Part" referent="259">
             <Properties>
               <string name="Name">Crate2</string>
               <bool name="Anchored">true</bool>
@@ -8205,7 +8414,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="257">
+          <Item class="Part" referent="260">
             <Properties>
               <string name="Name">Crate3</string>
               <bool name="Anchored">true</bool>
@@ -8225,7 +8434,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="258">
+          <Item class="Part" referent="261">
             <Properties>
               <string name="Name">Crate4</string>
               <bool name="Anchored">true</bool>
@@ -8245,7 +8454,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="259">
+          <Item class="Part" referent="262">
             <Properties>
               <string name="Name">Crate5</string>
               <bool name="Anchored">true</bool>
@@ -8267,11 +8476,11 @@ end)
           </Item>
         </Item>
       </Item>
-      <Item class="Folder" referent="260">
+      <Item class="Folder" referent="263">
         <Properties>
           <string name="Name">Walls</string>
         </Properties>
-        <Item class="Part" referent="261">
+        <Item class="Part" referent="264">
           <Properties>
             <string name="Name">WallN</string>
             <bool name="Anchored">true</bool>
@@ -8293,7 +8502,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="262">
+        <Item class="Part" referent="265">
           <Properties>
             <string name="Name">WallS</string>
             <bool name="Anchored">true</bool>
@@ -8315,7 +8524,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="263">
+        <Item class="Part" referent="266">
           <Properties>
             <string name="Name">WallW</string>
             <bool name="Anchored">true</bool>
@@ -8337,7 +8546,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="264">
+        <Item class="Part" referent="267">
           <Properties>
             <string name="Name">WallE</string>
             <bool name="Anchored">true</bool>
@@ -8360,12 +8569,12 @@ end)
           </Properties>
         </Item>
       </Item>
-      <Item class="Model" referent="265">
+      <Item class="Model" referent="268">
         <Properties>
           <string name="Name">Lobby</string>
           <bool name="NeedsPivotMigration">false</bool>
         </Properties>
-        <Item class="Part" referent="266">
+        <Item class="Part" referent="269">
           <Properties>
             <string name="Name">Floor</string>
             <bool name="Anchored">true</bool>
@@ -8385,7 +8594,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="SpawnLocation" referent="267">
+        <Item class="SpawnLocation" referent="270">
           <Properties>
             <string name="Name">Spawn</string>
             <bool name="Anchored">true</bool>
@@ -8406,7 +8615,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="268">
+        <Item class="Part" referent="271">
           <Properties>
             <string name="Name">RailN</string>
             <bool name="Anchored">true</bool>
@@ -8427,7 +8636,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="269">
+        <Item class="Part" referent="272">
           <Properties>
             <string name="Name">RailS</string>
             <bool name="Anchored">true</bool>
@@ -8448,7 +8657,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="270">
+        <Item class="Part" referent="273">
           <Properties>
             <string name="Name">RailW</string>
             <bool name="Anchored">true</bool>
@@ -8469,7 +8678,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="271">
+        <Item class="Part" referent="274">
           <Properties>
             <string name="Name">RailE</string>
             <bool name="Anchored">true</bool>
@@ -8490,7 +8699,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="272">
+        <Item class="Part" referent="275">
           <Properties>
             <string name="Name">Board</string>
             <bool name="Anchored">true</bool>

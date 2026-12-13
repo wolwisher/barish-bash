@@ -15,6 +15,7 @@ local Rules = require(Shared:WaitForChild("Rules"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local FloodService = require(script.Parent:WaitForChild("FloodService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
+local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
 
 local R, F = Config.Round, Config.Flood
 
@@ -207,6 +208,9 @@ local function playRound()
 			local coins = Rules.Reward(Config.Rewards, stagesSurvived, survived, survived and lastStanding, cyclone)
 			DataService.AddCoins(player, coins)
 			DataService.RecordRound(player, survived, survived)
+			if survived then
+				LobbyService.AddSessionWin(player)
+			end
 			if events then
 				events:FireClient(player, "Result", coins, survived, survived and lastStanding)
 			end

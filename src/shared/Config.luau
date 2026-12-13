@@ -69,6 +69,13 @@ Config.Cyclone = {
 	SkyTint = Color3.fromRGB(120, 130, 160),
 }
 
+-- B9-2: lobby board and safety net
+Config.Lobby = {
+	BoardRows = 8,
+	BoardRefreshSeconds = 5,
+	FallRescueDepth = 30, -- players not in the round who fall this far below the lobby are put back
+}
+
 -- B6: data
 Config.Data = {
 	StoreName = "BarishBashData_v1",

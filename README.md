@@ -102,3 +102,6 @@ python3 tools/check_town.py
 
 ## Third-party
 `src/server/Vendor/ProfileStore.luau` — ProfileStore by MadStudio, Apache 2.0 (`third_party/ProfileStore`).
+
+## License
+MIT, see [LICENSE](LICENSE). The vendored ProfileStore library (third_party/ProfileStore, src/server/Vendor) keeps its own Apache 2.0 licence.

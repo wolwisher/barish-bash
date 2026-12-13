@@ -138,6 +138,7 @@ local HAZARD_TEXT: { [string]: string } = {
 	Lightning = "Lightning! Get out of the red circles!",
 	Hail = "Hailstorm! Keep moving!",
 	Gust = "Gust of wind! Hold on!",
+	Signboard = "Flying signboard! Jump or step off the red line!",
 }
 
 events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)

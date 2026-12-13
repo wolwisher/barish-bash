@@ -45,11 +45,13 @@ Config.Hazards = {
 	FirstAfter = 12,
 	MinGap = 15,
 	MaxGap = 25,
-	Weights = { Lightning = 50, Hail = 30, Gust = 20 } :: { [string]: number },
-	Order = { "Lightning", "Hail", "Gust" },
+	Weights = { Lightning = 45, Hail = 25, Gust = 15, Signboard = 15 } :: { [string]: number },
+	Order = { "Lightning", "Hail", "Gust", "Signboard" },
 	Lightning = { Strikes = 3, WarnSeconds = 3, Radius = 9, Damage = 70 },
 	Hail = { Stones = 18, Seconds = 6, Damage = 20, Radius = 3, Size = 1.6 },
 	Gust = { Seconds = 4, Speed = 26 }, -- sideways push, studs/s, applied by each client
+	-- B31-1 a sign flies across the roofs through a player's position (red line warns first)
+	Signboard = { WarnSeconds = 2, Seconds = 3, Distance = 130, Width = 8, Height = 5, Damage = 30 },
 }
 
 -- B15-1 round modifiers: a non-cyclone round may get one. It changes which hazards come and how often,
@@ -79,7 +81,7 @@ Config.Modifiers = {
 		WindyDay = {
 			DisplayName = "Windy Day",
 			Banner = "WINDY DAY! Strong gusts. Hold on to your umbrella!",
-			HazardWeights = { Lightning = 20, Hail = 20, Gust = 60 },
+			HazardWeights = { Lightning = 15, Hail = 15, Gust = 45, Signboard = 25 },
 			GapScale = 0.8,
 			GustScale = 1.25,
 			Bonus = 10,

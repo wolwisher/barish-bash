@@ -56,7 +56,7 @@ events.OnClientEvent:Connect(function(kind: string, a: any)
 	if kind == "Strike" then
 		play("Thunder")
 	elseif kind == "Hazard" then
-		if a == "Gust" then
+		if a == "Gust" or a == "Signboard" then
 			play("Wind")
 		elseif a == "Hail" then
 			play("Hail")

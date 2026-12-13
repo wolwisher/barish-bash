@@ -191,7 +191,98 @@ local function gust(_round: Round)
 	task.wait(G.Seconds)
 end
 
-local RUN: { [string]: (Round) -> () } = { Lightning = lightning, Hail = hail, Gust = gust }
+--------------------------------------------------------------------------------
+-- Signboard (B31-1): a sign torn off by the wind sweeps across the roofs at a player's height. A red line on
+-- its path warns first. Damage uses a box query each step (reliable for a part moved by script).
+--------------------------------------------------------------------------------
+
+local function signboard(round: Round)
+	local B = H.Signboard
+	local alive = round.alive()
+	if #alive == 0 then
+		return
+	end
+	local victim = alive[rng:NextInteger(1, #alive)]
+	local root = rootOf(victim)
+	if not root then
+		return
+	end
+	local alongX = rng:NextNumber() < 0.5
+	local sign = if rng:NextNumber() < 0.5 then 1 else -1
+	local dir = if alongX then Vector3.new(sign, 0, 0) else Vector3.new(0, 0, sign)
+	local through = root.Position
+	local from = through - dir * B.Distance
+	local to = through + dir * B.Distance
+	fire("Hazard", "Signboard")
+
+	-- warning line along the path
+	local line = Instance.new("Part")
+	line.Name = "SignWarning"
+	line.Anchored = true
+	line.CanCollide = false
+	line.CanQuery = false
+	line.CanTouch = false
+	line.Material = Enum.Material.Neon
+	line.Color = Color3.fromRGB(255, 60, 50)
+	line.Transparency = 0.4
+	line.Size = if alongX then Vector3.new(B.Distance * 2, 0.3, 1) else Vector3.new(1, 0.3, B.Distance * 2)
+	line.CFrame = CFrame.new(through.X, through.Y - 2.6, through.Z)
+	line.Parent = folder
+	task.wait(B.WarnSeconds)
+	line:Destroy()
+	if not round.active() then
+		return
+	end
+
+	local board = Instance.new("Part")
+	board.Name = "Signboard"
+	board.Anchored = true
+	board.CanCollide = false
+	board.CanQuery = false
+	board.Material = Enum.Material.Wood
+	board.Color = Color3.fromRGB(230, 70, 60)
+	board.Size = Vector3.new(1, B.Height, B.Width)
+	local face = CFrame.lookAt(Vector3.zero, dir) * CFrame.Angles(0, math.rad(90), 0) -- the flat side faces the way it flies
+	local label = Instance.new("SurfaceGui")
+	label.Face = Enum.NormalId.Right
+	local text = Instance.new("TextLabel")
+	text.Size = UDim2.fromScale(1, 1)
+	text.BackgroundTransparency = 1
+	text.Font = Enum.Font.GothamBlack
+	text.TextScaled = true
+	text.TextColor3 = Color3.new(1, 1, 1)
+	text.Text = "CHAI"
+	text.Parent = label
+	label.Parent = board
+	board.Parent = folder
+
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = if folder then { folder } else {}
+	local hit: { [Humanoid]: boolean } = {}
+	local started = os.clock()
+	while round.active() do
+		local t = (os.clock() - started) / B.Seconds
+		if t >= 1 then
+			break
+		end
+		local pos = from:Lerp(to, t)
+		board.CFrame = CFrame.new(pos) * face * CFrame.Angles(t * 12, 0, 0) -- tumbling
+		for _, p in workspace:GetPartBoundsInBox(CFrame.new(pos), Vector3.new(B.Width, B.Height, B.Width), params) do
+			local model = p:FindFirstAncestorOfClass("Model")
+			local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+			local player = model and Players:GetPlayerFromCharacter(model)
+			if humanoid and player and not hit[humanoid] then
+				hit[humanoid] = true
+				PowerUpService.HazardDamage(player, humanoid, B.Damage)
+			end
+		end
+		task.wait()
+	end
+	board:Destroy()
+end
+
+local RUN: { [string]: (Round) -> () } = { Lightning = lightning, Hail = hail, Gust = gust, Signboard = signboard }
 
 -- Runs hazards until the round ends. Call in its own thread.
 function HazardService.Run(round: Round)

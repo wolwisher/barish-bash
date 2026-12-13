@@ -16,6 +16,7 @@
         "PlaceSandbag": { "$className": "RemoteEvent" },
         "TitleRequest": { "$className": "RemoteEvent" },
         "SecondChance": { "$className": "RemoteEvent" },
+        "Pick": { "$className": "RemoteEvent" },
         "RedeemCode": { "$className": "RemoteFunction" }
       }
     },

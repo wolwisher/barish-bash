@@ -86,6 +86,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B62-1** Fishing Harbour, a fifth map: four wooden docks on the open lots float up with the flood (until their ropes run out at 30 studs) and a striped lighthouse is the highest roof. Preview in [docs/maps/Harbour.png](docs/maps/Harbour.png).
 - **B63-1** Pets: buy a Rubber Duck, Monsoon Frog, Pond Turtle or Little Peacock in the shop and it follows you around (cosmetic; it never blocks or pushes you). Built from plain parts, so no assets are needed. List in `Config.Shop.Pets`.
 - **B64-1** Buddy rounds: with 4 or more players, everyone is paired with a random buddy at the start of a round. Your buddy has a blue outline you can see through walls and a 🤝 BUDDY tag. If you both stay dry you each get +15 coins. A new stat and the Best Buddies achievement count these rounds.
+- **B65-1** Spectator picks: once you're out (or while you wait in the lobby), tap PICK on the spectate bar to back the player you're watching. You can change your pick until only 2 players are left. If your pick stays dry you get +10 coins, and the Fortune Teller achievement counts good picks.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

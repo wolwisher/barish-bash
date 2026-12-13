@@ -255,6 +255,10 @@ Config.Causes = {
 }
 
 -- B47-1 lightning rods (Monsoon Town towers): a strike aimed within Radius studs of a rod hits the rod.
+-- B65-1 spectator picks: players who are out pick someone still dry; Coins if that player stays dry.
+-- Picks lock when fewer than LockBelow players are left.
+Config.Picks = { Coins = 10, LockBelow = 3 }
+
 -- B64-1 buddy rounds: with MinPlayers or more in a round everyone gets a buddy (shown with an outline);
 -- if both stay dry each gets Bonus coins (before the weekend / golden multipliers).
 Config.Buddies = { MinPlayers = 4, Bonus = 15, Color = { 90, 230, 255 } }
@@ -488,7 +492,7 @@ Config.Danger = {
 -- Rows = what the panel shows, in order. Rounds/Survived/Wins/Best come from their own saved fields.
 export type StatRow = { Key: string, Label: string }
 Config.Stats = {
-	Tracked = { "Rounds", "Survived", "Stages", "PowerUps", "Blocked", "Votes", "Obby", "Drops", "LastOneDry", "CoinsEarned", "Cheers", "Rescues", "BuddyRounds" },
+	Tracked = { "Rounds", "Survived", "Stages", "PowerUps", "Blocked", "Votes", "Obby", "Drops", "LastOneDry", "CoinsEarned", "Cheers", "Rescues", "BuddyRounds", "GoodPicks" },
 	Rows = {
 		{ Key = "Rounds", Label = "Rounds played" },
 		{ Key = "Survived", Label = "Times stayed dry" },
@@ -577,7 +581,7 @@ Config.Achievements = {
 		"Champion", "StormKing",
 		"RainRegular", "OldHand",
 		"HighGround", "Collector", "UmbrellaPro",
-		"Lifesaver", "CrateHunter", "Cheerleader", "DailyDrops", "BestBuddies",
+		"Lifesaver", "CrateHunter", "Cheerleader", "DailyDrops", "BestBuddies", "FortuneTeller",
 	},
 	List = {
 		StillDry = { Name = "Still Dry", Text = "Stay dry for a round", Stat = "Survived", Goal = 1, Coins = 50 },
@@ -594,6 +598,7 @@ Config.Achievements = {
 		CrateHunter = { Name = "Crate Hunter", Text = "Open 10 supply drops", Stat = "Drops", Goal = 10, Coins = 200 },
 		Cheerleader = { Name = "Cheerleader", Text = "Cheer 25 times", Stat = "Cheers", Goal = 25, Coins = 150 },
 		DailyDrops = { Name = "Daily Drops", Text = "Reach a 7-day login streak", Stat = "Streak", Goal = 7, Coins = 300 },
+		FortuneTeller = { Name = "Fortune Teller", Text = "Pick 10 players who stayed dry", Stat = "GoodPicks", Goal = 10, Coins = 200 },
 		BestBuddies = { Name = "Best Buddies", Text = "Stay dry with your buddy 10 times", Stat = "BuddyRounds", Goal = 10, Coins = 250 },
 	} :: { [string]: { Name: string, Text: string, Stat: string, Goal: number, Coins: number } },
 	TitleColor = Color3.fromRGB(255, 205, 90), -- a worn achievement title on the name tag

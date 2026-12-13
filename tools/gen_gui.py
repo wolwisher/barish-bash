@@ -195,9 +195,11 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
         label("Hint", U2(0, 8, 1, -24), U2(1, -16, 0, 20), "Come back tomorrow for more!", "GothamMedium",
               color=(0.75, 0.88, 1)),
     ]),
-    frame("Spectate", U2(0.5, 0, 1, -12), U2(0, 360, 0, 64), anchor=(0.5, 1), visible=False, children=[
+    frame("Spectate", U2(0.5, 0, 1, -12), U2(0, 440, 0, 64), anchor=(0.5, 1), visible=False, children=[
         button("Prev", U2(0, 8, 0.5, 0), U2(0, 56, 0, 48), "<", (0.85, 0.85, 0.9), anchor=(0, 0.5)),
-        label("Name", U2(0, 70, 0, 8), U2(1, -140, 1, -16), "Spectating"),
+        label("Name", U2(0, 70, 0, 8), U2(1, -228, 1, -16), "Spectating"),
+        # B65-1: pick the watched player to stay dry
+        button("Pick", U2(1, -70, 0.5, 0), U2(0, 84, 0, 48), "PICK", (1, 0.85, 0.35), anchor=(1, 0.5)),
         button("Next", U2(1, -8, 0.5, 0), U2(0, 56, 0, 48), ">", (0.85, 0.85, 0.9), anchor=(1, 0.5)),
     ]),
 ])

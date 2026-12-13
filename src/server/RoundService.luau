@@ -31,6 +31,7 @@ local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
 local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
 local ProgressService = require(script.Parent:WaitForChild("ProgressService"))
 local SecondChanceService = require(script.Parent:WaitForChild("SecondChanceService"))
+local PickService = require(script.Parent:WaitForChild("PickService"))
 
 local R, F = Config.Round, Config.Flood
 
@@ -272,6 +273,7 @@ local function playRound()
 	ReplicatedStorage:SetAttribute("RoundNumber", (tonumber(ReplicatedStorage:GetAttribute("RoundNumber")) or 0) + 1)
 
 	table.clear(entries)
+	PickService.Clear() -- B65-1
 	for _, player in Players:GetPlayers() do
 		if ready(player) then
 			entries[player] = { player = player, alive = true, stages = 0 }
@@ -508,6 +510,7 @@ local function playRound()
 			player:SetAttribute("InRound", nil)
 		end
 	end
+	PickService.Settle(survivors) -- B65-1
 	CelebrationService.Celebrate(survivors, lastStanding) -- B33-1
 	GoldenRainService.Add(#survivors) -- B55-1 fill the server meter (after this round's coins)
 	-- B52-1 round highlights in the feed

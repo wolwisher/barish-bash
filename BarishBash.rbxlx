@@ -33568,6 +33568,11 @@ local function refreshTop()
 			elseif ReplicatedStorage:GetAttribute("VoteOpen") == true then "Vote for the next map!"
 			elseif typeof(map) == "string" then "Next map: " .. map
 			else "Grab an umbrella in the SHOP!"
+		local boost = player:GetAttribute("Boost") -- B46-1 queued boost
+		local boostDef = if typeof(boost) == "string" then Config.PowerUps.Kinds[boost] else nil
+		if boostDef then
+			infoLabel.Text ..= "  |  Boost: " .. boostDef.DisplayName
+		end
 	elseif phase == "Round" then
 		local cyclone = ReplicatedStorage:GetAttribute("Cyclone") == true
 		local mod = Config.Modifiers.Kinds[ReplicatedStorage:GetAttribute("Modifier") :: any]

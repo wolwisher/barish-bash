@@ -309,7 +309,7 @@ check("going under still flashes red", deepTick >= D.WaterFlashDamage)
 check("hurt flash is shorter than a flood tick burst", D.HurtFadeSeconds > 0 and D.HurtFadeSeconds < 2)
 
 -- Stats (B34-1)
-check("stats panel fits its 10 rows", #Config.Stats.Rows >= 1 and #Config.Stats.Rows <= 10)
+check("stats panel fits its 11 rows", #Config.Stats.Rows >= 1 and #Config.Stats.Rows <= 11)
 for _, quest in Config.Quests.Pool do
 	check("quest stat " .. quest.Stat .. " is tracked", table.find(Config.Stats.Tracked, quest.Stat) ~= nil)
 end

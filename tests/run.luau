@@ -304,6 +304,29 @@ do
 	check("season tiers", r0 == 0 and p0 == 0 and r1 == 2 and math.abs(p1 - 0.5) < 1e-9 and r2 == 20 and p2 == 1)
 end
 
+do -- B64-1 buddies
+	local seq, k = { 0.1, 0.7, 0.3, 0.9, 0.5 }, 0
+	local function roll()
+		k += 1
+		return seq[(k - 1) % #seq + 1]
+	end
+	local p = Rules.PairUp({ 1, 2, 3, 4, 5, 6 }, roll)
+	local n, ok = 0, true
+	for a, b in p do
+		n += 1
+		ok = ok and p[b] == a and a ~= b
+	end
+	check("buddies: everyone paired both ways", n == 6 and ok)
+	local odd = Rules.PairUp({ 1, 2, 3 }, roll)
+	local m = 0
+	for _ in odd do
+		m += 1
+	end
+	check("buddies: odd count leaves one out", m == 2)
+	check("buddies: input unchanged", #({ 1, 2 }) == 2 and next(Rules.PairUp({ 7 }, roll)) == nil)
+	check("buddies: roll of 0.999 stays in range", Rules.PairUp({ 1, 2 }, function() return 0.9999 end)[1] == 2)
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("tests failed")

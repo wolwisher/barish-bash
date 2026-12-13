@@ -295,6 +295,25 @@ local function playRound()
 	if startedWith == 0 then
 		return
 	end
+	-- B64-1 buddy rounds
+	local buddies: { [number]: number } = {}
+	if startedWith >= Config.Buddies.MinPlayers then
+		local ids: { number } = {}
+		for p in entries do
+			table.insert(ids, p.UserId)
+		end
+		buddies = Rules.PairUp(ids, function()
+			return rng:NextNumber()
+		end)
+		for p in entries do
+			local buddyId = buddies[p.UserId]
+			p:SetAttribute("Buddy", buddyId)
+			local buddy = if buddyId then Players:GetPlayerByUserId(buddyId) else nil
+			if buddy and events then
+				events:FireClient(p, "Buddy", buddy.DisplayName, Config.Buddies.Bonus)
+			end
+		end
+	end
 
 	roundActive = true
 	setPhase("Round", R.RoundSeconds)
@@ -398,6 +417,15 @@ local function playRound()
 			if survived and modifier then
 				coins += modifier.Bonus
 			end
+			local buddyId = buddies[player.UserId]
+			local buddyPlayer = if buddyId then Players:GetPlayerByUserId(buddyId) else nil
+			local buddyEntry = if buddyPlayer then entries[buddyPlayer] else nil
+			local buddyDry = survived and buddyEntry ~= nil and buddyEntry.alive -- B64-1
+			if buddyDry then
+				coins += Config.Buddies.Bonus
+				DataService.AddStat(player, "BuddyRounds", 1)
+			end
+			player:SetAttribute("Buddy", nil)
 			-- B43-1 dry streak: survive rounds in a row for bonus coins
 			local streak = if survived then (tonumber(player:GetAttribute("DryStreak")) or 0) + 1 else 0
 			player:SetAttribute("DryStreak", streak)
@@ -430,6 +458,7 @@ local function playRound()
 					weekend = weekend,
 					golden = golden,
 					friend = withFriend,
+					buddy = buddyDry,
 					newBest = newBest,
 					streak = streak,
 					streakBonus = streakBonus,

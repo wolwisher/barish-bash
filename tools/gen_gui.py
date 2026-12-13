@@ -76,7 +76,7 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
         button("Coins", U2(0, 8, 0, 32), U2(0.5, -12, 0, 46), "🪙 150", (1, 0.85, 0.3)),
         button("Robux", U2(0.5, 4, 0, 32), U2(0.5, -12, 0, 46), "R$ 25", (0.55, 0.95, 0.6)),
     ]),
-    frame("Stats", U2(0.5, 0, 0.5, 0), U2(0, 300, 0, 318), anchor=(0.5, 0.5), visible=False,
+    frame("Stats", U2(0.5, 0, 0.5, 0), U2(0, 300, 0, 346), anchor=(0.5, 0.5), visible=False,
           color=(0.08, 0.1, 0.16), transparency=0.06, children=[
         label("Title", U2(0, 12, 0, 6), U2(1, -124, 0, 34), "Your stats", "GothamBlack", "Left"),
         button("Close", U2(1, -6, 0, 4), U2(0, 48, 0, 48), "X", (0.95, 0.35, 0.3), anchor=(1, 0)),
@@ -87,7 +87,7 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
             label("Name", U2(0, 8, 0, 2), U2(0.68, -8, 1, -4), "Stat", "GothamMedium", "Left"),
             label("Value", U2(1, -8, 0, 2), U2(0.32, -8, 1, -4), "0", "GothamBlack", "Right", (1, 0.85, 0.3),
                   extra={"AnchorPoint": V2(1, 0)}),
-        ]) for i in range(1, 11)],
+        ]) for i in range(1, 12)],
         frame("Awards", U2(0, 0, 0, 0), U2(1, 0, 1, 0), visible=False, color=(0.08, 0.1, 0.16), transparency=0, children=[
             label("Title", U2(0, 12, 0, 6), U2(1, -124, 0, 34), "Achievements", "GothamBlack", "Left"),
             button("Back", U2(1, -60, 0, 4), U2(0, 48, 0, 48), "📊", (0.75, 0.85, 1), anchor=(1, 0)),

@@ -186,6 +186,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 		if def then
 			showBanner(def.DisplayName .. (if def.Heal then " +" .. def.Heal .. " health!" else "!"), def.Color)
 		end
+	elseif kind == "Buddy" then -- B64-1
+		showBanner("🤝 Your buddy: " .. tostring(a) .. ". Both stay dry for +" .. tostring(b) .. " coins!", Color3.fromRGB(110, 230, 255))
 	elseif kind == "SeasonTier" then -- B61-1
 		showBanner("🌧 Monsoon Pass tier " .. tostring(a) .. "!  " .. tostring(b), Color3.fromRGB(150, 210, 255))
 	elseif kind == "Achievement" then -- B57-1

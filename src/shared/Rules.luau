@@ -403,6 +403,22 @@ end
 
 -- B49-1 whirlpool pull on a swimmer at offset (dx, dz) from the centre: inward (stronger near the middle) plus a
 -- sideways swirl. Returns the velocity (vx, vz); zero outside the radius or right at the centre.
+-- B64-1 buddy rounds: shuffle the user ids and pair them two by two. With an odd count one player
+-- has no buddy. Returns userId -> buddy userId (both directions). roll() gives a number in [0, 1).
+function Rules.PairUp(ids: { number }, roll: () -> number): { [number]: number }
+	local list = table.clone(ids)
+	for i = #list, 2, -1 do
+		local j = math.min(i, math.floor(roll() * i) + 1)
+		list[i], list[j] = list[j], list[i]
+	end
+	local pairs: { [number]: number } = {}
+	for i = 1, #list - 1, 2 do
+		pairs[list[i]] = list[i + 1]
+		pairs[list[i + 1]] = list[i]
+	end
+	return pairs
+end
+
 function Rules.WhirlPull(dx: number, dz: number, radius: number, strength: number): (number, number)
 	local d = math.sqrt(dx * dx + dz * dz)
 	if d > radius or d < 0.5 then

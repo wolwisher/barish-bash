@@ -38,7 +38,7 @@ end
 
 local function refresh()
 	local current = stats()
-	for i = 1, 10 do
+	for i = 1, 11 do
 		local row = panel:WaitForChild("Row" .. i) :: Frame
 		local entry = Config.Stats.Rows[i]
 		row.Visible = entry ~= nil

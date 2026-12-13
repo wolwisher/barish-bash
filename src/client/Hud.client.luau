@@ -1,0 +1,235 @@
+--!strict
+-- HUD: phase and timer, alive count, water level and next rise, coins, banners, round result, the shop
+-- (B7-1) and the glide toggle. Reads ReplicatedStorage / player attributes set by the server.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local Rules = require(Shared:WaitForChild("Rules"))
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local hud = playerGui:WaitForChild("HUD")
+local shopGui = playerGui:WaitForChild("Shop") :: ScreenGui
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local events = remotes:WaitForChild("RoundEvents") :: RemoteEvent
+local shopRequest = remotes:WaitForChild("ShopRequest") :: RemoteFunction
+
+local top = hud:WaitForChild("Top") :: Frame
+local phaseLabel = top:WaitForChild("Phase") :: TextLabel
+local infoLabel = top:WaitForChild("Info") :: TextLabel
+local banner = hud:WaitForChild("Banner") :: TextLabel
+local popScale = banner:WaitForChild("PopScale") :: UIScale
+local coinsLabel = hud:WaitForChild("Coins") :: TextLabel
+local shopButton = hud:WaitForChild("ShopButton") :: TextButton
+local umbrellaButton = hud:WaitForChild("UmbrellaButton") :: TextButton
+
+local function clock(seconds: number): string
+	seconds = math.max(0, math.floor(seconds))
+	return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
+end
+
+local function num(name: string): number
+	local v = ReplicatedStorage:GetAttribute(name)
+	return if typeof(v) == "number" then v else 0
+end
+
+--------------------------------------------------------------------------------
+-- Status line
+--------------------------------------------------------------------------------
+
+local roundStartedAt: number? = nil
+
+local function refreshTop()
+	local phase = ReplicatedStorage:GetAttribute("Phase")
+	local left = num("PhaseEnds") - workspace:GetServerTimeNow()
+	if ReplicatedStorage:GetAttribute("Waiting") == true then
+		phaseLabel.Text = "Waiting for players..."
+		infoLabel.Text = ""
+	elseif phase == "Lobby" then
+		phaseLabel.Text = "Next round in " .. clock(left)
+		infoLabel.Text = "Grab an umbrella in the SHOP!"
+	elseif phase == "Round" then
+		local cyclone = ReplicatedStorage:GetAttribute("Cyclone") == true
+		phaseLabel.Text = (if cyclone then "CYCLONE " else "Storm ") .. clock(left) .. "  |  " .. num("Alive") .. " dry"
+		local info = string.format("Water %d", math.floor(num("WaterLevel")))
+		if roundStartedAt then
+			local stages = Rules.PlanStages(Config.Flood.Stages, cyclone, Config.Cyclone.TimeScale, Config.Cyclone.ExtraLevel)
+			local elapsed = workspace:GetServerTimeNow() - roundStartedAt
+			local nextStage = Rules.NextStage(elapsed, stages)
+			if nextStage then
+				info ..= "  |  rises in " .. clock(stages[nextStage].Time - elapsed)
+			end
+		end
+		infoLabel.Text = info
+	elseif phase == "Results" then
+		phaseLabel.Text = "Storm over!"
+		infoLabel.Text = "Back to the lobby in " .. clock(left)
+	end
+end
+
+ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(function()
+	if ReplicatedStorage:GetAttribute("Phase") == "Round" then
+		roundStartedAt = num("PhaseEnds") - Config.Round.RoundSeconds
+	else
+		roundStartedAt = nil
+	end
+end)
+if ReplicatedStorage:GetAttribute("Phase") == "Round" then
+	roundStartedAt = num("PhaseEnds") - Config.Round.RoundSeconds
+end
+
+task.spawn(function()
+	while true do
+		refreshTop()
+		task.wait(0.25)
+	end
+end)
+
+--------------------------------------------------------------------------------
+-- Banners and results
+--------------------------------------------------------------------------------
+
+local bannerToken = 0
+local function showBanner(text: string, color: Color3?)
+	bannerToken += 1
+	local token = bannerToken
+	banner.Text = text
+	banner.TextColor3 = color or Color3.fromRGB(255, 235, 100)
+	popScale.Scale = 0.6
+	TweenService:Create(popScale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	task.delay(3, function()
+		if bannerToken == token then
+			banner.Text = ""
+		end
+	end)
+end
+
+local HAZARD_TEXT: { [string]: string } = {
+	Lightning = "Lightning! Get out of the red circles!",
+	Hail = "Hailstorm! Keep moving!",
+	Gust = "Gust of wind! Hold on!",
+}
+
+events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
+	if kind == "Banner" then
+		showBanner(tostring(a))
+	elseif kind == "Hazard" then
+		showBanner(HAZARD_TEXT[a] or tostring(a), Color3.fromRGB(255, 160, 90))
+	elseif kind == "Eliminated" and a == player.UserId then
+		showBanner("Washed away! Watch the rest from above.", Color3.fromRGB(150, 200, 255))
+	elseif kind == "Result" then
+		local coins = tonumber(a) or 0
+		if c then
+			showBanner("LAST ONE DRY! +" .. coins .. " coins", Color3.fromRGB(255, 215, 60))
+		elseif b then
+			showBanner("You survived! +" .. coins .. " coins", Color3.fromRGB(140, 240, 140))
+		else
+			showBanner("+" .. coins .. " coins. Climb higher next time!", Color3.fromRGB(200, 220, 255))
+		end
+	end
+end)
+
+local function refreshCoins()
+	local coins = player:GetAttribute("Coins")
+	coinsLabel.Text = (if typeof(coins) == "number" then tostring(coins) else "0") .. " coins"
+end
+player:GetAttributeChangedSignal("Coins"):Connect(refreshCoins)
+refreshCoins()
+
+--------------------------------------------------------------------------------
+-- Glide toggle (Glide.client reads the local GlideOn attribute)
+--------------------------------------------------------------------------------
+
+player:SetAttribute("GlideOn", true)
+umbrellaButton.Activated:Connect(function()
+	local on = player:GetAttribute("GlideOn") ~= true
+	player:SetAttribute("GlideOn", on)
+	umbrellaButton.Text = if on then "GLIDE: ON" else "GLIDE: OFF"
+end)
+
+--------------------------------------------------------------------------------
+-- Shop (B7-1)
+--------------------------------------------------------------------------------
+
+local panel = shopGui:WaitForChild("Panel") :: Frame
+local list = panel:WaitForChild("List") :: ScrollingFrame
+local template = panel:WaitForChild("Template") :: Frame
+local message = panel:WaitForChild("Message") :: TextLabel
+local close = panel:WaitForChild("Close") :: TextButton
+
+local function owned(attribute: string): { [string]: boolean }
+	local raw = player:GetAttribute(attribute)
+	if typeof(raw) ~= "string" then
+		return {}
+	end
+	local ok, value = pcall(HttpService.JSONDecode, HttpService, raw)
+	return if ok and typeof(value) == "table" then value else {}
+end
+
+local function rebuildShop()
+	if not shopGui.Enabled then
+		return
+	end
+	for _, child in list:GetChildren() do
+		if child:IsA("Frame") then
+			child:Destroy()
+		end
+	end
+	local coins = tonumber(player:GetAttribute("Coins")) or 0
+	local order = 0
+	local function add(kind: string, id: string, name: string, detail: string, color: Color3, price: number, have: boolean, equipped: boolean)
+		order += 1
+		local row = template:Clone()
+		row.Name = kind .. id
+		row.LayoutOrder = order
+		row.Visible = true
+		;(row:WaitForChild("Swatch") :: Frame).BackgroundColor3 = color
+		;(row:WaitForChild("ItemName") :: TextLabel).Text = name
+		;(row:WaitForChild("Detail") :: TextLabel).Text = detail
+		local action = row:WaitForChild("Action") :: TextButton
+		local enabled = not equipped and (have or coins >= price)
+		action.Text = if equipped then "EQUIPPED" elseif have then "EQUIP" else price .. " coins"
+		action.AutoButtonColor = enabled
+		action.BackgroundColor3 = if enabled then Color3.fromRGB(255, 196, 0) else Color3.fromRGB(120, 125, 140)
+		action.Activated:Connect(function()
+			if not enabled then
+				return
+			end
+			local ok, result = pcall(shopRequest.InvokeServer, shopRequest, if have then "Equip" else "Buy", kind, id)
+			if ok and typeof(result) == "table" then
+				message.Text = tostring(result.message)
+				message.TextColor3 = if result.ok then Color3.fromRGB(130, 230, 130) else Color3.fromRGB(255, 140, 120)
+			end
+		end)
+		row.Parent = list
+	end
+	local S = Config.Shop
+	local umbrellas, trails = owned("Umbrellas"), owned("Trails")
+	for _, id in S.UmbrellaOrder do
+		local u = S.Umbrellas[id]
+		add("Umbrella", id, u.DisplayName, string.format("Umbrella | glide fall speed %d", u.FallSpeed), u.Color, u.Price,
+			umbrellas[id] == true, player:GetAttribute("Umbrella") == id)
+	end
+	for _, id in S.TrailOrder do
+		local t = S.Trails[id]
+		add("Trail", id, t.DisplayName, "Trail", t.Color, t.Price, trails[id] == true, player:GetAttribute("Trail") == id)
+	end
+end
+
+shopButton.Activated:Connect(function()
+	shopGui.Enabled = not shopGui.Enabled
+	message.Text = "Umbrellas let you glide down slowly. Better ones glide longer."
+	message.TextColor3 = Color3.fromRGB(255, 217, 102)
+	rebuildShop()
+end)
+close.Activated:Connect(function()
+	shopGui.Enabled = false
+end)
+for _, name in { "Coins", "Umbrellas", "Trails", "Umbrella", "Trail" } do
+	player:GetAttributeChangedSignal(name):Connect(rebuildShop)
+end

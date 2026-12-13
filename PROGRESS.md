@@ -1,0 +1,21 @@
+# Progress and project memory
+
+## Status (2026-12-13)
+- Started on its own after Bo Kata! was finished (the owner asked for a new game once that one was done and tested).
+- Done: B1-1, B1-2, B2-1, B3-1, B3-2, B4-1, B4-2, B5-1, B5-2, B6-1, B7-1, B8-1, B9-1.
+- Next: B9-2 lobby leaderboard; sounds (needs audio asset IDs); in-Studio self-test; playtest tuning.
+- Not tested in a live Studio session yet: built, type-checked, unit-tested and map-checked offline only.
+
+## Decisions
+- Water is Terrain water (FillBlock every 0.2 studs of rise), so players can swim to a ladder. A plain part
+  can't be swum in, and the first version would have drowned anyone who dropped to the street.
+- Damage is a server height check every 0.25 s (feet under = 12/s, head under = 40/s), not Touched events.
+- Gust push and umbrella glide run on each client for its own character (characters are client-owned). They
+  are effects and perks; coins only come from the server's round results.
+- Lightning targets land near (not on) random alive players, so strikes matter but can be dodged.
+- Win = survived the round (or last one dry). Rewards: Rules.Reward (unit-tested).
+- No GitHub remote: committed locally; backups are zipped to the owner.
+
+## Tooling used offline
+- Rojo 7.4.4, luau-lsp analyze (clean), `luau tests/run.luau` (32 tests),
+  `tools/check_ui.py`, `tools/check_names.py`, `tools/check_town.py` (dry roofs at every stage).

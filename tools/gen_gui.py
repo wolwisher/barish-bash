@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Generates the StarterGui layouts (src/gui/HUD.model.json, Shop.model.json). Buttons are >= 44 px (B8-1).
+Run: python3 tools/gen_gui.py"""
+import json, os
+
+def U2(xs, xo, ys, yo): return {"UDim2": [[xs, xo], [ys, yo]]}
+def V2(x, y): return {"Vector2": [x, y]}
+def UD(s, o): return {"UDim": [s, o]}
+def corner(r=12): return {"name": "Corner", "className": "UICorner", "properties": {"CornerRadius": UD(0, r)}}
+def stroke(): return {"name": "Stroke", "className": "UIStroke", "properties": {"Thickness": 2, "Transparency": 0.4}}
+def node(name, cls, props, children=None):
+    n = {"name": name, "className": cls, "properties": props}
+    if children: n["children"] = children
+    return n
+def label(name, pos, size, text, font="GothamBold", align="Center", color=(1, 1, 1), extra=None, children=None):
+    p = {"Position": pos, "Size": size, "BackgroundTransparency": 1, "Font": font, "Text": text,
+         "TextScaled": True, "TextXAlignment": align, "TextColor3": list(color), "TextStrokeTransparency": 0.5}
+    if extra: p.update(extra)
+    return node(name, "TextLabel", p, children)
+def button(name, pos, size, text, color, anchor=(0, 0), visible=True):
+    return node(name, "TextButton", {"AnchorPoint": V2(*anchor), "Position": pos, "Size": size, "Visible": visible,
+        "BackgroundColor3": list(color), "Font": "GothamBold", "Text": text, "TextScaled": True,
+        "TextColor3": [0.1, 0.1, 0.1]}, [corner(10),
+        node("Padding", "UIPadding", {"PaddingTop": UD(0.18, 0), "PaddingBottom": UD(0.18, 0),
+                                       "PaddingLeft": UD(0, 6), "PaddingRight": UD(0, 6)})])
+def frame(name, pos, size, anchor=(0, 0), color=(0.08, 0.1, 0.16), transparency=0.25, children=None, visible=True):
+    return node(name, "Frame", {"AnchorPoint": V2(*anchor), "Position": pos, "Size": size, "Visible": visible,
+        "BackgroundColor3": list(color), "BackgroundTransparency": transparency}, [corner(10)] + (children or []))
+
+hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Sibling", "IgnoreGuiInset": False}, [
+    frame("Top", U2(0.5, 0, 0, 8), U2(0, 300, 0, 58), anchor=(0.5, 0), children=[
+        label("Phase", U2(0, 8, 0, 4), U2(1, -16, 0, 28), "Waiting for players"),
+        label("Info", U2(0, 8, 0, 32), U2(1, -16, 0, 22), "", "GothamMedium", color=(0.75, 0.88, 1)),
+    ]),
+    label("Banner", U2(0.5, 0, 0.3, 0), U2(0.8, 0, 0.12, 0), "", "GothamBlack", color=(1, 0.92, 0.4),
+          extra={"AnchorPoint": V2(0.5, 0.5)}, children=[node("PopScale", "UIScale", {"Scale": 1})]),
+    label("Coins", U2(0, 12, 0, 8), U2(0, 150, 0, 40), "0 coins", "GothamBlack", "Left", (1, 0.85, 0.3)),
+    button("ShopButton", U2(0, 12, 0, 56), U2(0, 120, 0, 48), "SHOP", (1, 0.77, 0)),
+    button("UmbrellaButton", U2(0, 12, 0, 112), U2(0, 150, 0, 48), "GLIDE: ON", (0.55, 0.85, 1)),
+    frame("Spectate", U2(0.5, 0, 1, -12), U2(0, 360, 0, 64), anchor=(0.5, 1), visible=False, children=[
+        button("Prev", U2(0, 8, 0.5, 0), U2(0, 56, 0, 48), "<", (0.85, 0.85, 0.9), anchor=(0, 0.5)),
+        label("Name", U2(0, 70, 0, 8), U2(1, -140, 1, -16), "Spectating"),
+        button("Next", U2(1, -8, 0.5, 0), U2(0, 56, 0, 48), ">", (0.85, 0.85, 0.9), anchor=(1, 0.5)),
+    ]),
+])
+hud.pop("name")
+
+row = node("Template", "Frame", {"Visible": False, "Size": U2(1, -12, 0, 64), "BackgroundColor3": [0.16, 0.18, 0.26]}, [
+    corner(10),
+    node("Swatch", "Frame", {"Position": U2(0, 8, 0.5, -22), "Size": U2(0, 44, 0, 44), "BackgroundColor3": [1, 1, 1]}, [corner(22)]),
+    label("ItemName", U2(0, 64, 0, 6), U2(0.55, -64, 0, 28), "Item", align="Left"),
+    label("Detail", U2(0, 64, 0, 34), U2(0.55, -64, 0, 22), "Detail", "GothamMedium", "Left", (0.8, 0.85, 0.95)),
+    button("Action", U2(1, -8, 0.5, 0), U2(0, 132, 0, 48), "BUY", (1, 0.77, 0), anchor=(1, 0.5)),
+])
+shop = node("Shop", "ScreenGui", {"Enabled": False, "ResetOnSpawn": False, "ZIndexBehavior": "Sibling", "DisplayOrder": 5}, [
+    node("Panel", "Frame", {"AnchorPoint": V2(0.5, 0.5), "Position": U2(0.5, 0, 0.5, 0), "Size": U2(0.9, 0, 0.82, 0),
+        "BackgroundColor3": [0.1, 0.12, 0.18], "BackgroundTransparency": 0.05}, [
+        corner(16),
+        node("SizeLimit", "UISizeConstraint", {"MaxSize": V2(720, 560)}),
+        label("Title", U2(0, 16, 0, 10), U2(1, -96, 0, 40), "Monsoon Shop", "GothamBlack", "Left"),
+        button("Close", U2(1, -10, 0, 8), U2(0, 48, 0, 48), "X", (0.95, 0.35, 0.3), anchor=(1, 0)),
+        label("Message", U2(0, 16, 0, 54), U2(1, -32, 0, 24), "", "GothamMedium", "Left", (1, 0.85, 0.4)),
+        node("List", "ScrollingFrame", {"Position": U2(0, 12, 0, 84), "Size": U2(1, -24, 1, -96),
+            "BackgroundTransparency": 1, "BorderSizePixel": 0, "ScrollBarThickness": 8,
+            "AutomaticCanvasSize": "Y", "CanvasSize": U2(0, 0, 0, 0)},
+            [node("Layout", "UIListLayout", {"Padding": UD(0, 8), "SortOrder": "LayoutOrder"})]),
+        row,
+    ]),
+])
+shop.pop("name")
+
+out = os.path.join(os.path.dirname(__file__), "..", "src", "gui")
+os.makedirs(out, exist_ok=True)
+for name, tree in (("HUD", hud), ("Shop", shop)):
+    with open(os.path.join(out, name + ".model.json"), "w") as f:
+        json.dump(tree, f, indent=1)
+print("wrote HUD and Shop layouts")

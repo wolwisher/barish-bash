@@ -1,0 +1,109 @@
+--!strict
+-- Barish Bash! — every tunable number lives here. Server and client both read it.
+-- Units: studs, seconds, studs/s.
+
+local Config = {}
+
+-- B1: rounds
+Config.Round = {
+	MinPlayers = 1, -- 1 so it can be tested alone in Studio; 2 is better live
+	IntermissionSeconds = 20,
+	RoundSeconds = 150, -- the storm passes after this
+	ResultsSeconds = 8,
+	EndWhenOneLeft = true, -- only if the round started with 2+ players
+	DropHeight = 40, -- players are dropped this far above a random roof
+	LobbyName = "Lobby", -- Workspace.Town.Lobby (spawn platform)
+}
+
+-- B3: flood. Water rises to each stage's Level at its Time (seconds into the round).
+Config.Flood = {
+	StartLevel = -2,
+	Stages = {
+		{ Time = 15, Level = 6 },
+		{ Time = 35, Level = 14 },
+		{ Time = 60, Level = 24 },
+		{ Time = 85, Level = 34 },
+		{ Time = 110, Level = 44 },
+		{ Time = 130, Level = 54 },
+	},
+	RiseSeconds = 6, -- how long each rise takes
+	WarningSeconds = 5, -- banner before each rise
+	-- Water is Terrain water, so players can swim. Swimming at the surface hurts a little (time to reach a
+	-- ladder); going under hurts a lot.
+	DamagePerSecond = 12, -- while your feet are under water (swimming)
+	DeepDamagePerSecond = 40, -- while your head is under water
+	TickSeconds = 0.25,
+	AreaSize = 252, -- water covers the town (inside the edge walls)
+	FloorLevel = 0, -- water is only filled above the ground
+	FillStep = 0.2, -- studs of rise between terrain fills
+	WaterColor = Color3.fromRGB(70, 120, 170),
+	WaterTransparency = 0.5,
+}
+
+-- B4: weather hazards
+Config.Hazards = {
+	FirstAfter = 12,
+	MinGap = 15,
+	MaxGap = 25,
+	Weights = { Lightning = 50, Hail = 30, Gust = 20 } :: { [string]: number },
+	Order = { "Lightning", "Hail", "Gust" },
+	Lightning = { Strikes = 3, WarnSeconds = 3, Radius = 9, Damage = 70 },
+	Hail = { Stones = 18, Seconds = 6, Damage = 20, Radius = 3, Size = 1.6 },
+	Gust = { Seconds = 4, Speed = 26 }, -- sideways push, studs/s, applied by each client
+}
+
+-- B5: rewards
+Config.Rewards = {
+	PerStageSurvived = 5,
+	Survived = 40,
+	LastStanding = 60,
+	Participation = 5,
+	CycloneMultiplier = 2,
+}
+
+-- B9-1: cyclone rounds
+Config.Cyclone = {
+	Chance = 1 / 6,
+	TimeScale = 0.8, -- stages come sooner (times × this)
+	ExtraLevel = 4, -- and water goes higher
+	SkyTint = Color3.fromRGB(120, 130, 160),
+}
+
+-- B6: data
+Config.Data = {
+	StoreName = "BarishBashData_v1",
+	KeyPrefix = "Player_",
+	StartingCoins = 0,
+}
+
+-- B7: shop. Umbrellas let you glide (fall slower while holding jump in the air).
+Config.Shop = {
+	RequestCooldown = 0.25,
+	Umbrellas = {
+		Plain = { DisplayName = "Plain Umbrella", Price = 0, Color = Color3.fromRGB(40, 40, 50), FallSpeed = 18 },
+		Sunflower = { DisplayName = "Sunflower", Price = 150, Color = Color3.fromRGB(255, 200, 40), FallSpeed = 14 },
+		Lotus = { DisplayName = "Lotus", Price = 400, Color = Color3.fromRGB(255, 120, 180), FallSpeed = 11 },
+		Peacock = { DisplayName = "Peacock", Price = 900, Color = Color3.fromRGB(20, 140, 150), FallSpeed = 8 },
+	} :: { [string]: { DisplayName: string, Price: number, Color: Color3, FallSpeed: number } },
+	UmbrellaOrder = { "Plain", "Sunflower", "Lotus", "Peacock" },
+	DefaultUmbrella = "Plain",
+	Trails = {
+		None = { DisplayName = "No Trail", Price = 0, Color = Color3.fromRGB(255, 255, 255) },
+		Raindrop = { DisplayName = "Raindrop Trail", Price = 120, Color = Color3.fromRGB(120, 190, 255) },
+		Rainbow = { DisplayName = "Rainbow Trail", Price = 600, Color = Color3.fromRGB(255, 120, 60) },
+	} :: { [string]: { DisplayName: string, Price: number, Color: Color3 } },
+	TrailOrder = { "None", "Raindrop", "Rainbow" },
+	DefaultTrail = "None",
+}
+
+-- Glide (client, own character only): while airborne and holding jump with an umbrella.
+Config.Glide = {
+	MinHeightAboveGround = 4,
+}
+
+-- B8: UI
+Config.UI = {
+	MinButton = 44,
+}
+
+return Config

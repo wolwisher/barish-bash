@@ -1,0 +1,4285 @@
+{
+ "className": "Folder",
+ "children": [
+  {
+   "name": "Ground",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     284.0,
+     1,
+     284.0
+    ],
+    "Position": [
+     0,
+     -0.5,
+     0
+    ],
+    "Color": [
+     0.4,
+     0.55,
+     0.3
+    ],
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "Streets",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     218,
+     0.2,
+     218
+    ],
+    "Position": [
+     0,
+     0.1,
+     0
+    ],
+    "Color": [
+     0.3,
+     0.3,
+     0.34
+    ],
+    "Material": "Asphalt",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "Houses",
+   "className": "Folder",
+   "children": [
+    {
+     "name": "House01",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         44,
+         20
+        ],
+        "Position": [
+         -85.0,
+         22.0,
+         -85.0
+        ],
+        "Color": [
+         0.98,
+         0.83,
+         0.5
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -85.0,
+         44.5,
+         -85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         46,
+         2
+        ],
+        "Position": [
+         -85.0,
+         23.0,
+         -96.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House02",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         62,
+         20
+        ],
+        "Position": [
+         -51.0,
+         31.0,
+         -85.0
+        ],
+        "Color": [
+         0.62,
+         0.8,
+         0.9
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -51.0,
+         62.5,
+         -85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         64,
+         2
+        ],
+        "Position": [
+         -40.0,
+         32.0,
+         -85.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House03",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         44,
+         20
+        ],
+        "Position": [
+         -17.0,
+         22.0,
+         -85.0
+        ],
+        "Color": [
+         0.76,
+         0.88,
+         0.62
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -17.0,
+         44.5,
+         -85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         46,
+         2
+        ],
+        "Position": [
+         -17.0,
+         23.0,
+         -74.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House04",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         44,
+         20
+        ],
+        "Position": [
+         17.0,
+         22.0,
+         -85.0
+        ],
+        "Color": [
+         0.9,
+         0.7,
+         0.85
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         17.0,
+         44.5,
+         -85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         46,
+         2
+        ],
+        "Position": [
+         6.0,
+         23.0,
+         -85.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House05",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         50,
+         20
+        ],
+        "Position": [
+         51.0,
+         25.0,
+         -85.0
+        ],
+        "Color": [
+         0.85,
+         0.85,
+         0.78
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         51.0,
+         50.5,
+         -85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         52,
+         2
+        ],
+        "Position": [
+         51.0,
+         26.0,
+         -96.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House06",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         56,
+         20
+        ],
+        "Position": [
+         85.0,
+         28.0,
+         -85.0
+        ],
+        "Color": [
+         0.7,
+         0.72,
+         0.92
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         85.0,
+         56.5,
+         -85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         58,
+         2
+        ],
+        "Position": [
+         96.0,
+         29.0,
+         -85.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House07",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         20,
+         20
+        ],
+        "Position": [
+         -85.0,
+         10.0,
+         -51.0
+        ],
+        "Color": [
+         0.95,
+         0.76,
+         0.55
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -85.0,
+         20.5,
+         -51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         22,
+         2
+        ],
+        "Position": [
+         -74.0,
+         11.0,
+         -51.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate1",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         20,
+         3
+        ],
+        "Position": [
+         -74.0,
+         10.0,
+         -48.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate2",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         16,
+         3
+        ],
+        "Position": [
+         -74.0,
+         8.0,
+         -45.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate3",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         12,
+         3
+        ],
+        "Position": [
+         -74.0,
+         6.0,
+         -42.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate4",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         8,
+         3
+        ],
+        "Position": [
+         -74.0,
+         4.0,
+         -39.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate5",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         4,
+         3
+        ],
+        "Position": [
+         -74.0,
+         2.0,
+         -36.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House08",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         16,
+         20
+        ],
+        "Position": [
+         -51.0,
+         8.0,
+         -51.0
+        ],
+        "Color": [
+         0.93,
+         0.62,
+         0.48
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -51.0,
+         16.5,
+         -51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         18,
+         2
+        ],
+        "Position": [
+         -51.0,
+         9.0,
+         -40.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate1",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         16,
+         3
+        ],
+        "Position": [
+         -48.0,
+         8.0,
+         -40.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate2",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         12,
+         3
+        ],
+        "Position": [
+         -45.0,
+         6.0,
+         -40.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate3",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         8,
+         3
+        ],
+        "Position": [
+         -42.0,
+         4.0,
+         -40.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate4",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         4,
+         3
+        ],
+        "Position": [
+         -39.0,
+         2.0,
+         -40.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House09",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         50,
+         20
+        ],
+        "Position": [
+         -17.0,
+         25.0,
+         -51.0
+        ],
+        "Color": [
+         0.98,
+         0.83,
+         0.5
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -17.0,
+         50.5,
+         -51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         52,
+         2
+        ],
+        "Position": [
+         -28.0,
+         26.0,
+         -51.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House10",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         44,
+         20
+        ],
+        "Position": [
+         17.0,
+         22.0,
+         -51.0
+        ],
+        "Color": [
+         0.62,
+         0.8,
+         0.9
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         17.0,
+         44.5,
+         -51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         46,
+         2
+        ],
+        "Position": [
+         17.0,
+         23.0,
+         -62.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House11",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         62,
+         20
+        ],
+        "Position": [
+         51.0,
+         31.0,
+         -51.0
+        ],
+        "Color": [
+         0.76,
+         0.88,
+         0.62
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         51.0,
+         62.5,
+         -51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         64,
+         2
+        ],
+        "Position": [
+         62.0,
+         32.0,
+         -51.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House12",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         56,
+         20
+        ],
+        "Position": [
+         85.0,
+         28.0,
+         -51.0
+        ],
+        "Color": [
+         0.9,
+         0.7,
+         0.85
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         85.0,
+         56.5,
+         -51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         58,
+         2
+        ],
+        "Position": [
+         85.0,
+         29.0,
+         -40.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House13",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         56,
+         20
+        ],
+        "Position": [
+         -85.0,
+         28.0,
+         -17.0
+        ],
+        "Color": [
+         0.85,
+         0.85,
+         0.78
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -85.0,
+         56.5,
+         -17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         58,
+         2
+        ],
+        "Position": [
+         -85.0,
+         29.0,
+         -6.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House14",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         12,
+         20
+        ],
+        "Position": [
+         -51.0,
+         6.0,
+         -17.0
+        ],
+        "Color": [
+         0.7,
+         0.72,
+         0.92
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -51.0,
+         12.5,
+         -17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         14,
+         2
+        ],
+        "Position": [
+         -62.0,
+         7.0,
+         -17.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate1",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         12,
+         3
+        ],
+        "Position": [
+         -62.0,
+         6.0,
+         -14.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate2",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         8,
+         3
+        ],
+        "Position": [
+         -62.0,
+         4.0,
+         -11.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate3",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         4,
+         3
+        ],
+        "Position": [
+         -62.0,
+         2.0,
+         -8.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tower15",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         72,
+         20
+        ],
+        "Position": [
+         -17.0,
+         36.0,
+         -17.0
+        ],
+        "Color": [
+         0.55,
+         0.5,
+         0.6
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -17.0,
+         72.5,
+         -17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         74,
+         2
+        ],
+        "Position": [
+         -17.0,
+         37.0,
+         -28.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tower16",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         72,
+         20
+        ],
+        "Position": [
+         17.0,
+         36.0,
+         -17.0
+        ],
+        "Color": [
+         0.55,
+         0.5,
+         0.6
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         17.0,
+         72.5,
+         -17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         74,
+         2
+        ],
+        "Position": [
+         28.0,
+         37.0,
+         -17.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House17",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         56,
+         20
+        ],
+        "Position": [
+         51.0,
+         28.0,
+         -17.0
+        ],
+        "Color": [
+         0.98,
+         0.83,
+         0.5
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         51.0,
+         56.5,
+         -17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         58,
+         2
+        ],
+        "Position": [
+         51.0,
+         29.0,
+         -6.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House18",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         12,
+         20
+        ],
+        "Position": [
+         85.0,
+         6.0,
+         -17.0
+        ],
+        "Color": [
+         0.62,
+         0.8,
+         0.9
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         85.0,
+         12.5,
+         -17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         14,
+         2
+        ],
+        "Position": [
+         74.0,
+         7.0,
+         -17.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate1",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         12,
+         3
+        ],
+        "Position": [
+         74.0,
+         6.0,
+         -14.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate2",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         8,
+         3
+        ],
+        "Position": [
+         74.0,
+         4.0,
+         -11.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate3",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         4,
+         3
+        ],
+        "Position": [
+         74.0,
+         2.0,
+         -8.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House19",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         50,
+         20
+        ],
+        "Position": [
+         -85.0,
+         25.0,
+         17.0
+        ],
+        "Color": [
+         0.76,
+         0.88,
+         0.62
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -85.0,
+         50.5,
+         17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         52,
+         2
+        ],
+        "Position": [
+         -96.0,
+         26.0,
+         17.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House20",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         62,
+         20
+        ],
+        "Position": [
+         -51.0,
+         31.0,
+         17.0
+        ],
+        "Color": [
+         0.9,
+         0.7,
+         0.85
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -51.0,
+         62.5,
+         17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         64,
+         2
+        ],
+        "Position": [
+         -51.0,
+         32.0,
+         6.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tower21",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         72,
+         20
+        ],
+        "Position": [
+         -17.0,
+         36.0,
+         17.0
+        ],
+        "Color": [
+         0.55,
+         0.5,
+         0.6
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -17.0,
+         72.5,
+         17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         74,
+         2
+        ],
+        "Position": [
+         -6.0,
+         37.0,
+         17.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tower22",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         72,
+         20
+        ],
+        "Position": [
+         17.0,
+         36.0,
+         17.0
+        ],
+        "Color": [
+         0.55,
+         0.5,
+         0.6
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         17.0,
+         72.5,
+         17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         74,
+         2
+        ],
+        "Position": [
+         17.0,
+         37.0,
+         28.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House23",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         38,
+         20
+        ],
+        "Position": [
+         51.0,
+         19.0,
+         17.0
+        ],
+        "Color": [
+         0.95,
+         0.76,
+         0.55
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         51.0,
+         38.5,
+         17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         40,
+         2
+        ],
+        "Position": [
+         40.0,
+         20.0,
+         17.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House24",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         44,
+         20
+        ],
+        "Position": [
+         85.0,
+         22.0,
+         17.0
+        ],
+        "Color": [
+         0.93,
+         0.62,
+         0.48
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         85.0,
+         44.5,
+         17.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         46,
+         2
+        ],
+        "Position": [
+         85.0,
+         23.0,
+         6.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House25",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         62,
+         20
+        ],
+        "Position": [
+         -85.0,
+         31.0,
+         51.0
+        ],
+        "Color": [
+         0.98,
+         0.83,
+         0.5
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -85.0,
+         62.5,
+         51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         64,
+         2
+        ],
+        "Position": [
+         -85.0,
+         32.0,
+         40.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House26",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         56,
+         20
+        ],
+        "Position": [
+         -51.0,
+         28.0,
+         51.0
+        ],
+        "Color": [
+         0.62,
+         0.8,
+         0.9
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -51.0,
+         56.5,
+         51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         58,
+         2
+        ],
+        "Position": [
+         -40.0,
+         29.0,
+         51.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House27",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         62,
+         20
+        ],
+        "Position": [
+         -17.0,
+         31.0,
+         51.0
+        ],
+        "Color": [
+         0.76,
+         0.88,
+         0.62
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -17.0,
+         62.5,
+         51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         64,
+         2
+        ],
+        "Position": [
+         -17.0,
+         32.0,
+         62.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House28",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         16,
+         20
+        ],
+        "Position": [
+         17.0,
+         8.0,
+         51.0
+        ],
+        "Color": [
+         0.9,
+         0.7,
+         0.85
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         17.0,
+         16.5,
+         51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         18,
+         2
+        ],
+        "Position": [
+         6.0,
+         9.0,
+         51.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate1",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         16,
+         3
+        ],
+        "Position": [
+         6.0,
+         8.0,
+         54.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate2",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         12,
+         3
+        ],
+        "Position": [
+         6.0,
+         6.0,
+         57.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate3",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         8,
+         3
+        ],
+        "Position": [
+         6.0,
+         4.0,
+         60.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate4",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         4,
+         3
+        ],
+        "Position": [
+         6.0,
+         2.0,
+         63.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House29",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         56,
+         20
+        ],
+        "Position": [
+         51.0,
+         28.0,
+         51.0
+        ],
+        "Color": [
+         0.85,
+         0.85,
+         0.78
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         51.0,
+         56.5,
+         51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         58,
+         2
+        ],
+        "Position": [
+         51.0,
+         29.0,
+         40.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House30",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         62,
+         20
+        ],
+        "Position": [
+         85.0,
+         31.0,
+         51.0
+        ],
+        "Color": [
+         0.7,
+         0.72,
+         0.92
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         85.0,
+         62.5,
+         51.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         64,
+         2
+        ],
+        "Position": [
+         96.0,
+         32.0,
+         51.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House31",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         50,
+         20
+        ],
+        "Position": [
+         -85.0,
+         25.0,
+         85.0
+        ],
+        "Color": [
+         0.95,
+         0.76,
+         0.55
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -85.0,
+         50.5,
+         85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         52,
+         2
+        ],
+        "Position": [
+         -74.0,
+         26.0,
+         85.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House32",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         12,
+         20
+        ],
+        "Position": [
+         -51.0,
+         6.0,
+         85.0
+        ],
+        "Color": [
+         0.93,
+         0.62,
+         0.48
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -51.0,
+         12.5,
+         85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         14,
+         2
+        ],
+        "Position": [
+         -51.0,
+         7.0,
+         96.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate1",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         12,
+         3
+        ],
+        "Position": [
+         -48.0,
+         6.0,
+         96.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate2",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         8,
+         3
+        ],
+        "Position": [
+         -45.0,
+         4.0,
+         96.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate3",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         4,
+         3
+        ],
+        "Position": [
+         -42.0,
+         2.0,
+         96.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House33",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         8,
+         20
+        ],
+        "Position": [
+         -17.0,
+         4.0,
+         85.0
+        ],
+        "Color": [
+         0.98,
+         0.83,
+         0.5
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         -17.0,
+         8.5,
+         85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         10,
+         2
+        ],
+        "Position": [
+         -28.0,
+         5.0,
+         85.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate1",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         8,
+         3
+        ],
+        "Position": [
+         -28.0,
+         4.0,
+         88.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate2",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         4,
+         3
+        ],
+        "Position": [
+         -28.0,
+         2.0,
+         91.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House34",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         8,
+         20
+        ],
+        "Position": [
+         17.0,
+         4.0,
+         85.0
+        ],
+        "Color": [
+         0.62,
+         0.8,
+         0.9
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         17.0,
+         8.5,
+         85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         10,
+         2
+        ],
+        "Position": [
+         17.0,
+         5.0,
+         74.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate1",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         8,
+         3
+        ],
+        "Position": [
+         20.0,
+         4.0,
+         74.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate2",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         4,
+         3
+        ],
+        "Position": [
+         23.0,
+         2.0,
+         74.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House35",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         20,
+         20
+        ],
+        "Position": [
+         51.0,
+         10.0,
+         85.0
+        ],
+        "Color": [
+         0.76,
+         0.88,
+         0.62
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         51.0,
+         20.5,
+         85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         22,
+         2
+        ],
+        "Position": [
+         62.0,
+         11.0,
+         85.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate1",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         20,
+         3
+        ],
+        "Position": [
+         62.0,
+         10.0,
+         88.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate2",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         16,
+         3
+        ],
+        "Position": [
+         62.0,
+         8.0,
+         91.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate3",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         12,
+         3
+        ],
+        "Position": [
+         62.0,
+         6.0,
+         94.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate4",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         8,
+         3
+        ],
+        "Position": [
+         62.0,
+         4.0,
+         97.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate5",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         4,
+         3
+        ],
+        "Position": [
+         62.0,
+         2.0,
+         100.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    },
+    {
+     "name": "House36",
+     "className": "Model",
+     "children": [
+      {
+       "name": "Building",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         20,
+         20,
+         20
+        ],
+        "Position": [
+         85.0,
+         10.0,
+         85.0
+        ],
+        "Color": [
+         0.9,
+         0.7,
+         0.85
+        ],
+        "Material": "Brick",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Roof",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         21,
+         1,
+         21
+        ],
+        "Position": [
+         85.0,
+         20.5,
+         85.0
+        ],
+        "Color": [
+         0.82,
+         0.8,
+         0.76
+        ],
+        "Material": "Concrete",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Tags": [
+         "Roof"
+        ]
+       }
+      },
+      {
+       "name": "Ladder",
+       "className": "TrussPart",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         2,
+         22,
+         2
+        ],
+        "Position": [
+         85.0,
+         11.0,
+         96.0
+        ],
+        "Color": [
+         0.45,
+         0.32,
+         0.22
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate1",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         20,
+         3
+        ],
+        "Position": [
+         88.0,
+         10.0,
+         96.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate2",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         16,
+         3
+        ],
+        "Position": [
+         91.0,
+         8.0,
+         96.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate3",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         12,
+         3
+        ],
+        "Position": [
+         94.0,
+         6.0,
+         96.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate4",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         8,
+         3
+        ],
+        "Position": [
+         97.0,
+         4.0,
+         96.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      },
+      {
+       "name": "Crate5",
+       "className": "Part",
+       "properties": {
+        "Anchored": true,
+        "Size": [
+         3,
+         4,
+         3
+        ],
+        "Position": [
+         100.0,
+         2.0,
+         96.0
+        ],
+        "Color": [
+         0.62,
+         0.45,
+         0.26
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Walls",
+   "className": "Folder",
+   "children": [
+    {
+     "name": "WallN",
+     "className": "Part",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       244.0,
+       240,
+       2
+      ],
+      "Position": [
+       0,
+       120,
+       -122.0
+      ],
+      "Color": [
+       1,
+       1,
+       1
+      ],
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "Transparency": 1,
+      "CanQuery": false
+     }
+    },
+    {
+     "name": "WallS",
+     "className": "Part",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       244.0,
+       240,
+       2
+      ],
+      "Position": [
+       0,
+       120,
+       122.0
+      ],
+      "Color": [
+       1,
+       1,
+       1
+      ],
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "Transparency": 1,
+      "CanQuery": false
+     }
+    },
+    {
+     "name": "WallW",
+     "className": "Part",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       240,
+       244.0
+      ],
+      "Position": [
+       -122.0,
+       120,
+       0
+      ],
+      "Color": [
+       1,
+       1,
+       1
+      ],
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "Transparency": 1,
+      "CanQuery": false
+     }
+    },
+    {
+     "name": "WallE",
+     "className": "Part",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       2,
+       240,
+       244.0
+      ],
+      "Position": [
+       122.0,
+       120,
+       0
+      ],
+      "Color": [
+       1,
+       1,
+       1
+      ],
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "Transparency": 1,
+      "CanQuery": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "Lobby",
+   "className": "Model",
+   "children": [
+    {
+     "name": "Floor",
+     "className": "Part",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       44,
+       2,
+       44
+      ],
+      "Position": [
+       0,
+       160,
+       0
+      ],
+      "Color": [
+       0.35,
+       0.65,
+       0.9
+      ],
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth"
+     }
+    },
+    {
+     "name": "Spawn",
+     "className": "SpawnLocation",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       10,
+       1,
+       10
+      ],
+      "Position": [
+       0,
+       161.5,
+       0
+      ],
+      "Neutral": true,
+      "Duration": 0,
+      "Color": [
+       1,
+       0.85,
+       0.3
+      ],
+      "Material": "Neon",
+      "TopSurface": "Smooth"
+     }
+    },
+    {
+     "name": "RailN",
+     "className": "Part",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       44,
+       5,
+       1
+      ],
+      "Position": [
+       0,
+       163.5,
+       -22
+      ],
+      "Color": [
+       0.9,
+       0.9,
+       0.95
+      ],
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "Transparency": 0.5
+     }
+    },
+    {
+     "name": "RailS",
+     "className": "Part",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       44,
+       5,
+       1
+      ],
+      "Position": [
+       0,
+       163.5,
+       22
+      ],
+      "Color": [
+       0.9,
+       0.9,
+       0.95
+      ],
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "Transparency": 0.5
+     }
+    },
+    {
+     "name": "RailW",
+     "className": "Part",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       5,
+       44
+      ],
+      "Position": [
+       -22,
+       163.5,
+       0
+      ],
+      "Color": [
+       0.9,
+       0.9,
+       0.95
+      ],
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "Transparency": 0.5
+     }
+    },
+    {
+     "name": "RailE",
+     "className": "Part",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       1,
+       5,
+       44
+      ],
+      "Position": [
+       22,
+       163.5,
+       0
+      ],
+      "Color": [
+       0.9,
+       0.9,
+       0.95
+      ],
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth",
+      "Transparency": 0.5
+     }
+    },
+    {
+     "name": "Board",
+     "className": "Part",
+     "properties": {
+      "Anchored": true,
+      "Size": [
+       20,
+       12,
+       1
+      ],
+      "Position": [
+       0,
+       169,
+       -21
+      ],
+      "Color": [
+       0.12,
+       0.12,
+       0.18
+      ],
+      "Material": "SmoothPlastic",
+      "TopSurface": "Smooth",
+      "BottomSurface": "Smooth"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+# Barish Bash!
+
+An original Roblox survival party game: a monsoon floods a rooftop town. Each round the water rises in 6
+stages; climb ladders, crates and roofs, dodge lightning and hail, and ride out gusts. Stay dry until the storm
+passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/PLAN.md](docs/PLAN.md).
+
+## Layout
+
+| Studio location | Source | What |
+|---|---|---|
+| `ReplicatedStorage.Shared` | `src/shared` | `Config` (every number) and `Rules` (pure round, water, damage, reward rules) |
+| `ReplicatedStorage.Remotes` | project file | `RoundEvents` (server → clients), `ShopRequest` |
+| `ServerScriptService.Server` | `src/server` | `RoundService`, `FloodService`, `HazardService`, `DataService`, `ShopService`, `CosmeticService` |
+| `ServerStorage.Debug` | project file | `SkipIntermission`, `ForceCyclone` |
+| `StarterPlayer.StarterPlayerScripts.Client` | `src/client` | HUD and shop, weather, glide, spectate |
+| `StarterGui.HUD` / `Shop` | `src/gui` (made by `tools/gen_gui.py`) | Layouts |
+| `Workspace.Town` | `src/map/Town.model.json` (made by `tools/gen_town.py`) | 36 buildings, 4 towers, lobby, edge walls |
+
+## Stories done
+- **B1-1 / B1-2** Lobby, intermission, round and results loop. A round ends when the storm passes, or early when one player is left (if it started with 2+).
+- **B2-1** Generated town with roofs from 8 to 62 studs, ladders on every building, crate stairs on low ones and 72-stud towers.
+- **B3-1 / B3-2** Terrain-water flood in 6 stages with a warning before each rise. Swimming hurts a little and going under hurts a lot (server height check).
+- **B4-1 / B4-2** Lightning (red warning circles near players, then strikes), hail (falling ice) and gusts (push everyone one way).
+- **B5-1 / B5-2** Coins for each stage survived, surviving, and being last one dry. Eliminated players spectate (< and >).
+- **B6-1** ProfileStore data: coins, wins, rounds, umbrellas, trails. leaderstats shows Wins and Coins.
+- **B7-1** Shop: 4 umbrellas (lower glide fall speed = better) and 3 trails. Auto-glide while falling (GLIDE on/off button).
+- **B8-1** All buttons ≥ 44 px on a 667×375 phone (`tools/check_ui.py`).
+- **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.
+
+## Testing in Studio
+1. Open `BarishBash.rbxlx` (or `rojo serve` + the Rojo plugin).
+2. Test → Clients and Servers → 2 players → Start (or just Play to test alone).
+3. Server command bar:
+
+```lua
+game.ServerStorage.Debug.SkipIntermission:Fire()
+```
+
+```lua
+game.ServerStorage.Debug.ForceCyclone:Fire()
+```
+
+Saving in Studio needs *Game Settings → Security → Enable Studio Access to API Services*.
+
+## Building and checking offline
+
+```bash
+rojo build default.project.json -o BarishBash.rbxlx
+```
+
+```bash
+luau tests/run.luau
+```
+
+```bash
+python3 tools/check_ui.py
+```
+
+```bash
+python3 tools/check_names.py
+```
+
+```bash
+python3 tools/check_town.py
+```
+
+## Third-party
+`src/server/Vendor/ProfileStore.luau` — ProfileStore by MadStudio, Apache 2.0 (`third_party/ProfileStore`).

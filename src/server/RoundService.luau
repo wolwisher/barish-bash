@@ -1,0 +1,280 @@
+--!strict
+-- B1 round loop on the server: Lobby (intermission) → Round → Results, forever.
+-- ReplicatedStorage attributes for the HUD: Phase, PhaseEnds (server time), Alive, Cyclone, RoundNumber.
+-- Player attribute InRound = true while they are alive in the current round.
+-- Clients get RoundEvents: ("Banner", text), ("Eliminated", userId), ("Result", coins, survived, won).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local CollectionService = game:GetService("CollectionService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local Rules = require(Shared:WaitForChild("Rules"))
+local DataService = require(script.Parent:WaitForChild("DataService"))
+local FloodService = require(script.Parent:WaitForChild("FloodService"))
+local HazardService = require(script.Parent:WaitForChild("HazardService"))
+
+local R, F = Config.Round, Config.Flood
+
+local RoundService = {}
+
+type Entry = { player: Player, alive: boolean, stages: number }
+
+local events: RemoteEvent? = nil
+local entries: { [Player]: Entry } = {}
+local roundActive = false
+local skipIntermission = false
+local forceCyclone = false
+local rng = Random.new()
+
+local function fireAll(...: any)
+	if events then
+		events:FireAllClients(...)
+	end
+end
+
+local function setPhase(phase: Rules.Phase, seconds: number)
+	ReplicatedStorage:SetAttribute("Phase", phase)
+	ReplicatedStorage:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + seconds)
+end
+
+local function aliveList(): { Player }
+	local list = {}
+	for player, e in entries do
+		if e.alive and player.Parent then
+			table.insert(list, player)
+		end
+	end
+	return list
+end
+
+local function publishAlive()
+	ReplicatedStorage:SetAttribute("Alive", #aliveList())
+end
+
+local function eliminate(player: Player)
+	local e = entries[player]
+	if not e or not e.alive then
+		return
+	end
+	e.alive = false
+	e.stages = FloodService.StagesDone()
+	if player.Parent then
+		player:SetAttribute("InRound", nil)
+	end
+	fireAll("Eliminated", player.UserId)
+	publishAlive()
+end
+
+local function ready(player: Player): boolean
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return DataService.IsLoaded(player) and humanoid ~= nil and humanoid.Health > 0
+end
+
+-- A random roof that is high enough to be a fair start.
+local function dropPoint(): Vector3
+	local roofs = CollectionService:GetTagged("Roof")
+	local fair = {}
+	for _, roof in roofs do
+		if roof:IsA("BasePart") and roof.Position.Y >= 8 and roof.Position.Y <= 40 then
+			table.insert(fair, roof)
+		end
+	end
+	local pick = if #fair > 0 then fair[rng:NextInteger(1, #fair)] else roofs[rng:NextInteger(1, math.max(1, #roofs))]
+	if pick and pick:IsA("BasePart") then
+		local spread = pick.Size.X / 2 - 2
+		return pick.Position + Vector3.new(rng:NextNumber(-spread, spread), R.DropHeight, rng:NextNumber(-spread, spread))
+	end
+	return Vector3.new(0, 60, 0)
+end
+
+--------------------------------------------------------------------------------
+-- Phases
+--------------------------------------------------------------------------------
+
+local function intermission()
+	while true do
+		local count = 0
+		for _, player in Players:GetPlayers() do
+			if ready(player) then
+				count += 1
+			end
+		end
+		if count >= R.MinPlayers then
+			break
+		end
+		setPhase("Lobby", 0)
+		ReplicatedStorage:SetAttribute("Waiting", true)
+		task.wait(1)
+	end
+	ReplicatedStorage:SetAttribute("Waiting", false)
+	setPhase("Lobby", R.IntermissionSeconds)
+	local ends = os.clock() + R.IntermissionSeconds
+	while os.clock() < ends and not skipIntermission do
+		task.wait(0.25)
+	end
+	skipIntermission = false
+end
+
+local function playRound()
+	local cyclone = forceCyclone or rng:NextNumber() < Config.Cyclone.Chance
+	forceCyclone = false
+	local stages = Rules.PlanStages(F.Stages, cyclone, Config.Cyclone.TimeScale, Config.Cyclone.ExtraLevel)
+	ReplicatedStorage:SetAttribute("Cyclone", cyclone)
+	ReplicatedStorage:SetAttribute("RoundNumber", (tonumber(ReplicatedStorage:GetAttribute("RoundNumber")) or 0) + 1)
+
+	table.clear(entries)
+	for _, player in Players:GetPlayers() do
+		if ready(player) then
+			entries[player] = { player = player, alive = true, stages = 0 }
+			player:SetAttribute("InRound", true)
+			local character = player.Character :: Model
+			character:PivotTo(CFrame.new(dropPoint()))
+			local humanoid = character:FindFirstChildOfClass("Humanoid") :: Humanoid
+			humanoid.Health = humanoid.MaxHealth
+			humanoid.Died:Once(function()
+				eliminate(player)
+			end)
+		end
+	end
+	local startedWith = 0
+	for _ in entries do
+		startedWith += 1
+	end
+	publishAlive()
+	if startedWith == 0 then
+		return
+	end
+
+	roundActive = true
+	setPhase("Round", R.RoundSeconds)
+	FloodService.Begin(stages)
+	fireAll("Banner", if cyclone then "CYCLONE ROUND! Water rises faster. Double coins!" else "The monsoon is here! Stay dry!")
+	task.spawn(HazardService.Run, {
+		active = function()
+			return roundActive
+		end,
+		alive = aliveList,
+		waterLevel = FloodService.Level,
+	})
+
+	local started = os.clock()
+	local warned: { [number]: boolean } = {}
+	while true do
+		task.wait(F.TickSeconds)
+		local elapsed = os.clock() - started
+		-- Warnings before each rise (B3-1).
+		local nextStage = Rules.NextStage(elapsed, stages)
+		if nextStage and not warned[nextStage] and stages[nextStage].Time - elapsed <= F.WarningSeconds then
+			warned[nextStage] = true
+			fireAll("Banner", "Water rising! Climb higher!")
+		end
+		-- Flood damage (B3-2).
+		local level = FloodService.Level()
+		for _, player in aliveList() do
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			local head = character and character:FindFirstChild("Head")
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if root and root:IsA("BasePart") and humanoid then
+				local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
+				local headY = if head and head:IsA("BasePart") then head.Position.Y else root.Position.Y + 1.5
+				local dps = Rules.FloodDamage(feet, headY, level, F.DamagePerSecond, F.DeepDamagePerSecond)
+				if dps > 0 then
+					humanoid:TakeDamage(dps * F.TickSeconds)
+				end
+			else
+				eliminate(player) -- no character: fell out of the world or reset
+			end
+		end
+		if Rules.RoundOver(elapsed, R.RoundSeconds, #aliveList(), startedWith, R.EndWhenOneLeft) then
+			break
+		end
+	end
+	roundActive = false
+
+	-- Results (B5-1).
+	local survivors = aliveList()
+	local stagesDone = FloodService.StagesDone()
+	local lastStanding = startedWith >= 2 and #survivors == 1
+	for player, e in entries do
+		if player.Parent then
+			local survived = e.alive
+			local stagesSurvived = if survived then stagesDone else e.stages
+			local coins = Rules.Reward(Config.Rewards, stagesSurvived, survived, survived and lastStanding, cyclone)
+			DataService.AddCoins(player, coins)
+			DataService.RecordRound(player, survived, survived)
+			if events then
+				events:FireClient(player, "Result", coins, survived, survived and lastStanding)
+			end
+			player:SetAttribute("InRound", nil)
+		end
+	end
+	if #survivors == 0 then
+		fireAll("Banner", "The flood won this time!")
+	elseif lastStanding then
+		fireAll("Banner", survivors[1].DisplayName .. " is the last one dry!")
+	else
+		fireAll("Banner", #survivors .. " survived the monsoon!")
+	end
+end
+
+local function results()
+	setPhase("Results", R.ResultsSeconds)
+	task.wait(R.ResultsSeconds)
+	FloodService.Drain()
+	HazardService.Clear()
+	-- Everyone back to the lobby.
+	for player in entries do
+		if player.Parent then
+			task.spawn(function()
+				pcall(player.LoadCharacterAsync, player)
+			end)
+		end
+	end
+	table.clear(entries)
+	publishAlive()
+end
+
+function RoundService.IsActive(): boolean
+	return roundActive
+end
+
+function RoundService.Start()
+	events = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RoundEvents") :: RemoteEvent
+	Players.PlayerRemoving:Connect(function(player)
+		eliminate(player)
+		entries[player] = nil
+	end)
+	local debugFolder = ServerStorage:FindFirstChild("Debug")
+	if debugFolder then
+		local skip = debugFolder:FindFirstChild("SkipIntermission")
+		if skip and skip:IsA("BindableEvent") then
+			skip.Event:Connect(function()
+				skipIntermission = true
+			end)
+		end
+		local cyclone = debugFolder:FindFirstChild("ForceCyclone")
+		if cyclone and cyclone:IsA("BindableEvent") then
+			cyclone.Event:Connect(function()
+				forceCyclone = true
+				skipIntermission = true
+			end)
+		end
+	end
+	task.spawn(function()
+		while true do
+			intermission()
+			xpcall(playRound, function(err)
+				warn("[Round] round failed: " .. tostring(err) .. "\n" .. debug.traceback())
+				roundActive = false
+			end)
+			results()
+		end
+	end)
+end
+
+return RoundService

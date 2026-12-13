@@ -1,0 +1,43 @@
+{
+  "name": "BarishBash",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" },
+      "Remotes": {
+        "$className": "Folder",
+        "RoundEvents": { "$className": "RemoteEvent" },
+        "ShopRequest": { "$className": "RemoteFunction" }
+      }
+    },
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" }
+    },
+    "ServerStorage": {
+      "Debug": {
+        "$className": "Folder",
+        "SkipIntermission": { "$className": "BindableEvent" },
+        "ForceCyclone": { "$className": "BindableEvent" }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" }
+      }
+    },
+    "StarterGui": {
+      "HUD": { "$path": "src/gui/HUD.model.json" },
+      "Shop": { "$path": "src/gui/Shop.model.json" }
+    },
+    "Players": {
+      "$properties": { "RespawnTime": 4 }
+    },
+    "Lighting": {
+      "$properties": { "ClockTime": 16.5, "Brightness": 1.5 }
+    },
+    "Workspace": {
+      "$properties": { "FilteringEnabled": true },
+      "Town": { "$path": "src/map/Town.model.json" }
+    }
+  }
+}

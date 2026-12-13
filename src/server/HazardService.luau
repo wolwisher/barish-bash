@@ -1,0 +1,216 @@
+--!strict
+-- B4 weather hazards during a round: lightning (warning circle, then a strike), hail (falling ice that hurts)
+-- and gusts (everyone is pushed one way; each client pushes its own character).
+-- Clients get ("Hazard", name, ...) on RoundEvents for banners and sounds.
+
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local Rules = require(Shared:WaitForChild("Rules"))
+
+local H = Config.Hazards
+
+local HazardService = {}
+
+export type Round = {
+	active: () -> boolean,
+	alive: () -> { Player },
+	waterLevel: () -> number,
+}
+
+local rng = Random.new()
+local events: RemoteEvent? = nil
+local folder: Folder? = nil
+
+local function fire(...: any)
+	if events then
+		events:FireAllClients(...)
+	end
+end
+
+local function rootOf(player: Player): BasePart?
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return if root and root:IsA("BasePart") then root else nil
+end
+
+local function humanoidOf(player: Player): Humanoid?
+	local character = player.Character
+	return character and character:FindFirstChildOfClass("Humanoid")
+end
+
+-- The surface under a point (roofs, crates, ground), ignoring players and hazard parts.
+local function surfaceBelow(x: number, z: number): number
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	local town = workspace:FindFirstChild("Town")
+	params.FilterDescendantsInstances = if town then { town } else {}
+	local hit = workspace:Raycast(Vector3.new(x, 300, z), Vector3.new(0, -400, 0), params)
+	return if hit then hit.Position.Y else 0
+end
+
+local function neon(name: string, size: Vector3, cf: CFrame, color: Color3, transparency: number, shape: Enum.PartType?): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.Color = color
+	p.Transparency = transparency
+	p.Size = size
+	p.CFrame = cf
+	if shape then
+		p.Shape = shape
+	end
+	p.Parent = folder
+	return p
+end
+
+--------------------------------------------------------------------------------
+-- Lightning (B4-1)
+--------------------------------------------------------------------------------
+
+local function lightning(round: Round)
+	local L = H.Lightning
+	local targets = {}
+	local alive = round.alive()
+	for _ = 1, L.Strikes do
+		local victim = if #alive > 0 then alive[rng:NextInteger(1, #alive)] else nil
+		local root = victim and rootOf(victim)
+		local x, z
+		if root then
+			-- Near a player, never exactly on them, so there is time and room to dodge.
+			x = root.Position.X + rng:NextNumber(-6, 6)
+			z = root.Position.Z + rng:NextNumber(-6, 6)
+		else
+			x, z = rng:NextNumber(-90, 90), rng:NextNumber(-90, 90)
+		end
+		table.insert(targets, Vector3.new(x, math.max(surfaceBelow(x, z), round.waterLevel()), z))
+	end
+	fire("Hazard", "Lightning")
+	local rings = {}
+	for _, t in targets do
+		local ring = neon("StrikeWarning", Vector3.new(0.3, L.Radius * 2, L.Radius * 2),
+			CFrame.new(t + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 60, 60), 0.5, Enum.PartType.Cylinder)
+		table.insert(rings, ring)
+	end
+	task.wait(L.WarnSeconds)
+	for i, t in targets do
+		rings[i]:Destroy()
+		if not round.active() then
+			continue
+		end
+		local bolt = neon("Bolt", Vector3.new(1.2, 200, 1.2), CFrame.new(t + Vector3.new(0, 100, 0)), Color3.fromRGB(220, 230, 255), 0)
+		local light = Instance.new("PointLight")
+		light.Range = 60
+		light.Brightness = 8
+		light.Color = Color3.fromRGB(200, 210, 255)
+		light.Parent = bolt
+		Debris:AddItem(bolt, 0.35)
+		fire("Strike", t)
+		for _, player in round.alive() do
+			local root = rootOf(player)
+			local humanoid = humanoidOf(player)
+			if root and humanoid then
+				local d = root.Position - t
+				if Rules.InRadius(d.X, d.Z, L.Radius) and math.abs(d.Y) < 14 then
+					humanoid:TakeDamage(L.Damage)
+				end
+			end
+		end
+		task.wait(0.15)
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Hail (B4-2)
+--------------------------------------------------------------------------------
+
+local function hail(round: Round)
+	local A = H.Hail
+	fire("Hazard", "Hail")
+	local interval = A.Seconds / A.Stones
+	for _ = 1, A.Stones do
+		if not round.active() then
+			return
+		end
+		local alive = round.alive()
+		local victim = if #alive > 0 and rng:NextNumber() < 0.7 then alive[rng:NextInteger(1, #alive)] else nil
+		local root = victim and rootOf(victim)
+		local x = if root then root.Position.X + rng:NextNumber(-10, 10) else rng:NextNumber(-100, 100)
+		local z = if root then root.Position.Z + rng:NextNumber(-10, 10) else rng:NextNumber(-100, 100)
+		local stone = Instance.new("Part")
+		stone.Name = "Hailstone"
+		stone.Shape = Enum.PartType.Ball
+		stone.Size = Vector3.new(A.Size, A.Size, A.Size)
+		stone.Material = Enum.Material.Ice
+		stone.Color = Color3.fromRGB(220, 240, 255)
+		stone.CanQuery = false
+		stone.Position = Vector3.new(x, (if root then root.Position.Y else 60) + 70, z)
+		stone.AssemblyLinearVelocity = Vector3.new(0, -60, 0)
+		stone.Parent = folder
+		stone:SetNetworkOwner(nil)
+		local hit: { [Humanoid]: boolean } = {}
+		stone.Touched:Connect(function(other: BasePart)
+			local model = other:FindFirstAncestorOfClass("Model")
+			local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+			if humanoid and not hit[humanoid] and stone.AssemblyLinearVelocity.Magnitude > 20 then
+				hit[humanoid] = true
+				humanoid:TakeDamage(A.Damage)
+			end
+		end)
+		Debris:AddItem(stone, 5)
+		task.wait(interval)
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Gust (B4-2)
+--------------------------------------------------------------------------------
+
+local function gust(_round: Round)
+	local G = H.Gust
+	local angle = rng:NextNumber(0, math.pi * 2)
+	local direction = Vector3.new(math.cos(angle), 0, math.sin(angle))
+	fire("Hazard", "Gust", direction, G.Seconds, G.Speed)
+	task.wait(G.Seconds)
+end
+
+local RUN: { [string]: (Round) -> () } = { Lightning = lightning, Hail = hail, Gust = gust }
+
+-- Runs hazards until the round ends. Call in its own thread.
+function HazardService.Run(round: Round)
+	task.wait(H.FirstAfter)
+	while round.active() do
+		local name = Rules.WeightedPick(H.Weights, H.Order, rng:NextNumber())
+		xpcall(RUN[name], function(err)
+			warn("[Hazard] " .. name .. " failed: " .. tostring(err) .. "\n" .. debug.traceback())
+		end, round)
+		local gap = rng:NextNumber(H.MinGap, H.MaxGap)
+		local until_ = os.clock() + gap
+		while round.active() and os.clock() < until_ do
+			task.wait(0.5)
+		end
+	end
+end
+
+function HazardService.Clear()
+	if folder then
+		folder:ClearAllChildren()
+	end
+end
+
+function HazardService.Start()
+	events = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RoundEvents") :: RemoteEvent
+	local f = Instance.new("Folder")
+	f.Name = "Hazards"
+	f.Parent = workspace
+	folder = f
+end
+
+return HazardService

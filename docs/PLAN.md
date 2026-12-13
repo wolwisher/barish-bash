@@ -1,0 +1,42 @@
+# Barish Bash! — plan
+
+An original Roblox survival party game. A monsoon floods a rooftop town. Every round the water rises in
+stages; players climb crates, ladders and roofs to stay dry, dodge lightning and hail, and ride out gusts.
+Whoever is still dry when the storm passes wins coins, spent on umbrellas (they let you glide) and trails.
+
+Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 2–20 players.
+
+## Core loop
+1. Lobby (floating platform above the town). Intermission countdown.
+2. Round: everyone drops onto the town. Water rises in 6 stages, with a warning before each.
+   Weather hazards every 15–25 s. Touching the water hurts, and staying in it eliminates you.
+3. Results: survivors get coins (more for the last one standing). Eliminated players spectate.
+
+## Epics and stories
+
+| ID | Epic | Story | Done when | Release |
+|---|---|---|---|---|
+| B1-1 | Rounds | As a player, I want a lobby and an intermission countdown so I know when the round starts | Phases Lobby → Round → Results loop on the server, shown on the HUD | MVP |
+| B1-2 | Rounds | As a player, I want the round to end when the storm passes or only one player is left | Round ends by time, or early when 1 is left (if it started with 2+) | MVP |
+| B2-1 | Town | As a player, I want a town with roofs at many heights and ways to climb | Generated town with ladders, crate stairs and towers | MVP |
+| B3-1 | Flood | As a player, I want the water to rise in stages with a warning | 6 stages, 5 s warning banner, smooth rise | MVP |
+| B3-2 | Flood | As a player, I want the water to hurt so climbing matters | Server checks height; damage per second; eliminated when health is 0 | MVP |
+| B4-1 | Weather | As a player, I want lightning strikes with a visible warning circle | Marked circle 3 s, then a strike that damages anyone inside | MVP |
+| B4-2 | Weather | As a player, I want hail and gusts to keep me moving | Hailstones fall on random roofs; gusts push everyone one way | MVP |
+| B5-1 | Rewards | As a survivor, I want coins for surviving and for each stage I lasted | Coins paid on the server at round end | MVP |
+| B5-2 | Rewards | As an eliminated player, I want to spectate so I still watch the end | Camera follows an alive player; tap to switch | MVP |
+| B6-1 | Data | As a player, I want my coins, wins and items saved | ProfileStore save; leaderstats Wins and Coins | MVP |
+| B7-1 | Shop | As a player, I want umbrellas that let me glide and trails to show off | Shop with coin prices; equip; glide slows falling | MVP |
+| B8-1 | UI | As a phone player, I want big, clear buttons | All buttons ≥ 44 px on a 667×375 screen | MVP |
+| B9-1 | Events | As a player, I want a rare Cyclone round with faster water and double coins | 1 in 6 rounds; announced at start | v1.1 |
+| B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
+
+## Server authority
+The server owns rounds, water height, hazards, damage, elimination and coins. Clients only send shop requests
+and "switch spectate target". Umbrella glide and gust pushes are applied by each client to its own
+character, as Roblox characters are client-owned. They are perks and effects, not a way to win coins.
+
+## Building it
+Rojo project (`default.project.json`), the same layout and offline tools as Bo Kata!. All numbers are in
+`src/shared/Config.luau`. Pure rules (round phases, water plan, rewards, hazard picks) are in shared modules
+with unit tests in `tests/run.luau`.

@@ -1,0 +1,90 @@
+--!strict
+-- B3 flood water, made of Terrain water so players can swim to a ladder (a plain part can't be swum in).
+-- The server raises it every frame from Rules.WaterLevel by filling the new slab of water; terrain replicates,
+-- so everyone sees the same flood. ReplicatedStorage.WaterLevel mirrors the level for the HUD and hazards.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local Rules = require(Shared:WaitForChild("Rules"))
+
+local F = Config.Flood
+
+local FloodService = {}
+
+local level = F.StartLevel
+local filledTo = F.StartLevel
+local stages: { Rules.Stage } = {}
+local startedAt: number? = nil
+local stepConnection: RBXScriptConnection? = nil
+
+local function fillTo(target: number)
+	if target <= filledTo + F.FillStep then
+		return
+	end
+	local bottom = math.max(filledTo, F.FloorLevel)
+	local height = target - bottom
+	if height > 0 then
+		workspace.Terrain:FillBlock(
+			CFrame.new(0, bottom + height / 2, 0),
+			Vector3.new(F.AreaSize, height, F.AreaSize),
+			Enum.Material.Water
+		)
+	end
+	filledTo = target
+end
+
+local function publish()
+	ReplicatedStorage:SetAttribute("WaterLevel", level)
+end
+
+function FloodService.Level(): number
+	return level
+end
+
+-- Stages fully risen so far this round.
+function FloodService.StagesDone(): number
+	if not startedAt then
+		return 0
+	end
+	local _, done = Rules.WaterLevel(os.clock() - startedAt, F.StartLevel, stages, F.RiseSeconds)
+	return done
+end
+
+function FloodService.Begin(roundStages: { Rules.Stage })
+	FloodService.Drain()
+	stages = roundStages
+	startedAt = os.clock()
+	stepConnection = RunService.Heartbeat:Connect(function()
+		local t = os.clock() - (startedAt or os.clock())
+		level = Rules.WaterLevel(t, F.StartLevel, stages, F.RiseSeconds)
+		fillTo(level)
+		publish()
+	end)
+end
+
+function FloodService.Drain()
+	if stepConnection then
+		stepConnection:Disconnect()
+		stepConnection = nil
+	end
+	startedAt = nil
+	workspace.Terrain:Clear()
+	level = F.StartLevel
+	filledTo = F.StartLevel
+	publish()
+end
+
+function FloodService.Start()
+	local terrain = workspace.Terrain
+	terrain.WaterColor = F.WaterColor
+	terrain.WaterTransparency = F.WaterTransparency
+	terrain.WaterWaveSize = 0.3
+	terrain.WaterWaveSpeed = 12
+	terrain.WaterReflectance = 0.2
+	FloodService.Drain()
+end
+
+return FloodService

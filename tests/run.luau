@@ -1,0 +1,98 @@
+-- Barish Bash! unit tests for the pure rules. Run: luau tests/run.luau
+local Rules = require("../src/shared/Rules")
+
+local passed, failed = 0, 0
+local function check(name: string, ok: boolean)
+	if ok then
+		passed += 1
+	else
+		failed += 1
+		print("FAIL " .. name)
+	end
+end
+local function near(a: number, b: number): boolean
+	return math.abs(a - b) < 1e-6
+end
+
+local stages = {
+	{ Time = 15, Level = 6 },
+	{ Time = 35, Level = 14 },
+	{ Time = 60, Level = 24 },
+}
+
+do
+	local level, done = Rules.WaterLevel(0, -2, stages, 6)
+	check("water starts low", near(level, -2) and done == 0)
+	level, done = Rules.WaterLevel(18, -2, stages, 6)
+	check("water halfway up stage 1", near(level, 2) and done == 0)
+	level, done = Rules.WaterLevel(21, -2, stages, 6)
+	check("water at stage 1", near(level, 6) and done == 1)
+	level, done = Rules.WaterLevel(41, -2, stages, 6)
+	check("water stage 2 done", near(level, 14) and done == 2)
+	level, done = Rules.WaterLevel(999, -2, stages, 6)
+	check("water tops out", near(level, 24) and done == 3)
+	local prev = -math.huge
+	local rising = true
+	for t = 0, 80, 0.5 do
+		local l = Rules.WaterLevel(t, -2, stages, 6)
+		if l < prev - 1e-9 then
+			rising = false
+		end
+		prev = l
+	end
+	check("water never drops", rising)
+end
+
+check("next stage first", Rules.NextStage(0, stages) == 1)
+check("next stage second", Rules.NextStage(20, stages) == 2)
+check("no next stage", Rules.NextStage(70, stages) == nil)
+
+do
+	local c = Rules.PlanStages(stages, true, 0.8, 4)
+	check("cyclone sooner", near(c[1].Time, 12) and near(c[3].Time, 48))
+	check("cyclone higher", c[1].Level == 10 and c[3].Level == 28)
+	local n = Rules.PlanStages(stages, false, 0.8, 4)
+	check("normal unchanged", n[2].Time == 35 and n[2].Level == 14)
+	check("plan copies", n[1] ~= stages[1])
+end
+
+check("dry no damage", Rules.FloodDamage(10, 15, 6, 25, 60) == 0)
+check("wet feet damage", Rules.FloodDamage(5, 10, 6, 25, 60) == 25)
+check("underwater damage", Rules.FloodDamage(1, 5, 6, 25, 60) == 60)
+
+check("round over by time", Rules.RoundOver(150, 150, 3, 3, true))
+check("round over nobody left", Rules.RoundOver(10, 150, 0, 1, true))
+check("solo round keeps going", not Rules.RoundOver(10, 150, 1, 1, true))
+check("last one standing ends", Rules.RoundOver(10, 150, 1, 4, true))
+check("last one rule can be off", not Rules.RoundOver(10, 150, 1, 4, false))
+check("two left keeps going", not Rules.RoundOver(10, 150, 2, 4, true))
+
+do
+	local R = { PerStageSurvived = 5, Survived = 40, LastStanding = 60, Participation = 5, CycloneMultiplier = 2 }
+	check("reward eliminated early", Rules.Reward(R, 0, false, false, false) == 5)
+	check("reward stages", Rules.Reward(R, 3, false, false, false) == 20)
+	check("reward survivor", Rules.Reward(R, 6, true, false, false) == 75)
+	check("reward last standing", Rules.Reward(R, 6, true, true, false) == 135)
+	check("reward cyclone doubles", Rules.Reward(R, 6, true, false, true) == 150)
+end
+
+do
+	local w = { Lightning = 50, Hail = 30, Gust = 20 }
+	local order = { "Lightning", "Hail", "Gust" }
+	check("pick low", Rules.WeightedPick(w, order, 0) == "Lightning")
+	check("pick mid", Rules.WeightedPick(w, order, 0.6) == "Hail")
+	check("pick high", Rules.WeightedPick(w, order, 0.99) == "Gust")
+	local counts = { Lightning = 0, Hail = 0, Gust = 0 }
+	for i = 0, 999 do
+		local k = Rules.WeightedPick(w, order, i / 1000)
+		counts[k] += 1
+	end
+	check("pick proportions", counts.Lightning == 500 and counts.Hail == 300 and counts.Gust == 200)
+end
+
+check("in radius", Rules.InRadius(3, 4, 5) and not Rules.InRadius(4, 4, 5))
+
+print(string.format("%d passed, %d failed", passed, failed))
+if failed > 0 then
+	error("tests failed")
+end

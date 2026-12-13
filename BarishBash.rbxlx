@@ -30015,7 +30015,7 @@ return ProfileStore</string>
           </UDim2>
           <UDim2 name="Size">
             <XS>0</XS>
-            <XO>280</XO>
+            <XO>250</XO>
             <YS>0</YS>
             <YO>28</YO>
           </UDim2>
@@ -30761,7 +30761,7 @@ return ProfileStore</string>
           </UDim2>
           <UDim2 name="Size">
             <XS>0</XS>
-            <XO>180</XO>
+            <XO>200</XO>
             <YS>0</YS>
             <YO>78</YO>
           </UDim2>

@@ -83,7 +83,7 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
                 frame("Fill", U2(0, 0, 0, 0), U2(0, 0, 1, 0), color=(0.4, 0.9, 0.5), transparency=0)]),
         ]) for i in (1, 2, 3)],
     ]),
-    label("Effect", U2(0.5, 0, 0, 72), U2(0, 280, 0, 28), "", "GothamBold", color=(0.6, 1, 0.7),
+    label("Effect", U2(0.5, 0, 0, 72), U2(0, 250, 0, 28), "", "GothamBold", color=(0.6, 1, 0.7),
           extra={"AnchorPoint": V2(0.5, 0)}),
     label("Tip", U2(0.5, 0, 1, -84), U2(0, 420, 0, 30), "", "GothamMedium", color=(1, 1, 1),
           extra={"AnchorPoint": V2(0.5, 1), "BackgroundTransparency": 0.4, "BackgroundColor3": [0.05, 0.07, 0.12]}),
@@ -100,7 +100,7 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
     ]),
     button("CheerButton", U2(0.5, 0, 1, -84), U2(0, 150, 0, 48), "CHEER!", (1, 0.75, 0.3), anchor=(0.5, 1), visible=False),
     button("SpiritButton", U2(0.5, 84, 1, -84), U2(0, 150, 0, 48), "SPIRIT 0/3", (0.75, 0.7, 1), anchor=(0, 1), visible=False),
-    frame("Feed", U2(1, -8, 0, 72), U2(0, 180, 0, 78), anchor=(1, 0), transparency=1, children=[
+    frame("Feed", U2(1, -8, 0, 72), U2(0, 200, 0, 78), anchor=(1, 0), transparency=1, children=[
         label(f"Line{i}", U2(0, 0, 0, (i - 1) * 26), U2(1, 0, 0, 24), "", "GothamBold", "Right")
         for i in (1, 2, 3)]),
     label("Countdown", U2(0.5, 0, 0.42, 0), U2(0, 160, 0, 110), "", "GothamBlack", color=(1, 0.9, 0.35),

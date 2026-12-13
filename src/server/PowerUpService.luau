@@ -87,6 +87,20 @@ local function apply(player: Player, kind: string)
 	if not def or not humanoid then
 		return
 	end
+	if def.Heal then -- B38-1 instant heal: no timer, the current power-up stays
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + def.Heal)
+		local burst = Instance.new("Sparkles")
+		burst.SparkleColor = def.Color
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root then
+			burst.Parent = root
+			Debris:AddItem(burst, 1.5)
+		end
+		if events then
+			events:FireClient(player, "PowerUp", kind)
+		end
+		return
+	end
 	clearEffect(player, humanoid) -- one power-up at a time; a new one replaces the old
 	defaults[humanoid] = { walk = humanoid.WalkSpeed, jump = humanoid.JumpHeight }
 	if def.WalkSpeed then

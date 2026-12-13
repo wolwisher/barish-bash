@@ -58,6 +58,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B35-1** Flash Flood modifier: the river bursts its banks, so every rise comes 25% sooner and the water runs muddy brown, but hazards fall less often (+15 coins for staying dry).
 - **B36-1** Danger feedback: the screen edges pulse blue with a "Get out of the water!" warning while you are in the flood, and flash red when you get hurt (deeper red at low health). Small swimming ticks don't flash, so it never strobes.
 - **B37-1** Ghost waterline: during each "Water rising!" warning a pulsing see-through sheet shows exactly where the water will reach, and the HUD reads e.g. "Water 14 → 24". Also fixed the HUD rise countdown in Flash Flood rounds (server and HUD now share `Rules.RoundStages`).
+- **B38-1** Hot Pakoras power-up: an instant +50 health that stacks with whatever power-up you already have (can also come out of supply drops).
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

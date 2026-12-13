@@ -53,7 +53,11 @@ end
 orderMatches("PowerUps", Config.PowerUps.Order, Config.PowerUps.Kinds)
 weightsOk("PowerUps", Config.PowerUps.Weights, Config.PowerUps.Order)
 for id, def in Config.PowerUps.Kinds do
-	check("power-up " .. id .. " lasts", def.Seconds > 0)
+	if def.Heal then -- instant
+		check("power-up " .. id .. " heals a fair amount", def.Heal > 0 and def.Heal <= 100 and def.Seconds == 0)
+	else
+		check("power-up " .. id .. " lasts", def.Seconds > 0)
+	end
 end
 
 -- Modifiers

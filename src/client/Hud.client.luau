@@ -168,7 +168,7 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 	elseif kind == "PowerUp" then
 		local def = Config.PowerUps.Kinds[a]
 		if def then
-			showBanner(def.DisplayName .. "!", def.Color)
+			showBanner(def.DisplayName .. (if def.Heal then " +" .. def.Heal .. " health!" else "!"), def.Color)
 		end
 	elseif kind == "Quest" then
 		showBanner("Quest done: " .. tostring(a) .. "  +" .. tostring(b) .. " coins", Color3.fromRGB(130, 240, 150))

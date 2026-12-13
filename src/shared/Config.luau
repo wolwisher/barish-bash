@@ -159,14 +159,25 @@ Config.PowerUps = {
 	FirstAfter = 8,
 	MinHeightAboveWater = 4, -- only on roofs at least this far above the water
 	Lifetime = 30, -- unclaimed power-ups fade after this
-	Weights = { SpeedChai = 35, SpringChappals = 30, Raincoat = 20, PaperBoat = 15 } :: { [string]: number },
-	Order = { "SpeedChai", "SpringChappals", "Raincoat", "PaperBoat" },
+	Weights = { SpeedChai = 30, SpringChappals = 25, Raincoat = 18, PaperBoat = 12, Pakora = 15 } :: { [string]: number },
+	Order = { "SpeedChai", "SpringChappals", "Raincoat", "PaperBoat", "Pakora" },
 	Kinds = {
 		SpeedChai = { DisplayName = "Speed Chai", Seconds = 10, Color = Color3.fromRGB(200, 120, 60), WalkSpeed = 26 },
 		SpringChappals = { DisplayName = "Spring Chappals", Seconds = 10, Color = Color3.fromRGB(90, 200, 120), JumpHeight = 13 },
 		Raincoat = { DisplayName = "Raincoat", Seconds = 40, Color = Color3.fromRGB(255, 220, 40) }, -- blocks one lightning or hail hit
 		PaperBoat = { DisplayName = "Paper Boat", Seconds = 8, Color = Color3.fromRGB(245, 245, 235) }, -- no flood damage while it lasts
-	} :: { [string]: { DisplayName: string, Seconds: number, Color: Color3, WalkSpeed: number?, JumpHeight: number? } },
+		-- B38-1 hot pakoras: an instant heal that keeps whatever power-up you already have
+		Pakora = { DisplayName = "Hot Pakoras", Seconds = 0, Color = Color3.fromRGB(235, 160, 40), Heal = 50 },
+	} :: {
+		[string]: {
+			DisplayName: string,
+			Seconds: number,
+			Color: Color3,
+			WalkSpeed: number?,
+			JumpHeight: number?,
+			Heal: number?,
+		},
+	},
 }
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.

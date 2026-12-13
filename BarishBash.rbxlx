@@ -219,14 +219,25 @@ Config.PowerUps = {
 	FirstAfter = 8,
 	MinHeightAboveWater = 4, -- only on roofs at least this far above the water
 	Lifetime = 30, -- unclaimed power-ups fade after this
-	Weights = { SpeedChai = 35, SpringChappals = 30, Raincoat = 20, PaperBoat = 15 } :: { [string]: number },
-	Order = { "SpeedChai", "SpringChappals", "Raincoat", "PaperBoat" },
+	Weights = { SpeedChai = 30, SpringChappals = 25, Raincoat = 18, PaperBoat = 12, Pakora = 15 } :: { [string]: number },
+	Order = { "SpeedChai", "SpringChappals", "Raincoat", "PaperBoat", "Pakora" },
 	Kinds = {
 		SpeedChai = { DisplayName = "Speed Chai", Seconds = 10, Color = Color3.fromRGB(200, 120, 60), WalkSpeed = 26 },
 		SpringChappals = { DisplayName = "Spring Chappals", Seconds = 10, Color = Color3.fromRGB(90, 200, 120), JumpHeight = 13 },
 		Raincoat = { DisplayName = "Raincoat", Seconds = 40, Color = Color3.fromRGB(255, 220, 40) }, -- blocks one lightning or hail hit
 		PaperBoat = { DisplayName = "Paper Boat", Seconds = 8, Color = Color3.fromRGB(245, 245, 235) }, -- no flood damage while it lasts
-	} :: { [string]: { DisplayName: string, Seconds: number, Color: Color3, WalkSpeed: number?, JumpHeight: number? } },
+		-- B38-1 hot pakoras: an instant heal that keeps whatever power-up you already have
+		Pakora = { DisplayName = "Hot Pakoras", Seconds = 0, Color = Color3.fromRGB(235, 160, 40), Heal = 50 },
+	} :: {
+		[string]: {
+			DisplayName: string,
+			Seconds: number,
+			Color: Color3,
+			WalkSpeed: number?,
+			JumpHeight: number?,
+			Heal: number?,
+		},
+	},
 }
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
@@ -2901,6 +2912,20 @@ local function apply(player: Player, kind: string)
 	local def = P.Kinds[kind]
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not def or not humanoid then
+		return
+	end
+	if def.Heal then -- B38-1 instant heal: no timer, the current power-up stays
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + def.Heal)
+		local burst = Instance.new("Sparkles")
+		burst.SparkleColor = def.Color
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root then
+			burst.Parent = root
+			Debris:AddItem(burst, 1.5)
+		end
+		if events then
+			events:FireClient(player, "PowerUp", kind)
+		end
 		return
 	end
 	clearEffect(player, humanoid) -- one power-up at a time; a new one replaces the old
@@ -31213,7 +31238,7 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 	elseif kind == "PowerUp" then
 		local def = Config.PowerUps.Kinds[a]
 		if def then
-			showBanner(def.DisplayName .. "!", def.Color)
+			showBanner(def.DisplayName .. (if def.Heal then " +" .. def.Heal .. " health!" else "!"), def.Color)
 		end
 	elseif kind == "Quest" then
 		showBanner("Quest done: " .. tostring(a) .. "  +" .. tostring(b) .. " coins", Color3.fromRGB(130, 240, 150))

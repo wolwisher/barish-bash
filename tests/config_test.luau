@@ -124,6 +124,11 @@ check("cheer coins fit the round cap", Config.Cheer.Coins > 0 and Config.Cheer.C
 check("cheer cooldown", Config.Cheer.Cooldown > 0)
 check("feed lines fit the HUD (3)", Config.Cheer.FeedLines >= 1 and Config.Cheer.FeedLines <= 3)
 
+-- Rafts
+check("rafts float (density < 1)", Config.Rafts.Density > 0 and Config.Rafts.Density < 1)
+check("rafts fit inside the walls", Config.Rafts.Area + Config.Rafts.Size / 2 < 120)
+check("raft count", Config.Rafts.Count >= 0 and Config.Rafts.Count <= 20)
+
 -- Shop
 orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)
 check("default umbrella is free", Config.Shop.Umbrellas[Config.Shop.DefaultUmbrella].Price == 0)

@@ -18,6 +18,7 @@ local FloodService = require(script.Parent:WaitForChild("FloodService"))
 local MapService = require(script.Parent:WaitForChild("MapService"))
 local QuestService = require(script.Parent:WaitForChild("QuestService"))
 local BadgeAwardService = require(script.Parent:WaitForChild("BadgeAwardService"))
+local RaftService = require(script.Parent:WaitForChild("RaftService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
 local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
 local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
@@ -184,6 +185,7 @@ local function playRound()
 	roundActive = true
 	setPhase("Round", R.RoundSeconds)
 	FloodService.Begin(stages)
+	RaftService.Spawn(MapService.Arena()) -- B25-1
 	fireAll(
 		"Banner",
 		if cyclone then "CYCLONE ROUND! Water rises faster. Double coins!"
@@ -324,6 +326,7 @@ local function results()
 	task.wait(R.ResultsSeconds)
 	FloodService.Drain()
 	HazardService.Clear()
+	RaftService.Clear()
 	ReplicatedStorage:SetAttribute("Modifier", nil)
 	Lighting.ClockTime = dayClockTime
 	PowerUpService.Clear()

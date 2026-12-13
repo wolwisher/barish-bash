@@ -52,6 +52,7 @@ local function run()
 	local bridges = arena and arena:FindFirstChild("Bridges")
 	check("rope bridges present", bridges ~= nil and #bridges:GetChildren() > 0)
 	check("power-up folder", workspace:FindFirstChild("PowerUps") ~= nil)
+	check("raft folder", workspace:FindFirstChild("Rafts") ~= nil)
 	local phase = ReplicatedStorage:GetAttribute("Phase")
 	check("round loop running", phase == "Lobby" or phase == "Round" or phase == "Results", tostring(phase))
 	for _, player in Players:GetPlayers() do

@@ -247,6 +247,15 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B25-1 rafts: light wooden rafts in the streets that float up with the flood.
+Config.Rafts = {
+	Count = 6,
+	Size = 7, -- studs across
+	Density = 0.3, -- water is 1: lower floats higher
+	Spacing = 30, -- min distance between rafts
+	Area = 110, -- placed within +-Area studs of the centre
+}
+
 -- B24-1 cheers: players who are out can cheer for someone still dry; that player gets Coins per cheer, up to
 -- MaxCoinsPerRound. Each spectator can cheer once every Cooldown seconds.
 Config.Cheer = { Coins = 2, MaxCoinsPerRound = 10, Cooldown = 8, FeedLines = 3, FeedSeconds = 6 }

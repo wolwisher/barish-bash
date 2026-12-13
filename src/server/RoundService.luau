@@ -274,6 +274,14 @@ local function playRound()
 			if survived and modifier then
 				coins += modifier.Bonus
 			end
+			-- B43-1 dry streak: survive rounds in a row for bonus coins
+			local streak = if survived then (tonumber(player:GetAttribute("DryStreak")) or 0) + 1 else 0
+			player:SetAttribute("DryStreak", streak)
+			local streakBonus = Rules.StreakBonus(streak, Config.DryStreak.PerRound, Config.DryStreak.MaxBonus)
+			coins += streakBonus
+			if table.find(Config.DryStreak.Announce, streak) then
+				fireAll("Streak", player.DisplayName, streak)
+			end
 			coins = math.floor(coins * weekend) -- B22-1 Weekend Downpour
 			local withFriend = FriendService.HasFriendAmong(player, playedRound) -- B28-1
 			if withFriend then
@@ -298,6 +306,8 @@ local function playRound()
 					weekend = weekend,
 					friend = withFriend,
 					newBest = newBest,
+					streak = streak,
+					streakBonus = streakBonus,
 					best = player:GetAttribute("BestStages"),
 				})
 			end

@@ -247,6 +247,9 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B43-1 dry streak (rounds survived in a row this session): bonus coins, a 🔥 on your name tag from ShowFrom,
+-- and a feed shout-out at each Announce count.
+Config.DryStreak = { PerRound = 5, MaxBonus = 25, ShowFrom = 2, Announce = { 3, 5, 10, 15, 20 } }
 -- B42-1 the streak calendar card: shown for Seconds; waits up to MaxWait for the lobby if you join mid-round.
 Config.Calendar = { Seconds = 10, MaxWait = 240 }
 
@@ -859,6 +862,15 @@ function Rules.InCurrent(
 	return feetY < waterLevel and math.abs(x - cx) <= halfX and math.abs(z - cz) <= halfZ
 end
 
+-- B43-1 dry streak: rounds survived in a row this session. The first is just a survival; each one after adds
+-- perRound coins, up to maxBonus.
+function Rules.StreakBonus(streak: number, perRound: number, maxBonus: number): number
+	if streak <= 1 then
+		return 0
+	end
+	return math.min(maxBonus, perRound * (streak - 1))
+end
+
 return Rules
 ]]></string>
         </Properties>
@@ -1362,7 +1374,9 @@ local function tag(player: Player, character: Model)
 		t.Text = text
 		t.Parent = gui
 	end
-	line("Name", 0, 24, player.DisplayName, Color3.new(1, 1, 1), Enum.Font.GothamBold)
+	local streak = tonumber(player:GetAttribute("DryStreak")) or 0 -- B43-1
+	local name = if streak >= Config.DryStreak.ShowFrom then "🔥" .. streak .. " " .. player.DisplayName else player.DisplayName
+	line("Name", 0, 24, name, if streak >= Config.DryStreak.ShowFrom then Color3.fromRGB(255, 190, 110) else Color3.new(1, 1, 1), Enum.Font.GothamBold)
 	line("Title", 24, 20, string.format("Lv %d  %s", level, title.Name), title.Color, Enum.Font.GothamMedium)
 	gui.Parent = head
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -1387,11 +1401,13 @@ function CosmeticService.Start()
 		end)
 		player:GetAttributeChangedSignal("Umbrella"):Connect(redo)
 		player:GetAttributeChangedSignal("Trail"):Connect(redo)
-		player:GetAttributeChangedSignal("Level"):Connect(function()
+		local function retag()
 			if player.Character then
 				tag(player, player.Character)
 			end
-		end)
+		end
+		player:GetAttributeChangedSignal("Level"):Connect(retag)
+		player:GetAttributeChangedSignal("DryStreak"):Connect(retag)
 		redo()
 	end
 	Players.PlayerAdded:Connect(watch)
@@ -3758,6 +3774,14 @@ local function playRound()
 			if survived and modifier then
 				coins += modifier.Bonus
 			end
+			-- B43-1 dry streak: survive rounds in a row for bonus coins
+			local streak = if survived then (tonumber(player:GetAttribute("DryStreak")) or 0) + 1 else 0
+			player:SetAttribute("DryStreak", streak)
+			local streakBonus = Rules.StreakBonus(streak, Config.DryStreak.PerRound, Config.DryStreak.MaxBonus)
+			coins += streakBonus
+			if table.find(Config.DryStreak.Announce, streak) then
+				fireAll("Streak", player.DisplayName, streak)
+			end
 			coins = math.floor(coins * weekend) -- B22-1 Weekend Downpour
 			local withFriend = FriendService.HasFriendAmong(player, playedRound) -- B28-1
 			if withFriend then
@@ -3782,6 +3806,8 @@ local function playRound()
 					weekend = weekend,
 					friend = withFriend,
 					newBest = newBest,
+					streak = streak,
+					streakBonus = streakBonus,
 					best = player:GetAttribute("BestStages"),
 				})
 			end
@@ -32664,6 +32690,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: a
 		if c == player.UserId and (tonumber(d) or 0) > 0 then
 			push("+" .. tostring(d) .. " coins from cheers", Color3.fromRGB(255, 225, 120))
 		end
+	elseif kind == "Streak" then -- B43-1
+		push("🔥 " .. tostring(a) .. ": " .. tostring(b) .. " rounds dry in a row!", Color3.fromRGB(255, 160, 80))
 	elseif kind == "Spirit" then -- B41-1
 		push("Storm spirits (" .. tostring(a) .. ") sent a gust!", Color3.fromRGB(200, 180, 255))
 	end
@@ -34094,6 +34122,9 @@ events.OnClientEvent:Connect(function(kind: string, coins: any, survived: any, w
 		.. (if (tonumber(d.weekend) or 1) > 1 then string.format("  x%s weekend", tostring(d.weekend)) else "")
 		.. (if d.friend == true then "  +friends" else "")
 	lines[3].Text = string.format("XP: +%d", tonumber(d.xp) or 0)
+		.. (if (tonumber(d.streak) or 0) >= 2 -- B43-1
+			then string.format("   🔥 %d in a row (+%d)", tonumber(d.streak) or 0, tonumber(d.streakBonus) or 0)
+			else "")
 	lines[4].Text = if d.newBest == true then "NEW BEST! " .. stages .. " rises"
 		elseif tonumber(d.best) then string.format("Your best: %d rises", tonumber(d.best) :: number)
 		elseif survived then "Great climbing!"

@@ -188,6 +188,13 @@ do
 end
 
 do
+	check("streak: first survival", Rules.StreakBonus(1, 5, 25) == 0)
+	check("streak: none", Rules.StreakBonus(0, 5, 25) == 0)
+	check("streak: third", Rules.StreakBonus(3, 5, 25) == 10)
+	check("streak: capped", Rules.StreakBonus(40, 5, 25) == 25)
+end
+
+do
 	local cal = Rules.DailyCalendar(3, 25, 10, 7)
 	check("calendar: 7 tiles", #cal == 7 and cal[1].day == 1 and cal[7].day == 7)
 	check("calendar: states", cal[2].state == "done" and cal[3].state == "today" and cal[4].state == "next")

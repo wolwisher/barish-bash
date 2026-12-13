@@ -63,6 +63,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B40-1** Bouncy awnings (Old Bazaar): 15 striped market canopies hang 12 studs under their shop roofs; land on one and it launches you up onto the roof. A fast early-round route before the water covers them. `check_town.py` checks they never cut into buildings, crates, ladders or bridges.
 - **B41-1** Storm spirits: players who are out get a SPIRIT button next to CHEER. Every 3 presses (from anyone, 6 s cooldown each) blow a gust across the arena at 80% strength, up to 3 per round and 20 s apart. The feed names the spirits who did it.
 - **B42-1** Daily streak calendar: when the daily bonus is paid, a card shows the week of your streak: collected days ticked, today's reward popping, and the bigger rewards still to come. It waits for the lobby (and the Welcome card) and closes itself at the countdown.
+- **B43-1** Dry streak: survive rounds in a row this session for +5 coins per round after the first (up to +25). From 2 in a row your name tag shows 🔥N, the round summary shows the streak, and the feed calls out 3, 5, 10, 15 and 20 in a row.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

@@ -164,7 +164,9 @@ local function tag(player: Player, character: Model)
 		t.Text = text
 		t.Parent = gui
 	end
-	line("Name", 0, 24, player.DisplayName, Color3.new(1, 1, 1), Enum.Font.GothamBold)
+	local streak = tonumber(player:GetAttribute("DryStreak")) or 0 -- B43-1
+	local name = if streak >= Config.DryStreak.ShowFrom then "🔥" .. streak .. " " .. player.DisplayName else player.DisplayName
+	line("Name", 0, 24, name, if streak >= Config.DryStreak.ShowFrom then Color3.fromRGB(255, 190, 110) else Color3.new(1, 1, 1), Enum.Font.GothamBold)
 	line("Title", 24, 20, string.format("Lv %d  %s", level, title.Name), title.Color, Enum.Font.GothamMedium)
 	gui.Parent = head
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -189,11 +191,13 @@ function CosmeticService.Start()
 		end)
 		player:GetAttributeChangedSignal("Umbrella"):Connect(redo)
 		player:GetAttributeChangedSignal("Trail"):Connect(redo)
-		player:GetAttributeChangedSignal("Level"):Connect(function()
+		local function retag()
 			if player.Character then
 				tag(player, player.Character)
 			end
-		end)
+		end
+		player:GetAttributeChangedSignal("Level"):Connect(retag)
+		player:GetAttributeChangedSignal("DryStreak"):Connect(retag)
 		redo()
 	end
 	Players.PlayerAdded:Connect(watch)

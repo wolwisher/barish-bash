@@ -330,4 +330,13 @@ function Rules.InCurrent(
 	return feetY < waterLevel and math.abs(x - cx) <= halfX and math.abs(z - cz) <= halfZ
 end
 
+-- B43-1 dry streak: rounds survived in a row this session. The first is just a survival; each one after adds
+-- perRound coins, up to maxBonus.
+function Rules.StreakBonus(streak: number, perRound: number, maxBonus: number): number
+	if streak <= 1 then
+		return 0
+	end
+	return math.min(maxBonus, perRound * (streak - 1))
+end
+
 return Rules

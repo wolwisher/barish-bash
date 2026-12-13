@@ -179,6 +179,14 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Dry streak (B43-1)
+local DS = Config.DryStreak
+check("dry streak bonus is modest", DS.PerRound > 0 and DS.MaxBonus >= DS.PerRound and DS.MaxBonus <= 50)
+check("dry streak tag from 2+", DS.ShowFrom >= 2)
+for i = 2, #DS.Announce do
+	check("dry streak announcements ascend " .. i, DS.Announce[i] > DS.Announce[i - 1])
+end
+
 -- Calendar (B42-1)
 check("calendar shows long enough to read", Config.Calendar.Seconds >= 4 and Config.Calendar.Seconds <= 30)
 check("calendar waits about a round", Config.Calendar.MaxWait >= Config.Round.RoundSeconds)

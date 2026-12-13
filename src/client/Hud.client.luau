@@ -185,6 +185,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 		if def then
 			showBanner(def.DisplayName .. (if def.Heal then " +" .. def.Heal .. " health!" else "!"), def.Color)
 		end
+	elseif kind == "Achievement" then -- B57-1
+		showBanner("🏆 " .. tostring(a) .. "!  +" .. tostring(b) .. " coins", Color3.fromRGB(255, 205, 90))
 	elseif kind == "Quest" then
 		showBanner("Quest done: " .. tostring(a) .. "  +" .. tostring(b) .. " coins", Color3.fromRGB(130, 240, 150))
 	elseif kind == "Drop" then

@@ -272,6 +272,30 @@ function Rules.ArcSegments(radius: number, n: number): { ArcSegment }
 end
 
 -- B34-1 the text for one Stats panel row. stats is the decoded Stats attribute; "Rate" is survived / rounds.
+-- B57-1: achievements reached by these stats and not yet claimed, in Order.
+function Rules.NewAchievements(
+	stats: { [string]: number },
+	order: { string },
+	list: { [string]: { Name: string, Text: string, Stat: string, Goal: number, Coins: number } },
+	claimed: { [string]: boolean }
+): { string }
+	local out = {}
+	for _, id in order do
+		local def = list[id]
+		if def and not claimed[id] and (stats[def.Stat] or 0) >= def.Goal then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+function Rules.AchievementProgress(stats: { [string]: number }, goal: number, stat: string): number
+	if goal <= 0 then
+		return 1
+	end
+	return math.clamp((stats[stat] or 0) / goal, 0, 1)
+end
+
 function Rules.StatText(key: string, stats: { [string]: number }): string
 	if key == "Rate" then
 		local rounds = stats.Rounds or 0

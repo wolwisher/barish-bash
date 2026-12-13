@@ -35,6 +35,8 @@ export type Data = {
 	Codes: { [string]: boolean },
 	Stats: { [string]: number },
 	Weekly: WeeklyState,
+	Achievements: { [string]: boolean }, -- B57-1 claimed ids
+	Title: string, -- B57-1 achievement worn as a title, or ""
 }
 
 export type WeeklyState = { Week: number, Progress: number, Done: boolean }
@@ -62,6 +64,8 @@ local TEMPLATE: Data = {
 	Codes = {},
 	Stats = {},
 	Weekly = { Week = -1, Progress = 0, Done = false },
+	Achievements = {},
+	Title = "",
 }
 
 local store: any
@@ -86,11 +90,38 @@ local function weeklyDef(week: number)
 	return pool[Rules.PickQuests(week, 0, #pool, 1)[1]]
 end
 
+local events: RemoteEvent? = nil
+
+-- B57-1 the stats achievements are measured on (the same view the Stats panel shows, plus the login streak).
+local function statsView(data: Data): { [string]: number }
+	local view: { [string]: number } = table.clone(data.Stats)
+	view.Rounds = data.RoundsPlayed
+	view.Survived = data.RoundsSurvived
+	view.Wins = data.Wins
+	view.Best = data.BestStages or 0
+	view.Streak = data.Streak
+	return view
+end
+
+-- B57-1 pay achievements just reached (coins at once, a banner for the player). Called before every publish.
+local function awardAchievements(player: Player, data: Data)
+	local A = Config.Achievements
+	for _, id in Rules.NewAchievements(statsView(data), A.Order, A.List, data.Achievements) do
+		local def = A.List[id]
+		data.Achievements[id] = true
+		data.Coins += def.Coins
+		if events then
+			events:FireClient(player, "Achievement", def.Name, def.Coins)
+		end
+	end
+end
+
 local function publish(player: Player)
 	local data = dataOf(player)
 	if not data or not player.Parent then
 		return
 	end
+	awardAchievements(player, data)
 	player:SetAttribute("Coins", data.Coins)
 	player:SetAttribute("Wins", data.Wins)
 	player:SetAttribute("Umbrellas", HttpService:JSONEncode(data.Umbrellas))
@@ -104,12 +135,11 @@ local function publish(player: Player)
 	player:SetAttribute("Streak", data.Streak)
 	player:SetAttribute("BestStages", data.BestStages or 0)
 	-- B34-1 lifetime stats for the Stats panel; rounds, survivals, wins and best come from their own fields
-	local view: { [string]: number } = table.clone(data.Stats)
-	view.Rounds = data.RoundsPlayed
-	view.Survived = data.RoundsSurvived
-	view.Wins = data.Wins
-	view.Best = data.BestStages or 0
-	player:SetAttribute("Stats", HttpService:JSONEncode(view))
+	player:SetAttribute("Stats", HttpService:JSONEncode(statsView(data)))
+	player:SetAttribute("Achievements", HttpService:JSONEncode(data.Achievements)) -- B57-1
+	player:SetAttribute("TitleId", data.Title)
+	local titleDef = Config.Achievements.List[data.Title]
+	player:SetAttribute("AchievementTitle", if titleDef then titleDef.Name else "")
 	player:SetAttribute("Quests", HttpService:JSONEncode(DataService.TodaysQuests(player)))
 	local weekly = weeklyState(data) -- B53-1
 	local wdef = weeklyDef(weekly.Week)
@@ -143,6 +173,18 @@ local function publish(player: Player)
 end
 
 local function sanitize(data: Data)
+	-- B57-1: only known achievements; a title must be one of them
+	if typeof(data.Achievements) ~= "table" then
+		data.Achievements = {}
+	end
+	for id, v in data.Achievements do
+		if not Config.Achievements.List[id] or v ~= true then
+			data.Achievements[id] = nil
+		end
+	end
+	if typeof(data.Title) ~= "string" or data.Achievements[data.Title] ~= true then
+		data.Title = ""
+	end
 	if typeof(data.Level) ~= "number" or data.Level < 1 then
 		data.Level = 1
 	end
@@ -533,6 +575,16 @@ end
 
 function DataService.Start()
 	store = ProfileStore.New(Config.Data.StoreName, TEMPLATE)
+	events = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RoundEvents") :: RemoteEvent
+	-- B57-1 titles: (achievement id) to wear it on your name tag, "" to take it off
+	local titleRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("TitleRequest") :: RemoteEvent
+	titleRemote.OnServerEvent:Connect(function(player: Player, id: any)
+		local data = dataOf(player)
+		if data and typeof(id) == "string" and (id == "" or data.Achievements[id] == true) then
+			data.Title = id
+			publish(player)
+		end
+	end)
 	local codeRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RedeemCode") :: RemoteFunction
 	local lastCode: { [Player]: number } = {}
 	codeRemote.OnServerInvoke = function(player: Player, raw: any)

@@ -167,7 +167,12 @@ local function tag(player: Player, character: Model)
 	local streak = tonumber(player:GetAttribute("DryStreak")) or 0 -- B43-1
 	local name = if streak >= Config.DryStreak.ShowFrom then "🔥" .. streak .. " " .. player.DisplayName else player.DisplayName
 	line("Name", 0, 24, name, if streak >= Config.DryStreak.ShowFrom then Color3.fromRGB(255, 190, 110) else Color3.new(1, 1, 1), Enum.Font.GothamBold)
-	line("Title", 24, 20, string.format("Lv %d  %s", level, title.Name), title.Color, Enum.Font.GothamMedium)
+	local worn = player:GetAttribute("AchievementTitle") -- B57-1: a worn achievement replaces the level title
+	if typeof(worn) == "string" and worn ~= "" then
+		line("Title", 24, 20, string.format("Lv %d  « %s »", level, worn), Config.Achievements.TitleColor, Enum.Font.GothamBold)
+	else
+		line("Title", 24, 20, string.format("Lv %d  %s", level, title.Name), title.Color, Enum.Font.GothamMedium)
+	end
 	gui.Parent = head
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
@@ -198,6 +203,7 @@ function CosmeticService.Start()
 		end
 		player:GetAttributeChangedSignal("Level"):Connect(retag)
 		player:GetAttributeChangedSignal("DryStreak"):Connect(retag)
+		player:GetAttributeChangedSignal("AchievementTitle"):Connect(retag)
 		redo()
 	end
 	Players.PlayerAdded:Connect(watch)

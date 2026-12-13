@@ -277,6 +277,20 @@ do
 	check("arc: top piece is flat", math.abs(math.sin(Rules.ArcSegments(10, 3)[2].angle)) < 1e-9)
 end
 
+do
+	local list = {
+		A = { Name = "A", Text = "", Stat = "Survived", Goal = 1, Coins = 1 },
+		B = { Name = "B", Text = "", Stat = "Survived", Goal = 10, Coins = 1 },
+		C = { Name = "C", Text = "", Stat = "Wins", Goal = 2, Coins = 1 },
+	}
+	local got = Rules.NewAchievements({ Survived = 3, Wins = 2 }, { "A", "B", "C" }, list, { C = true })
+	check("achievements: only new ones", #got == 1 and got[1] == "A")
+	check("achievements: none without stats", #Rules.NewAchievements({}, { "A", "B", "C" }, list, {}) == 0)
+	check("achievement progress", Rules.AchievementProgress({ Survived = 5 }, 10, "Survived") == 0.5
+		and Rules.AchievementProgress({ Survived = 50 }, 10, "Survived") == 1
+		and Rules.AchievementProgress({}, 10, "Survived") == 0)
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("tests failed")

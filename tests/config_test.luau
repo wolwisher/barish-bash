@@ -322,6 +322,31 @@ for i, rgb in Cel.RainbowColors do
 	check("rainbow colour " .. i, #rgb == 3 and rgb[1] <= 255 and rgb[2] <= 255 and rgb[3] <= 255)
 end
 
+-- B57-1 achievements
+do
+	local A = Config.Achievements
+	local known: { [string]: boolean } = { Rounds = true, Survived = true, Wins = true, Best = true, Streak = true }
+	for _, key in Config.Stats.Tracked do
+		known[key] = true
+	end
+	local seen: { [string]: boolean } = {}
+	for _, id in A.Order do
+		local def = A.List[id]
+		check("achievement " .. id .. " is listed", def ~= nil)
+		check("achievement " .. id .. " once in Order", not seen[id])
+		seen[id] = true
+		if def then
+			check("achievement " .. id .. " uses a known stat", known[def.Stat] == true)
+			check("achievement " .. id .. " goal and coins", def.Goal > 0 and def.Coins > 0)
+			check("achievement " .. id .. " name and text", #def.Name > 0 and #def.Text > 0)
+		end
+	end
+	for id in A.List do
+		check("achievement " .. id .. " is in Order", seen[id] == true)
+	end
+	check("High Ground goal is every flood stage", A.List.HighGround.Goal == #Config.Flood.Stages)
+end
+
 print(string.format("config: %d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("config tests failed")

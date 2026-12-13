@@ -528,6 +528,36 @@ Config.Sounds = {
 Config.Obby = { Coins = 30 }
 
 -- B16-1 badges. Create each badge in Creator Hub and paste its id; badges with Id 0 are skipped.
+-- B57-1 achievements: one-time coin rewards for lifetime milestones. Stat is a key of the published Stats
+-- (Rounds, Survived, Wins, Best and Config.Stats.Tracked) or Streak (daily login streak). Any unlocked one can
+-- be worn as a title on your name tag.
+Config.Achievements = {
+	Order = {
+		"StillDry", "Survivor", "Unsinkable",
+		"Champion", "StormKing",
+		"RainRegular", "OldHand",
+		"HighGround", "Collector", "UmbrellaPro",
+		"Lifesaver", "CrateHunter", "Cheerleader", "DailyDrops",
+	},
+	List = {
+		StillDry = { Name = "Still Dry", Text = "Stay dry for a round", Stat = "Survived", Goal = 1, Coins = 50 },
+		Survivor = { Name = "Monsoon Survivor", Text = "Stay dry 25 times", Stat = "Survived", Goal = 25, Coins = 300 },
+		Unsinkable = { Name = "Unsinkable", Text = "Stay dry 100 times", Stat = "Survived", Goal = 100, Coins = 1000 },
+		Champion = { Name = "Champion", Text = "Win a round", Stat = "Wins", Goal = 1, Coins = 100 },
+		StormKing = { Name = "Storm King", Text = "Win 25 rounds", Stat = "Wins", Goal = 25, Coins = 800 },
+		RainRegular = { Name = "Rain Regular", Text = "Play 50 rounds", Stat = "Rounds", Goal = 50, Coins = 200 },
+		OldHand = { Name = "Old Hand", Text = "Play 250 rounds", Stat = "Rounds", Goal = 250, Coins = 800 },
+		HighGround = { Name = "High Ground", Text = "Outlast all 6 floods in one round", Stat = "Best", Goal = 6, Coins = 300 },
+		Collector = { Name = "Collector", Text = "Grab 50 power-ups", Stat = "PowerUps", Goal = 50, Coins = 200 },
+		UmbrellaPro = { Name = "Umbrella Pro", Text = "Block 25 hazards", Stat = "Blocked", Goal = 25, Coins = 250 },
+		Lifesaver = { Name = "Lifesaver", Text = "Pull up 10 players", Stat = "Rescues", Goal = 10, Coins = 300 },
+		CrateHunter = { Name = "Crate Hunter", Text = "Open 10 supply drops", Stat = "Drops", Goal = 10, Coins = 200 },
+		Cheerleader = { Name = "Cheerleader", Text = "Cheer 25 times", Stat = "Cheers", Goal = 25, Coins = 150 },
+		DailyDrops = { Name = "Daily Drops", Text = "Reach a 7-day login streak", Stat = "Streak", Goal = 7, Coins = 300 },
+	} :: { [string]: { Name: string, Text: string, Stat: string, Goal: number, Coins: number } },
+	TitleColor = Color3.fromRGB(255, 205, 90), -- a worn achievement title on the name tag
+}
+
 Config.Badges = {
 	FirstRound = { Id = 0, Name = "First Drops" }, -- play a round
 	FirstDry = { Id = 0, Name = "Still Dry" }, -- survive a round

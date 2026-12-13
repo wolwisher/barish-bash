@@ -67,7 +67,7 @@ events.OnClientEvent:Connect(function(kind: string, a: any)
 		play("Warning")
 	elseif kind == "Eliminated" and a == player.UserId then
 		play("Splash")
-	elseif kind == "Result" or kind == "Daily" or kind == "Quest" or (kind == "Obby" and (tonumber(a) or 0) > 0) then
+	elseif kind == "Result" or kind == "Daily" or kind == "Quest" or kind == "Achievement" or (kind == "Obby" and (tonumber(a) or 0) > 0) then
 		play("Coins")
 	elseif kind == "LevelUp" then
 		play("LevelUp")

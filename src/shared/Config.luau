@@ -166,8 +166,8 @@ Config.PowerUps = {
 	FirstAfter = 8,
 	MinHeightAboveWater = 4, -- only on roofs at least this far above the water
 	Lifetime = 30, -- unclaimed power-ups fade after this
-	Weights = { SpeedChai = 30, SpringChappals = 25, Raincoat = 18, PaperBoat = 12, Pakora = 15 } :: { [string]: number },
-	Order = { "SpeedChai", "SpringChappals", "Raincoat", "PaperBoat", "Pakora" },
+	Weights = { SpeedChai = 27, SpringChappals = 22, Raincoat = 16, PaperBoat = 11, Pakora = 13, Sandbags = 11 } :: { [string]: number },
+	Order = { "SpeedChai", "SpringChappals", "Raincoat", "PaperBoat", "Pakora", "Sandbags" },
 	Kinds = {
 		SpeedChai = { DisplayName = "Speed Chai", Seconds = 10, Color = Color3.fromRGB(200, 120, 60), WalkSpeed = 26 },
 		SpringChappals = { DisplayName = "Spring Chappals", Seconds = 10, Color = Color3.fromRGB(90, 200, 120), JumpHeight = 13 },
@@ -175,6 +175,8 @@ Config.PowerUps = {
 		PaperBoat = { DisplayName = "Paper Boat", Seconds = 8, Color = Color3.fromRGB(245, 245, 235) }, -- no flood damage while it lasts
 		-- B38-1 hot pakoras: an instant heal that keeps whatever power-up you already have
 		Pakora = { DisplayName = "Hot Pakoras", Seconds = 0, Color = Color3.fromRGB(235, 160, 40), Heal = 50 },
+		-- B56-1 sandbags: drop up to 3 under your feet (E / SANDBAG button) to stand higher
+		Sandbags = { DisplayName = "Sandbags", Seconds = 20, Color = Color3.fromRGB(190, 160, 110) },
 	} :: {
 		[string]: {
 			DisplayName: string,
@@ -189,6 +191,9 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B56-1 sandbags (from the Sandbags power-up): each one is a block dropped under your feet that lifts you.
+Config.Sandbags = { Charges = 3, Width = 4, Height = 1.6, Cooldown = 0.4, Color = Color3.fromRGB(170, 140, 95) }
+
 -- B55-1 Golden Rain: every survival fills this server's meter; at Goal, round coins are x Multiplier for
 -- everyone for Minutes, and the rain turns gold.
 Config.GoldenRain = { Goal = 30, Minutes = 5, Multiplier = 2, RainColor = Color3.fromRGB(255, 215, 90) }
@@ -291,6 +296,7 @@ Config.Tips = {
 		"In Old Bazaar, jump on the striped awnings to bounce onto the roofs!",
 		"Survive rounds in a row for a dry streak bonus!",
 		"In Monsoon Town, the tower lightning rods catch any strike nearby!",
+		"Got Sandbags? Jump, then press E at the top to climb higher!",
 	},
 	EverySeconds = 9,
 }

@@ -13,6 +13,7 @@
         "Cheer": { "$className": "RemoteEvent" },
         "Spirit": { "$className": "RemoteEvent" },
         "QuickChat": { "$className": "RemoteEvent" },
+        "PlaceSandbag": { "$className": "RemoteEvent" },
         "RedeemCode": { "$className": "RemoteFunction" }
       }
     },

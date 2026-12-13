@@ -112,6 +112,8 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
         *[label(f"Line{i}", U2(0, 16, 0, 66 + (i - 1) * 27), U2(1, -32, 0, 24), "", "GothamBold", "Left")
           for i in (1, 2, 3, 4)],
     ]),
+    # B56-1 sandbag button: right side, above the phone jump button; only while you hold sandbags
+    button("SandbagButton", U2(1, -12, 0.5, 0), U2(0, 150, 0, 48), "SANDBAG (3)", (0.85, 0.72, 0.5), anchor=(1, 0.5), visible=False),
     button("CheerButton", U2(0.5, 0, 1, -84), U2(0, 150, 0, 48), "CHEER!", (1, 0.75, 0.3), anchor=(0.5, 1), visible=False),
     button("SpiritButton", U2(0.5, 84, 1, -84), U2(0, 150, 0, 48), "SPIRIT 0/3", (0.75, 0.7, 1), anchor=(0, 1), visible=False),
     frame("Feed", U2(1, -8, 0, 72), U2(0, 200, 0, 78), anchor=(1, 0), transparency=1, children=[

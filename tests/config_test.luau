@@ -183,6 +183,12 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Sandbags (B56-1)
+local Sb = Config.Sandbags
+check("sandbag charges", Sb.Charges >= 1 and Sb.Charges <= 5)
+check("sandbags lift less than a jump each", Sb.Height > 0.5 and Sb.Height <= 3 and Sb.Width >= 2)
+check("sandbag power-up lasts long enough to use", Config.PowerUps.Kinds.Sandbags.Seconds >= 10)
+
 -- Golden Rain (B55-1)
 local G = Config.GoldenRain
 check("golden goal takes a few rounds", G.Goal >= 10)

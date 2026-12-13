@@ -80,6 +80,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B53-1 | Retention | As a regular, I want a bigger goal than daily quests | Weekly challenge (same for everyone), gold row in the Quests panel | v1.2 |
 | B54-1 | Social | As a phone player, I want to talk without typing | 💬 quick chat: 4 fixed phrases as speech bubbles | v1.2 |
 | B55-1 | Social | As a server, we want a goal to reach together | Golden meter fills with survivals; Golden Rain = x2 coins for 5 min | v1.2 |
+| B56-1 | Power-ups | As a player, I want to build my way out of trouble | Sandbags: 3 placeable blocks that lift you, server-validated | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

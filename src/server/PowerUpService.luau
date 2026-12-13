@@ -36,6 +36,7 @@ local function clearEffect(player: Player, humanoid: Humanoid?)
 		player:SetAttribute("PowerUpEnds", nil)
 		player:SetAttribute("Shield", nil)
 		player:SetAttribute("Boat", nil)
+		player:SetAttribute("Sandbags", nil)
 	end
 	local character = player.Character
 	local boat = character and character:FindFirstChild("PaperBoat")
@@ -112,6 +113,8 @@ local function apply(player: Player, kind: string)
 	end
 	if kind == "Raincoat" then
 		player:SetAttribute("Shield", true)
+	elseif kind == "Sandbags" then -- B56-1 charges; SandbagService places them
+		player:SetAttribute("Sandbags", Config.Sandbags.Charges)
 	elseif kind == "PaperBoat" then
 		player:SetAttribute("Boat", true)
 		if player.Character then

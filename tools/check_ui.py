@@ -63,6 +63,9 @@ NEVER_TOGETHER = {
         # Calendar (B42-1): lobby-only card; Calendar.client waits for Welcome, closes other panels, hides at countdown
         *[("Calendar", x) for x in ("CheerButton", "Countdown", "Effect", "Quests", "Settings", "Spectate", "SpiritButton",
                                     "Stats", "Summary", "Tip", "Welcome")],
+        # SandbagButton (B56-1): only during a round while you hold sandbags; Vote is lobby only
+        *[("SandbagButton", x) for x in ("Vote", "Calendar", "Quests", "Settings", "Stats", "Summary", "Welcome",
+                                         "QuickChat", "Spectate", "CheerButton", "SpiritButton")],
         # QuickChat (B54-1): a small popover the player opens; it closes after a pick or on any other panel
         *[("QuickChat", x) for x in ("Feed", "Vote", "Calendar", "Quests", "Settings", "Stats", "Summary", "Welcome",
                                      "Effect", "Countdown", "Spectate", "Tip", "CheerButton", "SpiritButton")],

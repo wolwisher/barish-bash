@@ -288,6 +288,20 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B18-1 sounds. Paste audio asset ids (numbers) from the Creator Store; 0 = no sound. Played on each client.
+Config.Sounds = {
+	RainLoop = { Id = 0, Volume = 0.35 }, -- loops during a round
+	Thunder = { Id = 0, Volume = 0.8 }, -- each lightning strike
+	Wind = { Id = 0, Volume = 0.6 }, -- gust
+	Hail = { Id = 0, Volume = 0.6 }, -- hailstorm starts
+	Warning = { Id = 0, Volume = 0.5 }, -- "water rising" warning
+	Splash = { Id = 0, Volume = 0.6 }, -- you were washed away
+	Coins = { Id = 0, Volume = 0.5 }, -- round result, daily bonus, quest, Sky Path
+	LevelUp = { Id = 0, Volume = 0.6 },
+	PowerUp = { Id = 0, Volume = 0.5 },
+	Click = { Id = 0, Volume = 0.3 }, -- vote button
+} :: { [string]: { Id: number, Volume: number } }
+
 -- B17-1 Sky Path obby off the lobby: coins for reaching the goal, once per UTC day.
 Config.Obby = { Coins = 30 }
 
@@ -23167,6 +23181,88 @@ refresh()
         </Item>
         <Item class="LocalScript" referent="963">
           <Properties>
+            <string name="Name">Sounds</string>
+            <string name="Source"><![CDATA[--!strict
+-- B18-1 sounds. Plays Config.Sounds on this client for round events; any sound with Id 0 is skipped, so the
+-- game is silent until the owner pastes audio ids into Config.Sounds.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local Players = game:GetService("Players")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local events = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("RoundEvents") :: RemoteEvent
+local player = Players.LocalPlayer
+
+local sounds: { [string]: Sound } = {}
+for name, def in Config.Sounds do
+	if def.Id ~= 0 then
+		local sound = Instance.new("Sound")
+		sound.Name = "BB_" .. name
+		sound.SoundId = "rbxassetid://" .. tostring(def.Id)
+		sound.Volume = def.Volume
+		sound.Looped = name == "RainLoop"
+		sound.Parent = SoundService
+		sounds[name] = sound
+	end
+end
+
+local function play(name: string)
+	local sound = sounds[name]
+	if sound then
+		sound.TimePosition = 0
+		sound:Play()
+	end
+end
+
+local function updateRain()
+	local rain = sounds.RainLoop
+	if not rain then
+		return
+	end
+	if ReplicatedStorage:GetAttribute("Phase") == "Round" then
+		if not rain.IsPlaying then
+			rain:Play()
+		end
+	else
+		rain:Stop()
+	end
+end
+ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(updateRain)
+updateRain()
+
+events.OnClientEvent:Connect(function(kind: string, a: any)
+	if kind == "Strike" then
+		play("Thunder")
+	elseif kind == "Hazard" then
+		if a == "Gust" then
+			play("Wind")
+		elseif a == "Hail" then
+			play("Hail")
+		end
+	elseif kind == "Banner" and typeof(a) == "string" and string.find(a, "Water rising", 1, true) then
+		play("Warning")
+	elseif kind == "Eliminated" and a == player.UserId then
+		play("Splash")
+	elseif kind == "Result" or kind == "Daily" or kind == "Quest" or (kind == "Obby" and (tonumber(a) or 0) > 0) then
+		play("Coins")
+	elseif kind == "LevelUp" then
+		play("LevelUp")
+	elseif kind == "PowerUp" then
+		play("PowerUp")
+	end
+end)
+
+player:GetAttributeChangedSignal("VotedMap"):Connect(function()
+	if player:GetAttribute("VotedMap") ~= nil then
+		play("Click")
+	end
+end)
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="964">
+          <Properties>
             <string name="Name">Spectate</string>
             <string name="Source"><![CDATA[--!strict
 -- B5-2 spectating: while a round runs and you are not in it, the camera follows a player who is still dry.
@@ -23247,7 +23343,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="964">
+        <Item class="LocalScript" referent="965">
           <Properties>
             <string name="Name">Tips</string>
             <string name="Source"><![CDATA[--!strict
@@ -23281,7 +23377,7 @@ end)
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="965">
+        <Item class="LocalScript" referent="966">
           <Properties>
             <string name="Name">Vote</string>
             <string name="Source"><![CDATA[--!strict
@@ -23343,7 +23439,7 @@ refresh()
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="966">
+        <Item class="LocalScript" referent="967">
           <Properties>
             <string name="Name">Weather</string>
             <string name="Source"><![CDATA[--!strict
@@ -23456,17 +23552,17 @@ end)
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="967">
+  <Item class="Workspace" referent="968">
     <Properties>
       <string name="Name">Workspace</string>
       <bool name="FilteringEnabled">true</bool>
       <bool name="NeedsPivotMigration">false</bool>
     </Properties>
-    <Item class="Folder" referent="968">
+    <Item class="Folder" referent="969">
       <Properties>
         <string name="Name">Town</string>
       </Properties>
-      <Item class="Part" referent="969">
+      <Item class="Part" referent="970">
         <Properties>
           <string name="Name">Ground</string>
           <bool name="Anchored">true</bool>
@@ -23486,11 +23582,11 @@ end)
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Folder" referent="970">
+      <Item class="Folder" referent="971">
         <Properties>
           <string name="Name">Walls</string>
         </Properties>
-        <Item class="Part" referent="971">
+        <Item class="Part" referent="972">
           <Properties>
             <string name="Name">WallN</string>
             <bool name="Anchored">true</bool>
@@ -23512,7 +23608,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="972">
+        <Item class="Part" referent="973">
           <Properties>
             <string name="Name">WallS</string>
             <bool name="Anchored">true</bool>
@@ -23534,7 +23630,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="973">
+        <Item class="Part" referent="974">
           <Properties>
             <string name="Name">WallW</string>
             <bool name="Anchored">true</bool>
@@ -23556,7 +23652,7 @@ end)
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="974">
+        <Item class="Part" referent="975">
           <Properties>
             <string name="Name">WallE</string>
             <bool name="Anchored">true</bool>
@@ -23579,12 +23675,12 @@ end)
           </Properties>
         </Item>
       </Item>
-      <Item class="Model" referent="975">
+      <Item class="Model" referent="976">
         <Properties>
           <string name="Name">Lobby</string>
           <bool name="NeedsPivotMigration">false</bool>
         </Properties>
-        <Item class="Part" referent="976">
+        <Item class="Part" referent="977">
           <Properties>
             <string name="Name">Floor</string>
             <bool name="Anchored">true</bool>
@@ -23604,7 +23700,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="SpawnLocation" referent="977">
+        <Item class="SpawnLocation" referent="978">
           <Properties>
             <string name="Name">Spawn</string>
             <bool name="Anchored">true</bool>
@@ -23625,7 +23721,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="978">
+        <Item class="Part" referent="979">
           <Properties>
             <string name="Name">RailN</string>
             <bool name="Anchored">true</bool>
@@ -23646,7 +23742,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="979">
+        <Item class="Part" referent="980">
           <Properties>
             <string name="Name">RailS</string>
             <bool name="Anchored">true</bool>
@@ -23667,7 +23763,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="980">
+        <Item class="Part" referent="981">
           <Properties>
             <string name="Name">RailW1</string>
             <bool name="Anchored">true</bool>
@@ -23688,7 +23784,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="981">
+        <Item class="Part" referent="982">
           <Properties>
             <string name="Name">RailW2</string>
             <bool name="Anchored">true</bool>
@@ -23709,7 +23805,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="982">
+        <Item class="Part" referent="983">
           <Properties>
             <string name="Name">RailE</string>
             <bool name="Anchored">true</bool>
@@ -23730,7 +23826,7 @@ end)
             <float name="Transparency">0.5</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="983">
+        <Item class="Part" referent="984">
           <Properties>
             <string name="Name">Board</string>
             <bool name="Anchored">true</bool>
@@ -23750,7 +23846,7 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="984">
+        <Item class="Part" referent="985">
           <Properties>
             <string name="Name">WeeklyBoard</string>
             <bool name="Anchored">true</bool>
@@ -23770,12 +23866,12 @@ end)
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Model" referent="985">
+        <Item class="Model" referent="986">
           <Properties>
             <string name="Name">SkyPath</string>
             <bool name="NeedsPivotMigration">false</bool>
           </Properties>
-          <Item class="Part" referent="986">
+          <Item class="Part" referent="987">
             <Properties>
               <string name="Name">Step01</string>
               <bool name="Anchored">true</bool>
@@ -23795,7 +23891,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="987">
+          <Item class="Part" referent="988">
             <Properties>
               <string name="Name">Step02</string>
               <bool name="Anchored">true</bool>
@@ -23815,7 +23911,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="988">
+          <Item class="Part" referent="989">
             <Properties>
               <string name="Name">Step03</string>
               <bool name="Anchored">true</bool>
@@ -23835,7 +23931,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="989">
+          <Item class="Part" referent="990">
             <Properties>
               <string name="Name">Step04</string>
               <bool name="Anchored">true</bool>
@@ -23855,7 +23951,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="990">
+          <Item class="Part" referent="991">
             <Properties>
               <string name="Name">Step05</string>
               <bool name="Anchored">true</bool>
@@ -23875,7 +23971,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="991">
+          <Item class="Part" referent="992">
             <Properties>
               <string name="Name">Step06</string>
               <bool name="Anchored">true</bool>
@@ -23895,7 +23991,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="992">
+          <Item class="Part" referent="993">
             <Properties>
               <string name="Name">Step07</string>
               <bool name="Anchored">true</bool>
@@ -23915,7 +24011,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="993">
+          <Item class="Part" referent="994">
             <Properties>
               <string name="Name">Step08</string>
               <bool name="Anchored">true</bool>
@@ -23935,7 +24031,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="994">
+          <Item class="Part" referent="995">
             <Properties>
               <string name="Name">Step09</string>
               <bool name="Anchored">true</bool>
@@ -23955,7 +24051,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="995">
+          <Item class="Part" referent="996">
             <Properties>
               <string name="Name">Goal</string>
               <bool name="Anchored">true</bool>
@@ -23976,7 +24072,7 @@ end)
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="996">
+          <Item class="Part" referent="997">
             <Properties>
               <string name="Name">Sign</string>
               <bool name="Anchored">true</bool>

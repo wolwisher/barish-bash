@@ -29,8 +29,9 @@ Create each badge in Creator Hub → your game → Badges (an icon is required),
 | `Streak7` | Every Day It Rains | a 7-day login streak |
 
 ## Sounds
-Add rain, thunder and splash sounds from the Creator Store and put their ids in a script if you want audio
-(none are bundled, as only the owner can choose licensed audio).
+The game is silent until you add audio. Pick sounds in the Creator Store (Toolbox → Audio) and paste each id
+into `Config.Sounds` (none are bundled, as only the owner can choose licensed audio):
+RainLoop (looped during a round), Thunder, Wind, Hail, Warning, Splash, Coins, LevelUp, PowerUp, Click.
 
 ## Store page
 Icon, thumbnails and a short trailer of a cyclone round; fill in the maturity questionnaire.

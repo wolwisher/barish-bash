@@ -243,6 +243,20 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B18-1 sounds. Paste audio asset ids (numbers) from the Creator Store; 0 = no sound. Played on each client.
+Config.Sounds = {
+	RainLoop = { Id = 0, Volume = 0.35 }, -- loops during a round
+	Thunder = { Id = 0, Volume = 0.8 }, -- each lightning strike
+	Wind = { Id = 0, Volume = 0.6 }, -- gust
+	Hail = { Id = 0, Volume = 0.6 }, -- hailstorm starts
+	Warning = { Id = 0, Volume = 0.5 }, -- "water rising" warning
+	Splash = { Id = 0, Volume = 0.6 }, -- you were washed away
+	Coins = { Id = 0, Volume = 0.5 }, -- round result, daily bonus, quest, Sky Path
+	LevelUp = { Id = 0, Volume = 0.6 },
+	PowerUp = { Id = 0, Volume = 0.5 },
+	Click = { Id = 0, Volume = 0.3 }, -- vote button
+} :: { [string]: { Id: number, Volume: number } }
+
 -- B17-1 Sky Path obby off the lobby: coins for reaching the goal, once per UTC day.
 Config.Obby = { Coins = 30 }
 

@@ -100,6 +100,12 @@ for key, badge in Config.Badges do
 	end
 end
 
+-- Sounds
+for key, sound in Config.Sounds do
+	check("sound " .. key .. " id ok", sound.Id >= 0 and sound.Id == math.floor(sound.Id))
+	check("sound " .. key .. " volume", sound.Volume > 0 and sound.Volume <= 1)
+end
+
 -- Shop
 orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)
 check("default umbrella is free", Config.Shop.Umbrellas[Config.Shop.DefaultUmbrella].Price == 0)

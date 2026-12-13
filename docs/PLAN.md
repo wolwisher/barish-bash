@@ -41,6 +41,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B15-1 | Variety | As a player, I want rounds to feel different | Night Storm / Hail Day / Windy Day modifiers change the hazard mix, gaps and time of day; survivor bonus | v1.2 |
 | B16-1 | Badges | As a player, I want badges for milestones | 7 badges; ids in Config, skipped while 0 | v1.2 |
 | B17-1 | Lobby | As a player waiting for the next round, I want something to do | Sky Path obby off the lobby, daily coin reward, quest | v1.2 |
+| B18-1 | Audio | As a player, I want to hear the storm | Sound hooks for every round event; ids in Config.Sounds | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 
 ## Server authority

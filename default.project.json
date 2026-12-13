@@ -9,7 +9,8 @@
         "RoundEvents": { "$className": "RemoteEvent" },
         "ShopRequest": { "$className": "RemoteFunction" },
         "MapVote": { "$className": "RemoteEvent" },
-        "SettingsRequest": { "$className": "RemoteEvent" }
+        "SettingsRequest": { "$className": "RemoteEvent" },
+        "Cheer": { "$className": "RemoteEvent" }
       }
     },
     "ServerScriptService": {

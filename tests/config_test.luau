@@ -119,6 +119,11 @@ for _, day in Config.Weekend.Days do
 	check("weekend day " .. day .. " is 1..7", day >= 1 and day <= 7)
 end
 
+-- Cheers
+check("cheer coins fit the round cap", Config.Cheer.Coins > 0 and Config.Cheer.Coins <= Config.Cheer.MaxCoinsPerRound)
+check("cheer cooldown", Config.Cheer.Cooldown > 0)
+check("feed lines fit the HUD (3)", Config.Cheer.FeedLines >= 1 and Config.Cheer.FeedLines <= 3)
+
 -- Shop
 orderMatches("Umbrellas", Config.Shop.UmbrellaOrder, Config.Shop.Umbrellas)
 check("default umbrella is free", Config.Shop.Umbrellas[Config.Shop.DefaultUmbrella].Price == 0)

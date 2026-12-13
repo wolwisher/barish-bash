@@ -3444,6 +3444,280 @@
    ]
   },
   {
+   "name": "CheerButton",
+   "className": "TextButton",
+   "properties": {
+    "AnchorPoint": {
+     "Vector2": [
+      0.5,
+      1
+     ]
+    },
+    "Position": {
+     "UDim2": [
+      [
+       0.5,
+       0
+      ],
+      [
+       1,
+       -84
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       150
+      ],
+      [
+       0,
+       48
+      ]
+     ]
+    },
+    "Visible": false,
+    "BackgroundColor3": [
+     1,
+     0.75,
+     0.3
+    ],
+    "Font": "GothamBold",
+    "Text": "CHEER!",
+    "TextScaled": true,
+    "TextColor3": [
+     0.1,
+     0.1,
+     0.1
+    ]
+   },
+   "children": [
+    {
+     "name": "Corner",
+     "className": "UICorner",
+     "properties": {
+      "CornerRadius": {
+       "UDim": [
+        0,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "name": "Padding",
+     "className": "UIPadding",
+     "properties": {
+      "PaddingTop": {
+       "UDim": [
+        0.18,
+        0
+       ]
+      },
+      "PaddingBottom": {
+       "UDim": [
+        0.18,
+        0
+       ]
+      },
+      "PaddingLeft": {
+       "UDim": [
+        0,
+        6
+       ]
+      },
+      "PaddingRight": {
+       "UDim": [
+        0,
+        6
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Feed",
+   "className": "Frame",
+   "properties": {
+    "AnchorPoint": {
+     "Vector2": [
+      1,
+      0
+     ]
+    },
+    "Position": {
+     "UDim2": [
+      [
+       1,
+       -8
+      ],
+      [
+       0,
+       72
+      ]
+     ]
+    },
+    "Size": {
+     "UDim2": [
+      [
+       0,
+       180
+      ],
+      [
+       0,
+       78
+      ]
+     ]
+    },
+    "Visible": true,
+    "BackgroundColor3": [
+     0.08,
+     0.1,
+     0.16
+    ],
+    "BackgroundTransparency": 1
+   },
+   "children": [
+    {
+     "name": "Corner",
+     "className": "UICorner",
+     "properties": {
+      "CornerRadius": {
+       "UDim": [
+        0,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "name": "Line1",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         24
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamBold",
+      "Text": "",
+      "TextScaled": true,
+      "TextXAlignment": "Right",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Line2",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         26
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         24
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamBold",
+      "Text": "",
+      "TextScaled": true,
+      "TextXAlignment": "Right",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    },
+    {
+     "name": "Line3",
+     "className": "TextLabel",
+     "properties": {
+      "Position": {
+       "UDim2": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         52
+        ]
+       ]
+      },
+      "Size": {
+       "UDim2": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         24
+        ]
+       ]
+      },
+      "BackgroundTransparency": 1,
+      "Font": "GothamBold",
+      "Text": "",
+      "TextScaled": true,
+      "TextXAlignment": "Right",
+      "TextColor3": [
+       1,
+       1,
+       1
+      ],
+      "TextStrokeTransparency": 0.5
+     }
+    }
+   ]
+  },
+  {
    "name": "Spectate",
    "className": "Frame",
    "properties": {

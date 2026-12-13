@@ -32,6 +32,7 @@ local function resetCamera()
 		camera.CameraSubject = humanoid
 	end
 	watching = nil
+	player:SetAttribute("WatchingUserId", nil)
 end
 
 local function update()
@@ -51,6 +52,7 @@ local function update()
 	if humanoid and camera then
 		camera.CameraSubject = humanoid
 		watching = target
+		player:SetAttribute("WatchingUserId", target.UserId) -- local only; Cheer.client reads it
 	end
 	frame.Visible = true
 	nameLabel.Text = "Watching " .. target.DisplayName

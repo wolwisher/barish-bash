@@ -50,6 +50,10 @@ NEVER_TOGETHER = {
         # Settings is a player-opened modal: Settings.client closes Quests and Shop when it opens
         ("Settings", "Quests"), ("Settings", "Effect"), ("Settings", "Tip"), ("Settings", "Vote"),
         ("Settings", "Summary"), ("Settings", "Spectate"), ("Settings", "Top"),
+        # CheerButton only while spectating (out of the round); Tip only while in it
+        ("CheerButton", "Tip"), ("CheerButton", "Quests"), ("CheerButton", "Settings"), ("CheerButton", "Summary"),
+        # Feed: click-through text, top right; Vote only in the lobby, Settings/Summary are modal panels
+        ("Feed", "Vote"), ("Feed", "Settings"), ("Feed", "Summary"),
     ]
 }
 hud_path = os.path.join(root, "HUD.model.json")

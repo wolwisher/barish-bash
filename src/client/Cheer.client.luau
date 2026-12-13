@@ -1,0 +1,85 @@
+--!strict
+-- B24-1 cheer button (shown while you spectate) and the event feed at the top right: who was washed away
+-- and who cheered for whom. Lines fade after Config.Cheer.FeedSeconds.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local C = Config.Cheer
+
+local player = Players.LocalPlayer
+local hud = player:WaitForChild("PlayerGui"):WaitForChild("HUD")
+local button = hud:WaitForChild("CheerButton") :: TextButton
+local feed = hud:WaitForChild("Feed") :: Frame
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local remote = remotes:WaitForChild("Cheer") :: RemoteEvent
+local events = remotes:WaitForChild("RoundEvents") :: RemoteEvent
+
+local lines: { TextLabel } = {}
+for i = 1, 3 do
+	lines[i] = feed:WaitForChild("Line" .. i) :: TextLabel
+end
+
+-- Feed: newest at the top.
+type Entry = { text: string, color: Color3, at: number }
+local entries: { Entry } = {}
+local function redraw()
+	local now = os.clock()
+	for i = #entries, 1, -1 do
+		if now - entries[i].at > C.FeedSeconds then
+			table.remove(entries, i)
+		end
+	end
+	for i, label in lines do
+		local e = entries[i]
+		label.Text = if e then e.text else ""
+		label.TextColor3 = if e then e.color else Color3.new(1, 1, 1)
+	end
+end
+local function push(text: string, color: Color3)
+	table.insert(entries, 1, { text = text, color = color, at = os.clock() })
+	while #entries > C.FeedLines do
+		table.remove(entries)
+	end
+	redraw()
+end
+
+events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: any)
+	if kind == "Eliminated" then
+		local who = Players:GetPlayerByUserId(tonumber(a) or 0)
+		push((if who then who.DisplayName else "Someone") .. " was washed away", Color3.fromRGB(150, 200, 255))
+	elseif kind == "Cheer" then
+		push(tostring(a) .. " cheered for " .. tostring(b) .. "!", Color3.fromRGB(255, 200, 90))
+		if c == player.UserId and (tonumber(d) or 0) > 0 then
+			push("+" .. tostring(d) .. " coins from cheers", Color3.fromRGB(255, 225, 120))
+		end
+	end
+end)
+
+-- Cheer button: visible while you watch someone; short local cooldown matching the server's.
+local ready = 0
+local function refreshButton()
+	local watching = player:GetAttribute("WatchingUserId")
+	button.Visible = typeof(watching) == "number" and ReplicatedStorage:GetAttribute("Phase") == "Round"
+	local wait = math.ceil(ready - os.clock())
+	button.Text = if wait > 0 then "CHEER (" .. wait .. ")" else "CHEER!"
+	button.AutoButtonColor = wait <= 0
+end
+button.Activated:Connect(function()
+	local watching = player:GetAttribute("WatchingUserId")
+	if typeof(watching) == "number" and os.clock() >= ready then
+		ready = os.clock() + C.Cooldown
+		remote:FireServer(watching)
+		refreshButton()
+	end
+end)
+player:GetAttributeChangedSignal("WatchingUserId"):Connect(refreshButton)
+
+task.spawn(function()
+	while true do
+		redraw()
+		refreshButton()
+		task.wait(0.5)
+	end
+end)

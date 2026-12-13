@@ -247,6 +247,10 @@ Config.Quests = {
 	} :: { { Id: string, Text: string, Stat: string, Goal: number, Coins: number } },
 }
 
+-- B24-1 cheers: players who are out can cheer for someone still dry; that player gets Coins per cheer, up to
+-- MaxCoinsPerRound. Each spectator can cheer once every Cooldown seconds.
+Config.Cheer = { Coins = 2, MaxCoinsPerRound = 10, Cooldown = 8, FeedLines = 3, FeedSeconds = 6 }
+
 -- B22-1 Weekend Downpour: round coins are multiplied on Saturdays and Sundays (UTC).
 Config.Weekend = { Multiplier = 1.5, Days = { 6, 7 } } -- ISO weekday: 1 = Monday ... 7 = Sunday
 

@@ -80,6 +80,10 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
         *[label(f"Line{i}", U2(0, 16, 0, 66 + (i - 1) * 27), U2(1, -32, 0, 24), "", "GothamBold", "Left")
           for i in (1, 2, 3, 4)],
     ]),
+    button("CheerButton", U2(0.5, 0, 1, -84), U2(0, 150, 0, 48), "CHEER!", (1, 0.75, 0.3), anchor=(0.5, 1), visible=False),
+    frame("Feed", U2(1, -8, 0, 72), U2(0, 180, 0, 78), anchor=(1, 0), transparency=1, children=[
+        label(f"Line{i}", U2(0, 0, 0, (i - 1) * 26), U2(1, 0, 0, 24), "", "GothamBold", "Right")
+        for i in (1, 2, 3)]),
     frame("Spectate", U2(0.5, 0, 1, -12), U2(0, 360, 0, 64), anchor=(0.5, 1), visible=False, children=[
         button("Prev", U2(0, 8, 0.5, 0), U2(0, 56, 0, 48), "<", (0.85, 0.85, 0.9), anchor=(0, 0.5)),
         label("Name", U2(0, 70, 0, 8), U2(1, -140, 1, -16), "Spectating"),

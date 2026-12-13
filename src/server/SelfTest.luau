@@ -23,8 +23,21 @@ local function run()
 			warn("[SelfTest] FAIL " .. name .. (if detail then " (" .. detail .. ")" else ""))
 		end
 	end
-	local roofs = CollectionService:GetTagged("Roof")
-	check("36 roofs tagged", #roofs == 36, tostring(#roofs))
+	local arena = workspace:FindFirstChild(Config.Maps.ArenaName)
+	check("map loaded into workspace", arena ~= nil, tostring(ReplicatedStorage:GetAttribute("Map")))
+	local roofs = 0
+	for _, roof in CollectionService:GetTagged("Roof") do
+		if roof:IsDescendantOf(workspace) then
+			roofs += 1
+		end
+	end
+	check("roofs tagged in the arena", roofs >= 20, tostring(roofs))
+	local maps = ServerStorage:FindFirstChild("Maps")
+	for _, name in Config.Maps.Order do
+		local map = maps and maps:FindFirstChild(name)
+		local houses = map and map:FindFirstChild("Houses")
+		check("map template " .. name, houses ~= nil and #houses:GetChildren() > 0)
+	end
 	local town = workspace:FindFirstChild("Town")
 	local lobby = town and town:FindFirstChild(Config.Round.LobbyName)
 	check("lobby with spawn", lobby ~= nil and lobby:FindFirstChild("Spawn") ~= nil)
@@ -32,7 +45,7 @@ local function run()
 	check("lobby board built", board ~= nil and board:FindFirstChild("Leaders") ~= nil)
 	local weekly = lobby and lobby:FindFirstChild("WeeklyBoard")
 	check("weekly board built", weekly ~= nil and weekly:FindFirstChild("Weekly") ~= nil)
-	local bridges = town and town:FindFirstChild("Bridges")
+	local bridges = arena and arena:FindFirstChild("Bridges")
 	check("rope bridges present", bridges ~= nil and #bridges:GetChildren() > 0)
 	check("power-up folder", workspace:FindFirstChild("PowerUps") ~= nil)
 	local phase = ReplicatedStorage:GetAttribute("Phase")

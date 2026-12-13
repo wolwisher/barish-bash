@@ -7,13 +7,15 @@
       "Remotes": {
         "$className": "Folder",
         "RoundEvents": { "$className": "RemoteEvent" },
-        "ShopRequest": { "$className": "RemoteFunction" }
+        "ShopRequest": { "$className": "RemoteFunction" },
+        "MapVote": { "$className": "RemoteEvent" }
       }
     },
     "ServerScriptService": {
       "Server": { "$path": "src/server" }
     },
     "ServerStorage": {
+      "Maps": { "$path": "src/maps" },
       "Debug": {
         "$className": "Folder",
         "SkipIntermission": { "$className": "BindableEvent" },

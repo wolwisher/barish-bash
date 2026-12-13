@@ -119,6 +119,15 @@ do
 	check("round xp", Rules.RoundXP(10, 5, 20, 6, true) == 60 and Rules.RoundXP(10, 5, 20, 2, false) == 20)
 end
 
+do
+	local opts = { "A", "B", "C" }
+	check("vote: most votes wins", Rules.TallyVotes({ [1] = "B", [2] = "B", [3] = "A" }, opts, 0) == "B")
+	check("vote: tie low roll", Rules.TallyVotes({ [1] = "A", [2] = "C" }, opts, 0) == "A")
+	check("vote: tie high roll", Rules.TallyVotes({ [1] = "A", [2] = "C" }, opts, 0.99) == "C")
+	check("vote: no votes picks any", Rules.TallyVotes({}, opts, 0.5) == "B")
+	check("vote: unknown choice ignored", Rules.TallyVotes({ [1] = "Z", [2] = "C" }, opts, 0) == "C")
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed > 0 then
 	error("tests failed")

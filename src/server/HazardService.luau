@@ -47,8 +47,14 @@ end
 local function surfaceBelow(x: number, z: number): number
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
-	local town = workspace:FindFirstChild("Town")
-	params.FilterDescendantsInstances = if town then { town } else {}
+	local include = {}
+	for _, name in { "Town", Config.Maps.ArenaName } do
+		local model = workspace:FindFirstChild(name)
+		if model then
+			table.insert(include, model)
+		end
+	end
+	params.FilterDescendantsInstances = include
 	local hit = workspace:Raycast(Vector3.new(x, 300, z), Vector3.new(0, -400, 0), params)
 	return if hit then hit.Position.Y else 0
 end

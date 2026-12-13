@@ -178,4 +178,13 @@ Config.UI = {
 	MinButton = 44,
 }
 
+-- B13-1 map rotation: the maps live in ServerStorage.Maps (tools/gen_town.py). Players vote during the lobby.
+Config.Maps = {
+	Order = { "MonsoonTown", "OldBazaar", "Riverside" },
+	Display = { MonsoonTown = "Monsoon Town", OldBazaar = "Old Bazaar", Riverside = "Riverside" },
+	Default = "MonsoonTown",
+	ArenaName = "Arena",
+	VoteCloseSeconds = 3, -- votes lock this long before the round starts
+}
+
 return Config

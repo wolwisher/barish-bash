@@ -53,7 +53,10 @@ local function refreshTop()
 		infoLabel.Text = ""
 	elseif phase == "Lobby" then
 		phaseLabel.Text = "Next round in " .. clock(left)
-		infoLabel.Text = "Grab an umbrella in the SHOP!"
+		local map = ReplicatedStorage:GetAttribute("Map")
+		infoLabel.Text = if ReplicatedStorage:GetAttribute("VoteOpen") == true then "Vote for the next map!"
+			elseif typeof(map) == "string" then "Next map: " .. map
+			else "Grab an umbrella in the SHOP!"
 	elseif phase == "Round" then
 		local cyclone = ReplicatedStorage:GetAttribute("Cyclone") == true
 		phaseLabel.Text = (if cyclone then "CYCLONE " else "Storm ") .. clock(left) .. "  |  " .. num("Alive") .. " dry"

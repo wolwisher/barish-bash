@@ -46,6 +46,10 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
           extra={"AnchorPoint": V2(0.5, 0)}),
     label("Tip", U2(0.5, 0, 1, -84), U2(0, 420, 0, 30), "", "GothamMedium", color=(1, 1, 1),
           extra={"AnchorPoint": V2(0.5, 1), "BackgroundTransparency": 0.4, "BackgroundColor3": [0.05, 0.07, 0.12]}),
+    frame("Vote", U2(1, -12, 0.5, 0), U2(0, 210, 0, 236), anchor=(1, 0.5), visible=False, children=[
+        label("Title", U2(0, 8, 0, 6), U2(1, -16, 0, 28), "VOTE FOR A MAP"),
+        *[button(f"Map{i}", U2(0, 8, 0, 40 + (i - 1) * 64), U2(1, -16, 0, 56), "Map", (0.85, 0.9, 1)) for i in (1, 2, 3)],
+    ]),
     frame("Spectate", U2(0.5, 0, 1, -12), U2(0, 360, 0, 64), anchor=(0.5, 1), visible=False, children=[
         button("Prev", U2(0, 8, 0.5, 0), U2(0, 56, 0, 48), "<", (0.85, 0.85, 0.9), anchor=(0, 0.5)),
         label("Name", U2(0, 70, 0, 8), U2(1, -140, 1, -16), "Spectating"),

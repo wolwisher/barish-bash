@@ -155,4 +155,22 @@ function Rules.RoundXP(perRound: number, perStage: number, survivedBonus: number
 	return perRound + perStage * stages + (if survived then survivedBonus else 0)
 end
 
+-- B13-1: the map with the most votes; ties (and no votes at all) are broken by roll in [0, 1).
+function Rules.TallyVotes(votes: { [any]: string }, options: { string }, roll: number): string
+	local counts: { [string]: number } = {}
+	for _, choice in votes do
+		counts[choice] = (counts[choice] or 0) + 1
+	end
+	local best, top = 0, {}
+	for _, name in options do
+		local c = counts[name] or 0
+		if c > best then
+			best, top = c, { name }
+		elseif c == best then
+			table.insert(top, name)
+		end
+	end
+	return top[math.clamp(math.floor(roll * #top) + 1, 1, #top)]
+end
+
 return Rules

@@ -14,6 +14,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local Rules = require(Shared:WaitForChild("Rules"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local FloodService = require(script.Parent:WaitForChild("FloodService"))
+local MapService = require(script.Parent:WaitForChild("MapService"))
 local HazardService = require(script.Parent:WaitForChild("HazardService"))
 local LobbyService = require(script.Parent:WaitForChild("LobbyService"))
 local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
@@ -79,7 +80,12 @@ end
 
 -- A random roof that is high enough to be a fair start.
 local function dropPoint(): Vector3
-	local roofs = CollectionService:GetTagged("Roof")
+	local roofs = {}
+	for _, roof in CollectionService:GetTagged("Roof") do
+		if roof:IsDescendantOf(workspace) then -- map templates in ServerStorage are tagged too
+			table.insert(roofs, roof)
+		end
+	end
 	local fair = {}
 	for _, roof in roofs do
 		if roof:IsA("BasePart") and roof.Position.Y >= 8 and roof.Position.Y <= 40 then
@@ -115,7 +121,13 @@ local function intermission()
 	end
 	ReplicatedStorage:SetAttribute("Waiting", false)
 	setPhase("Lobby", R.IntermissionSeconds)
+	MapService.OpenVote() -- B13-1
 	local ends = os.clock() + R.IntermissionSeconds
+	while os.clock() < ends - Config.Maps.VoteCloseSeconds and not skipIntermission do
+		task.wait(0.25)
+	end
+	local winner = MapService.CloseVote()
+	fireAll("Banner", "Next map: " .. (Config.Maps.Display[winner] or winner))
 	while os.clock() < ends and not skipIntermission do
 		task.wait(0.25)
 	end

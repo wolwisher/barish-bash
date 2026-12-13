@@ -91,7 +91,7 @@ local function spawnOne(waterLevel: number)
 	end
 	local dry = {}
 	for _, roof in CollectionService:GetTagged("Roof") do
-		if roof:IsA("BasePart") and roof.Position.Y + roof.Size.Y / 2 > waterLevel + P.MinHeightAboveWater then
+		if roof:IsA("BasePart") and roof:IsDescendantOf(workspace) and roof.Position.Y + roof.Size.Y / 2 > waterLevel + P.MinHeightAboveWater then
 			table.insert(dry, roof)
 		end
 	end

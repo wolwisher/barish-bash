@@ -12,6 +12,7 @@
         "SettingsRequest": { "$className": "RemoteEvent" },
         "Cheer": { "$className": "RemoteEvent" },
         "Spirit": { "$className": "RemoteEvent" },
+        "QuickChat": { "$className": "RemoteEvent" },
         "RedeemCode": { "$className": "RemoteFunction" }
       }
     },

@@ -61,6 +61,12 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
         ]),
     ]),
     button("StatsButton", U2(1, -64, 0, 8), U2(0, 48, 0, 48), "📊", (0.75, 0.85, 1), anchor=(1, 0)),
+    # B54-1 quick chat: 💬 opens four phrases under the top-right buttons
+    button("ChatButton", U2(1, -120, 0, 8), U2(0, 48, 0, 48), "💬", (0.85, 0.95, 0.85), anchor=(1, 0)),
+    frame("QuickChat", U2(1, -8, 0, 62), U2(0, 170, 0, 216), anchor=(1, 0), visible=False,
+          color=(0.08, 0.1, 0.16), transparency=0.1, children=[
+        button(f"Phrase{i}", U2(0, 8, 0, 8 + (i - 1) * 52), U2(1, -16, 0, 46), "...", (0.9, 0.93, 1)) for i in (1, 2, 3, 4)
+    ]),
     frame("Stats", U2(0.5, 0, 0.5, 0), U2(0, 300, 0, 318), anchor=(0.5, 0.5), visible=False,
           color=(0.08, 0.1, 0.16), transparency=0.06, children=[
         label("Title", U2(0, 12, 0, 6), U2(1, -76, 0, 34), "Your stats", "GothamBlack", "Left"),

@@ -183,6 +183,13 @@ for id, t in Config.Shop.Trails do
 end
 check("default trail exists", Config.Shop.Trails[Config.Shop.DefaultTrail] ~= nil)
 
+-- Quick chat (B54-1)
+check("quick chat fits its 4 buttons", #Config.QuickChat.Phrases >= 1 and #Config.QuickChat.Phrases <= 4)
+check("quick chat cooldown", Config.QuickChat.Cooldown >= 1)
+for _, phrase in Config.QuickChat.Phrases do
+	check("quick chat phrase short: " .. phrase, #phrase <= 16)
+end
+
 -- Weekly (B53-1)
 for _, w in Config.Weekly.Pool do
 	check("weekly " .. w.Id .. " uses a quest stat", stats[w.Stat] == true)

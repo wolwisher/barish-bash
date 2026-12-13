@@ -75,6 +75,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B51-1** Final Downpour: the last 25 seconds of every round bring the heaviest rain, a darker sky and a hazard every 4 to 7 seconds, so rounds end with a bang instead of a timer.
 - **B52-1** Round highlights: at the end of a round the feed calls out the highest perch, the closest call (a survivor on 35 health or less) and the round's top lifeguard.
 - **B53-1** Weekly challenge: one big goal per week, the same for everyone (e.g. "Survive 25 rounds", "Pull up 10 players"), worth 350 to 450 coins. It shows as a gold row under the daily quests with days left, and resets Monday 00:00 UTC.
+- **B54-1** Quick chat: the 💬 button (top right) offers "Help!", "Over here!", "Thanks!" and "GG!", shown as speech bubbles over your head for everyone. Made for phones; only fixed phrases are sent, so there is nothing to filter.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

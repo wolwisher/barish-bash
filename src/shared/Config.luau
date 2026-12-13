@@ -189,6 +189,12 @@ Config.PowerUps = {
 
 -- B11-1: daily login bonus (paid on join, once per UTC day). Streak adds PerDay up to MaxDays.
 Config.Daily = { Base = 25, PerDay = 10, MaxDays = 7 }
+-- B54-1 quick chat: tap 💬 and a phrase; it shows as a speech bubble over your head for everyone.
+Config.QuickChat = {
+	Phrases = { "Help!", "Over here!", "Thanks!", "GG!" },
+	Cooldown = 3,
+}
+
 -- B53-1 weekly challenge: one per week for everyone (weeks start Monday 00:00 UTC), counted from the same
 -- stats as daily quests, with a bigger reward.
 Config.Weekly = {

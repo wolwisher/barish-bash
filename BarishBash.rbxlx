@@ -220,7 +220,7 @@ Config.Tips = {
 		"Red circle on the ground? Lightning is coming. Move!",
 		"Glowing pickups are power-ups. A Paper Boat keeps you safe in the water!",
 		"Falling? Your umbrella lets you glide down slowly.",
-		"Waiting in the lobby? Climb the Sky Path for free coins!",
+		"Between rounds, climb the Sky Path off the lobby for free coins!",
 	},
 	EverySeconds = 9,
 }

@@ -34,6 +34,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B12-1** Tips at the bottom of the screen during a new player's first 3 rounds.
 - **B13-1** Three maps (Monsoon Town, Old Bazaar, Riverside) in ServerStorage.Maps. Vote buttons appear on the right during the lobby; the winning map is loaded into Workspace.Arena 3 s before the round.
 - **B14-1** Daily quests: 3 a day per player (play rounds, survive, stay dry through rises, grab power-ups, block a hit, vote). Coins are paid the moment one is done. QUESTS button on the HUD.
+- **B10-3** Paper Boat power-up: 8 s of no flood damage, with a paper boat welded around your feet.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.
 

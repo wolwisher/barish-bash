@@ -2,7 +2,8 @@
 -- B10-1 power-ups. During a round they appear on dry roofs; touching one gives an effect for a few seconds:
 --   Speed Chai (faster walking), Spring Chappals (higher jumps), Raincoat (blocks the next lightning/hail hit).
 -- Effects are set on the server (Humanoid properties replicate). Player attributes PowerUp / PowerUpEnds
--- tell the HUD what is active; Raincoat sets Shield = true until used or expired.
+-- tell the HUD what is active; Raincoat sets Shield = true until used or expired. Paper Boat sets Boat = true
+-- (RoundService skips flood damage) and welds a paper boat around the character's feet.
 
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
@@ -34,7 +35,50 @@ local function clearEffect(player: Player, humanoid: Humanoid?)
 		player:SetAttribute("PowerUp", nil)
 		player:SetAttribute("PowerUpEnds", nil)
 		player:SetAttribute("Shield", nil)
+		player:SetAttribute("Boat", nil)
 	end
+	local character = player.Character
+	local boat = character and character:FindFirstChild("PaperBoat")
+	if boat then
+		boat:Destroy()
+	end
+end
+
+-- A simple folded-paper boat: a hull and two raised sides, welded to the root part, no collisions.
+local function addBoat(character: Model)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not root or not root:IsA("BasePart") or not humanoid then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = "PaperBoat"
+	local feet = -(root.Size.Y / 2 + humanoid.HipHeight)
+	local color = P.Kinds.PaperBoat.Color
+	type Piece = { name: string, size: Vector3, offset: Vector3, tilt: number }
+	local pieces: { Piece } = {
+		{ name = "Hull", size = Vector3.new(4, 0.6, 6), offset = Vector3.new(0, feet + 0.3, 0), tilt = 0 },
+		{ name = "SideL", size = Vector3.new(0.3, 1.4, 6), offset = Vector3.new(-2.1, feet + 0.9, 0), tilt = -20 },
+		{ name = "SideR", size = Vector3.new(0.3, 1.4, 6), offset = Vector3.new(2.1, feet + 0.9, 0), tilt = 20 },
+		{ name = "Sail", size = Vector3.new(0.2, 2.6, 2.4), offset = Vector3.new(0, feet + 2.2, -1.4), tilt = 0 },
+	}
+	for _, spec in pieces do
+		local part = Instance.new("Part")
+		part.Name = spec.name
+		part.Size = spec.size
+		part.Color = color
+		part.Material = Enum.Material.Fabric
+		part.CanCollide = false
+		part.CanQuery = false
+		part.Massless = true
+		part.CFrame = root.CFrame * CFrame.new(spec.offset) * CFrame.Angles(0, 0, math.rad(spec.tilt))
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = root
+		weld.Part1 = part
+		weld.Parent = part
+		part.Parent = model
+	end
+	model.Parent = character
 end
 
 local function apply(player: Player, kind: string)
@@ -54,6 +98,11 @@ local function apply(player: Player, kind: string)
 	end
 	if kind == "Raincoat" then
 		player:SetAttribute("Shield", true)
+	elseif kind == "PaperBoat" then
+		player:SetAttribute("Boat", true)
+		if player.Character then
+			addBoat(player.Character)
+		end
 	end
 	player:SetAttribute("PowerUp", kind)
 	player:SetAttribute("PowerUpEnds", workspace:GetServerTimeNow() + def.Seconds)

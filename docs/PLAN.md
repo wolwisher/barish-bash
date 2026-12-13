@@ -37,6 +37,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B12-1 | Onboarding | As a new player, I want tips during my first rounds | Tips for the first 3 rounds | v1.1 |
 | B13-1 | Maps | As a player, I want different towns and a say in which one we play | 3 maps (Monsoon Town, Old Bazaar, Riverside); vote in the lobby, most votes wins, ties random | v1.2 |
 | B14-1 | Retention | As a player, I want daily quests so each day has a small goal | 3 quests a day from a pool of 9; coins paid when done; QUESTS panel with progress bars | v1.2 |
+| B10-3 | Power-ups | As a player caught low, I want a Paper Boat so the water can't hurt me for a moment | Paper Boat power-up: 8 s with no flood damage, boat model at the feet | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 
 ## Server authority

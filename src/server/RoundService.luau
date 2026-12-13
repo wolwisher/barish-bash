@@ -205,7 +205,7 @@ local function playRound()
 				local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
 				local headY = if head and head:IsA("BasePart") then head.Position.Y else root.Position.Y + 1.5
 				local dps = Rules.FloodDamage(feet, headY, level, F.DamagePerSecond, F.DeepDamagePerSecond)
-				if dps > 0 then
+				if dps > 0 and player:GetAttribute("Boat") ~= true then -- B10-3 Paper Boat floats you
 					humanoid:TakeDamage(dps * F.TickSeconds)
 				end
 			else

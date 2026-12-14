@@ -305,11 +305,18 @@ local function rebuildShop()
 	end
 	local coins = tonumber(player:GetAttribute("Coins")) or 0
 	local order = 0
+	local deal = Rules.DealOf(Rules.UtcDay(workspace:GetServerTimeNow()), Config.DealKeys()) -- B67-1
+	local dealOrder = 0 -- the deal row goes first, ahead of the boosts
 	local function add(kind: string, id: string, name: string, detail: string, color: Color3, price: number, have: boolean, equipped: boolean)
 		order += 1
 		local row = template:Clone()
 		row.Name = kind .. id
 		row.LayoutOrder = order
+		if deal == kind .. ":" .. id and not have and price ~= math.huge then
+			detail = "⭐ Deal of the day! Was " .. price .. " | " .. detail
+			price = Rules.SalePrice(price, Config.Shop.DealDiscount)
+			row.LayoutOrder = dealOrder
+		end
 		row.Visible = true
 		;(row:WaitForChild("Swatch") :: Frame).BackgroundColor3 = color
 		;(row:WaitForChild("ItemName") :: TextLabel).Text = name

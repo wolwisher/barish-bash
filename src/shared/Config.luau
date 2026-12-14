@@ -353,6 +353,7 @@ Config.Data = {
 -- B7: shop. Umbrellas let you glide (fall slower while holding jump in the air).
 Config.Shop = {
 	RequestCooldown = 0.25,
+	DealDiscount = 0.25, -- B67-1 deal of the day: this much off one umbrella, trail or pet each UTC day
 	Umbrellas = {
 		Plain = { DisplayName = "Plain Umbrella", Price = 0, Color = Color3.fromRGB(40, 40, 50), FallSpeed = 18 },
 		Sunflower = { DisplayName = "Sunflower", Price = 150, Color = Color3.fromRGB(255, 200, 40), FallSpeed = 14 },
@@ -386,6 +387,26 @@ Config.Shop = {
 	PetOrder = { "None", "Duck", "Frog", "Turtle", "Peacock" },
 	DefaultPet = "None",
 }
+
+-- B67-1 the items that can be the deal of the day ("Kind:Id"): everything with a price that isn't a pass reward.
+function Config.DealKeys(): { string }
+	local S = Config.Shop
+	local keys = {}
+	local lists: { { kind: string, order: { string }, items: { [string]: any } } } = {
+		{ kind = "Umbrella", order = S.UmbrellaOrder, items = S.Umbrellas },
+		{ kind = "Trail", order = S.TrailOrder, items = S.Trails },
+		{ kind = "Pet", order = S.PetOrder, items = S.Pets },
+	}
+	for _, l in lists do
+		for _, id in l.order do
+			local item = l.items[id]
+			if item and item.Price > 0 and item.Season ~= true then
+				table.insert(keys, l.kind .. ":" .. id)
+			end
+		end
+	end
+	return keys
+end
 
 -- Glide (client, own character only): while airborne and holding jump with an umbrella.
 Config.Glide = {

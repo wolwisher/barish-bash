@@ -304,6 +304,11 @@ do
 	check("season tiers", r0 == 0 and p0 == 0 and r1 == 2 and math.abs(p1 - 0.5) < 1e-9 and r2 == 20 and p2 == 1)
 end
 
+do -- B67-1 deal of the day
+	check("deal rotates", Rules.DealOf(0, { "a", "b", "c" }) == "a" and Rules.DealOf(1, { "a", "b", "c" }) == "b" and Rules.DealOf(9, {}) == nil)
+	check("deal price", Rules.SalePrice(400, 0.25) == 300 and Rules.SalePrice(150, 0.25) == 115 and Rules.SalePrice(4, 0.9) == 5)
+end
+
 do -- B64-1 buddies
 	local seq, k = { 0.1, 0.7, 0.3, 0.9, 0.5 }, 0
 	local function roll()

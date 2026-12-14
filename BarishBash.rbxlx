@@ -443,6 +443,7 @@ Config.Data = {
 -- B7: shop. Umbrellas let you glide (fall slower while holding jump in the air).
 Config.Shop = {
 	RequestCooldown = 0.25,
+	DealDiscount = 0.25, -- B67-1 deal of the day: this much off one umbrella, trail or pet each UTC day
 	Umbrellas = {
 		Plain = { DisplayName = "Plain Umbrella", Price = 0, Color = Color3.fromRGB(40, 40, 50), FallSpeed = 18 },
 		Sunflower = { DisplayName = "Sunflower", Price = 150, Color = Color3.fromRGB(255, 200, 40), FallSpeed = 14 },
@@ -476,6 +477,26 @@ Config.Shop = {
 	PetOrder = { "None", "Duck", "Frog", "Turtle", "Peacock" },
 	DefaultPet = "None",
 }
+
+-- B67-1 the items that can be the deal of the day ("Kind:Id"): everything with a price that isn't a pass reward.
+function Config.DealKeys(): { string }
+	local S = Config.Shop
+	local keys = {}
+	local lists: { { kind: string, order: { string }, items: { [string]: any } } } = {
+		{ kind = "Umbrella", order = S.UmbrellaOrder, items = S.Umbrellas },
+		{ kind = "Trail", order = S.TrailOrder, items = S.Trails },
+		{ kind = "Pet", order = S.PetOrder, items = S.Pets },
+	}
+	for _, l in lists do
+		for _, id in l.order do
+			local item = l.items[id]
+			if item and item.Price > 0 and item.Season ~= true then
+				table.insert(keys, l.kind .. ":" .. id)
+			end
+		end
+	end
+	return keys
+end
 
 -- Glide (client, own character only): while airborne and holding jump with an umbrella.
 Config.Glide = {
@@ -1173,6 +1194,19 @@ end
 
 -- B49-1 whirlpool pull on a swimmer at offset (dx, dz) from the centre: inward (stronger near the middle) plus a
 -- sideways swirl. Returns the velocity (vx, vz); zero outside the radius or right at the centre.
+-- B67-1 deal of the day: one "Kind:Id" key from the sellable list per UTC day (steps by 7 so neighbouring
+-- days differ), and its sale price rounded to 5 coins.
+function Rules.DealOf(day: number, keys: { string }): string?
+	if #keys == 0 then
+		return nil
+	end
+	return keys[(day * 7) % #keys + 1]
+end
+
+function Rules.SalePrice(price: number, discount: number): number
+	return math.max(5, math.floor(price * (1 - discount) / 5 + 0.5) * 5)
+end
+
 -- B64-1 buddy rounds: shuffle the user ids and pair them two by two. With an odd count one player
 -- has no buddy. Returns userId -> buddy userId (both directions). roll() gives a number in [0, 1).
 function Rules.PairUp(ids: { number }, roll: () -> number): { [number]: number }
@@ -5814,6 +5848,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Rules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Rules"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 
 local S = Config.Shop
@@ -5875,7 +5910,11 @@ local function onRequest(player: Player, action: unknown, kind: unknown, id: unk
 		if typeof(needLevel) == "number" and DataService.GetLevel(player) < needLevel then
 			return { ok = false, message = "Reach level " .. needLevel .. " to unlock this" }
 		end
-		if not DataService.TrySpend(player, item.Price) then
+		local price = item.Price
+		if Rules.DealOf(Rules.UtcDay(os.time()), Config.DealKeys()) == k .. ":" .. itemId then
+			price = Rules.SalePrice(price, S.DealDiscount) -- B67-1
+		end
+		if not DataService.TrySpend(player, price) then
 			return { ok = false, message = "Not enough coins" }
 		end
 		DataService.Give(player, k, itemId)
@@ -42477,11 +42516,18 @@ local function rebuildShop()
 	end
 	local coins = tonumber(player:GetAttribute("Coins")) or 0
 	local order = 0
+	local deal = Rules.DealOf(Rules.UtcDay(workspace:GetServerTimeNow()), Config.DealKeys()) -- B67-1
+	local dealOrder = 0 -- the deal row goes first, ahead of the boosts
 	local function add(kind: string, id: string, name: string, detail: string, color: Color3, price: number, have: boolean, equipped: boolean)
 		order += 1
 		local row = template:Clone()
 		row.Name = kind .. id
 		row.LayoutOrder = order
+		if deal == kind .. ":" .. id and not have and price ~= math.huge then
+			detail = "⭐ Deal of the day! Was " .. price .. " | " .. detail
+			price = Rules.SalePrice(price, Config.Shop.DealDiscount)
+			row.LayoutOrder = dealOrder
+		end
 		row.Visible = true
 		;(row:WaitForChild("Swatch") :: Frame).BackgroundColor3 = color
 		;(row:WaitForChild("ItemName") :: TextLabel).Text = name

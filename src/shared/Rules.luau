@@ -403,6 +403,19 @@ end
 
 -- B49-1 whirlpool pull on a swimmer at offset (dx, dz) from the centre: inward (stronger near the middle) plus a
 -- sideways swirl. Returns the velocity (vx, vz); zero outside the radius or right at the centre.
+-- B67-1 deal of the day: one "Kind:Id" key from the sellable list per UTC day (steps by 7 so neighbouring
+-- days differ), and its sale price rounded to 5 coins.
+function Rules.DealOf(day: number, keys: { string }): string?
+	if #keys == 0 then
+		return nil
+	end
+	return keys[(day * 7) % #keys + 1]
+end
+
+function Rules.SalePrice(price: number, discount: number): number
+	return math.max(5, math.floor(price * (1 - discount) / 5 + 0.5) * 5)
+end
+
 -- B64-1 buddy rounds: shuffle the user ids and pair them two by two. With an odd count one player
 -- has no buddy. Returns userId -> buddy userId (both directions). roll() gives a number in [0, 1).
 function Rules.PairUp(ids: { number }, roll: () -> number): { [number]: number }

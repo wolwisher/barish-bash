@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Rules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Rules"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 
 local S = Config.Shop
@@ -67,7 +68,11 @@ local function onRequest(player: Player, action: unknown, kind: unknown, id: unk
 		if typeof(needLevel) == "number" and DataService.GetLevel(player) < needLevel then
 			return { ok = false, message = "Reach level " .. needLevel .. " to unlock this" }
 		end
-		if not DataService.TrySpend(player, item.Price) then
+		local price = item.Price
+		if Rules.DealOf(Rules.UtcDay(os.time()), Config.DealKeys()) == k .. ":" .. itemId then
+			price = Rules.SalePrice(price, S.DealDiscount) -- B67-1
+		end
+		if not DataService.TrySpend(player, price) then
 			return { ok = false, message = "Not enough coins" }
 		end
 		DataService.Give(player, k, itemId)

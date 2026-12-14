@@ -88,6 +88,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B64-1** Buddy rounds: with 4 or more players, everyone is paired with a random buddy at the start of a round. Your buddy has a blue outline you can see through walls and a 🤝 BUDDY tag. If you both stay dry you each get +15 coins. A new stat and the Best Buddies achievement count these rounds.
 - **B65-1** Spectator picks: once you're out (or while you wait in the lobby), tap PICK on the spectate bar to back the player you're watching. You can change your pick until only 2 players are left. If your pick stays dry you get +10 coins, and the Fortune Teller achievement counts good picks.
 - **B66-1** Coin lotuses: a few seconds into each round, 6 glowing pink lotuses bloom down in the streets. The first player to touch one gets +4 coins, but they're low and the water is coming, and the flood takes any that are left. The Lotus Picker achievement counts them.
+- **B67-1** Deal of the day: each UTC day one umbrella, trail or pet is ⭐ featured at the top of the shop at 25% off. It's the same item for everyone, the server charges the sale price, and pass rewards are never picked.
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

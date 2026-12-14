@@ -90,6 +90,7 @@ passes to win coins for umbrellas (they let you glide) and trails. Plan: [docs/P
 - **B66-1** Coin lotuses: a few seconds into each round, 6 glowing pink lotuses bloom down in the streets. The first player to touch one gets +4 coins, but they're low and the water is coming, and the flood takes any that are left. The Lotus Picker achievement counts them.
 - **B67-1** Deal of the day: each UTC day one umbrella, trail or pet is ⭐ featured at the top of the shop at 25% off. It's the same item for everyone, the server charges the sale price, and pass rewards are never picked.
 - **B68-1** Lucky Taaveez: a new blue power-up you pick up and use straight away. If you stay dry that round your round coins get +50% (shown as 🧿lucky in the results). It doesn't replace the power-up you already have.
+- **B69-1** Monkey raid: a grey langur jumps onto a roof someone is standing on, bounces at the edge for 2 s, then bounds across. Anyone it passes gets shoved (maybe off the roof!) and loses their timed power-up ("🐒 The monkey stole your Speed Chai!"). Being shoved into the flood counts as "Shoved by a monkey".
 - More shop items: Mango Leaf (Lv 10) and Monsoon Gold (Lv 15) umbrellas; Firefly and Lightning (Lv 8) trails.
 - **B9-3** Weekly global board of wins in the lobby (resets Monday 00:00 UTC).
 - **B9-1** Cyclone rounds (1 in 6): water comes sooner and goes higher, double coins.

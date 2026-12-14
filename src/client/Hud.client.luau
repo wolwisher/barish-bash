@@ -167,6 +167,7 @@ local HAZARD_TEXT: { [string]: string } = {
 	Signboard = "Flying signboard! Jump or step off the red line!",
 	Whirlpool = "Whirlpool! Swim away or climb out!",
 	LiveWire = "Live wire! Jump off the sparking roof!",
+	Monkey = "Monkey raid! Get out of its way!",
 }
 
 events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
@@ -188,6 +189,9 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 				elseif def.CoinBonus then "! Stay dry for +" .. math.floor(def.CoinBonus * 100 + 0.5) .. "% coins"
 				else "!"), def.Color)
 		end
+	elseif kind == "Shove" then -- B69-1 (velocity, seconds, stolen power-up)
+		local def = if typeof(c) == "string" then Config.PowerUps.Kinds[c] else nil
+		showBanner(if def then "🐒 The monkey stole your " .. def.DisplayName .. "!" else "🐒 Shoved by a monkey!", Color3.fromRGB(210, 170, 120))
 	elseif kind == "Lotus" then -- B66-1
 		showBanner("🪷 +" .. tostring(a) .. " coins", Color3.fromRGB(255, 150, 210))
 	elseif kind == "Pick" then -- B65-1 (name, won, coins)

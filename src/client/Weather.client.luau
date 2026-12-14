@@ -109,6 +109,9 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any, d: a
 	if kind == "Hazard" and a == "Gust" and typeof(b) == "Vector3" then
 		gustVelocity = b * (if typeof(d) == "number" then d else Config.Hazards.Gust.Speed)
 		gustUntil = os.clock() + (if typeof(c) == "number" then c else Config.Hazards.Gust.Seconds)
+	elseif kind == "Shove" and typeof(a) == "Vector3" then -- B69-1 monkey raid
+		gustVelocity = a
+		gustUntil = os.clock() + (if typeof(b) == "number" then b else 0.4)
 	elseif kind == "Strike" and player:GetAttribute("Set_Shake") ~= false then
 		flash.Brightness = 0.5
 		TweenService:Create(flash, TweenInfo.new(0.4), { Brightness = 0 }):Play()

@@ -140,6 +140,17 @@ local function apply(player: Player, kind: string)
 	end
 end
 
+-- B69-1 a monkey grabbed it: end the player's timed power-up now. Returns the kind taken, if any.
+function PowerUpService.TakeAway(player: Player): string?
+	local kind = player:GetAttribute("PowerUp")
+	if typeof(kind) ~= "string" then
+		return nil
+	end
+	tokens[player] = (tokens[player] or 0) + 1 -- cancel its timer
+	clearEffect(player, player.Character and player.Character:FindFirstChildOfClass("Humanoid"))
+	return kind
+end
+
 -- Hazards call this instead of TakeDamage, so a Raincoat can block the hit.
 -- Gives a power-up directly (supply drops).
 function PowerUpService.Give(player: Player, kind: string)

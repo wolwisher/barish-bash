@@ -474,6 +474,90 @@ local function liveWire(round: Round)
 	cable:Destroy()
 end
 
+--------------------------------------------------------------------------------
+-- Monkey raid (B69-1): a langur sits on the edge of an occupied roof, then bounds across it. Anyone it passes
+-- is shoved (their client applies it, like a gust) and loses their timed power-up.
+--------------------------------------------------------------------------------
+
+local function monkey(round: Round)
+	local M = H.Monkey
+	local level = round.waterLevel()
+	local occupied: { BasePart } = {}
+	for _, roof in CollectionService:GetTagged("Roof") do
+		if roof:IsA("BasePart") and roof:IsDescendantOf(workspace) and roof.Position.Y + roof.Size.Y / 2 > level + 2 then
+			for _, player in round.alive() do
+				local root = rootOf(player)
+				if root and onRoof(root, roof, M.Reach) then
+					table.insert(occupied, roof)
+					break
+				end
+			end
+		end
+	end
+	if #occupied == 0 then
+		return
+	end
+	local roof = occupied[rng:NextInteger(1, #occupied)]
+	local top = roof.Position.Y + roof.Size.Y / 2
+	local hx, hz = roof.Size.X / 2 - 1, roof.Size.Z / 2 - 1
+	local sx, sz = if rng:NextNumber() < 0.5 then -1 else 1, if rng:NextNumber() < 0.5 then -1 else 1
+	local from = Vector3.new(roof.Position.X + sx * hx, top + 1.2, roof.Position.Z + sz * hz)
+	local to = Vector3.new(roof.Position.X - sx * hx, top + 1.2, roof.Position.Z - sz * hz)
+	fire("Hazard", "Monkey", roof.Position)
+
+	local model = Instance.new("Model")
+	model.Name = "Monkey"
+	local fur = Color3.fromRGB(150, 140, 125)
+	local body = neon("Body", Vector3.new(1.6, 1.8, 1.6), CFrame.new(from), fur, 0, Enum.PartType.Ball)
+	local head = neon("Head", Vector3.new(1.2, 1.2, 1.2), CFrame.new(from + Vector3.new(0, 1.3, 0)), Color3.fromRGB(40, 35, 35), 0, Enum.PartType.Ball)
+	local tail = neon("Tail", Vector3.new(0.3, 0.3, 2.6), CFrame.new(from + Vector3.new(0, 0.6, 1.4)), fur, 0)
+	for _, p in { body, head, tail } do
+		p.Material = Enum.Material.SmoothPlastic
+		p.Parent = model
+	end
+	model.Parent = folder
+	local dir = (to - from).Unit
+	local facing = CFrame.lookAt(Vector3.zero, dir)
+	local function place(at: Vector3, hop: number)
+		local base = CFrame.new(at + Vector3.new(0, hop, 0)) * facing
+		body.CFrame = base
+		head.CFrame = base * CFrame.new(0, 1.2, -0.6)
+		tail.CFrame = base * CFrame.new(0, 0.4, 1.4) * CFrame.Angles(math.rad(30), 0, 0)
+	end
+	place(from, 0)
+	local warnEnds = os.clock() + M.WarnSeconds
+	while round.active() and os.clock() < warnEnds do
+		place(from, if math.floor(os.clock() * 4) % 2 == 0 then 0.4 else 0) -- an excited little bounce
+		task.wait(0.125)
+	end
+	local distance = (to - from).Magnitude
+	local travelled, t = 0, 0
+	local hit: { [Player]: boolean } = {}
+	while round.active() and travelled < distance and model.Parent do
+		local dt = task.wait(0.05)
+		t += dt
+		travelled = math.min(distance, travelled + M.Speed * dt)
+		local at = from + dir * travelled
+		place(at, math.abs(math.sin(t * 9)) * 1.2)
+		for _, player in round.alive() do
+			local root = rootOf(player)
+			if root and not hit[player] then
+				local flat = Vector3.new(root.Position.X - at.X, 0, root.Position.Z - at.Z)
+				if flat.Magnitude <= M.Radius and math.abs(root.Position.Y - at.Y) <= M.Reach then
+					hit[player] = true
+					local away = if flat.Magnitude > 0.1 then flat.Unit else Vector3.new(dir.Z, 0, -dir.X)
+					PowerUpService.MarkHit(player, "Monkey")
+					local stolen = PowerUpService.TakeAway(player)
+					if events then
+						events:FireClient(player, "Shove", away * M.Shove, M.ShoveSeconds, stolen)
+					end
+				end
+			end
+		end
+	end
+	model:Destroy()
+end
+
 local RUN: { [string]: (Round) -> () } = {
 	Lightning = lightning,
 	Hail = hail,
@@ -481,6 +565,7 @@ local RUN: { [string]: (Round) -> () } = {
 	Signboard = signboard,
 	Whirlpool = whirlpool,
 	LiveWire = liveWire,
+	Monkey = monkey,
 }
 
 -- Runs hazards until the round ends. Call in its own thread.

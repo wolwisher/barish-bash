@@ -49,8 +49,8 @@ Config.Hazards = {
 	FirstAfter = 12,
 	MinGap = 15,
 	MaxGap = 25,
-	Weights = { Lightning = 38, Hail = 21, Gust = 12, Signboard = 11, Whirlpool = 9, LiveWire = 9 } :: { [string]: number },
-	Order = { "Lightning", "Hail", "Gust", "Signboard", "Whirlpool", "LiveWire" },
+	Weights = { Lightning = 38, Hail = 21, Gust = 12, Signboard = 11, Whirlpool = 9, LiveWire = 9, Monkey = 8 } :: { [string]: number },
+	Order = { "Lightning", "Hail", "Gust", "Signboard", "Whirlpool", "LiveWire", "Monkey" },
 	Lightning = { Strikes = 3, WarnSeconds = 3, Radius = 9, Damage = 70 },
 	Hail = { Stones = 18, Seconds = 6, Damage = 20, Radius = 3, Size = 1.6 },
 	Gust = { Seconds = 4, Speed = 26 }, -- sideways push, studs/s, applied by each client
@@ -62,6 +62,10 @@ Config.Hazards = {
 	-- B60-1 live wire: a fallen power line sparks onto a roof someone is standing on. After WarnSeconds the
 	-- roof is live for Seconds: standing on it hurts. Only when MinOtherDry other roofs are above the water.
 	LiveWire = { WarnSeconds = 3, Seconds = 6, DamagePerSecond = 16, TickSeconds = 0.5, MinOtherDry = 4, Reach = 4 },
+	-- B69-1 monkey raid: a langur sits on the edge of a roof someone is on for WarnSeconds, then bounds across it
+	-- at Speed. Anyone within Radius is shoved (Shove studs/s for ShoveSeconds, applied by their client) and
+	-- loses their timed power-up.
+	Monkey = { WarnSeconds = 2, Speed = 14, Radius = 5, Reach = 5, Shove = 45, ShoveSeconds = 0.4 },
 }
 
 -- B15-1 round modifiers: a non-cyclone round may get one. It changes which hazards come and how often,
@@ -253,6 +257,7 @@ Config.Causes = {
 		Signboard = { Title = "Hit by a flying sign", Feed = "was hit by a flying sign" },
 		Whirlpool = { Title = "Pulled under", Feed = "was pulled under by a whirlpool" },
 		LiveWire = { Title = "Zapped by a live wire", Feed = "was zapped by a live wire" },
+		Monkey = { Title = "Shoved by a monkey", Feed = "was shoved off by a monkey" },
 		Fell = { Title = "Fell out of town", Feed = "fell out of town" },
 	} :: { [string]: Cause },
 }

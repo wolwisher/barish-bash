@@ -42,6 +42,8 @@ local W = Config.Hazards.Whirlpool
 check("whirlpool inner ring inside it", W.InnerRadius > 0 and W.InnerRadius < W.Radius)
 check("whirlpool pull is escapable (walk speed 16)", W.Pull > 0 and W.Pull < 16)
 check("whirlpool ends before the next hazard", W.Seconds < Config.Hazards.MinGap)
+local Mk = Config.Hazards.Monkey
+check("monkey raid is fair", Mk.WarnSeconds >= 1 and Mk.Speed > 0 and Mk.Radius > 0 and Mk.Shove > 0 and Mk.ShoveSeconds > 0 and Mk.ShoveSeconds < 2)
 
 -- Flood
 local last = -math.huge

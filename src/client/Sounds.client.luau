@@ -64,6 +64,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any)
 			play("Splash")
 		elseif a == "LiveWire" then
 			play("Thunder")
+		elseif a == "Monkey" then
+			play("Warning")
 		end
 	elseif kind == "Banner" and typeof(a) == "string" and string.find(a, "Water rising", 1, true) then
 		play("Warning")

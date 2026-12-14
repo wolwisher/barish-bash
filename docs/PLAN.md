@@ -90,6 +90,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B63-1 | Cosmetics | As a player, I want a pet that follows me | 4 pets in the shop; smooth follow; cosmetic only; saved and equipped like umbrellas | v1.2 |
 | B64-1 | Social | As a player, I want a reason to help one stranger each round | Random buddy pairs with 4+ players; outline and tag; +15 coins each when both stay dry | v1.2 |
 | B65-1 | Social | As a spectator, I want something to do after I'm out | PICK a player still dry; changeable until 2 are left; +10 coins if they survive; server-checked | v1.2 |
+| B66-1 | Risk and reward | As a player, I want a reason to leave the roofs early | 6 street lotuses per round, +4 coins each, gone when flooded; server-checked touch | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

@@ -186,6 +186,8 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 		if def then
 			showBanner(def.DisplayName .. (if def.Heal then " +" .. def.Heal .. " health!" else "!"), def.Color)
 		end
+	elseif kind == "Lotus" then -- B66-1
+		showBanner("🪷 +" .. tostring(a) .. " coins", Color3.fromRGB(255, 150, 210))
 	elseif kind == "Pick" then -- B65-1 (name, won, coins)
 		if b == true then
 			showBanner("🔮 Good pick! " .. tostring(a) .. " stayed dry  +" .. tostring(c) .. " coins", Color3.fromRGB(200, 160, 255))

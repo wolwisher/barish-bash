@@ -251,6 +251,7 @@ check("rescue hold is quick", Re.HoldSeconds > 0 and Re.HoldSeconds <= 2)
 check("rescue coins capped", Re.Coins > 0 and Re.MaxCoinsPerRound >= Re.Coins)
 check("rescue cooldown stops farming", Re.Cooldown >= 5)
 check("rescues are a lifetime stat", table.find(Config.Stats.Tracked, "Rescues") ~= nil)
+check("lotus spawns and pays", Config.Lotus.Count >= 1 and Config.Lotus.Coins > 0 and Config.Lotus.AfterSeconds >= 0 and Config.Lotus.StreetGap > 0)
 check("picks pay and lock with players left", Config.Picks.Coins > 0 and Config.Picks.LockBelow >= 2)
 check("buddies need pairs", Config.Buddies.MinPlayers >= 2 and Config.Buddies.Bonus > 0 and #Config.Buddies.Color == 3)
 

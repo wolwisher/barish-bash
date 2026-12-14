@@ -32,6 +32,7 @@ local PowerUpService = require(script.Parent:WaitForChild("PowerUpService"))
 local ProgressService = require(script.Parent:WaitForChild("ProgressService"))
 local SecondChanceService = require(script.Parent:WaitForChild("SecondChanceService"))
 local PickService = require(script.Parent:WaitForChild("PickService"))
+local LotusService = require(script.Parent:WaitForChild("LotusService"))
 
 local R, F = Config.Round, Config.Flood
 
@@ -334,6 +335,12 @@ local function playRound()
 			elseif modifier then modifier.Banner
 			else "The monsoon is here! Stay dry!"
 	)
+	task.spawn(LotusService.Run, { -- B66-1
+		active = function()
+			return roundActive
+		end,
+		waterLevel = FloodService.Level,
+	})
 	task.spawn(SupplyDropService.Run, { -- B27-1
 		active = function()
 			return roundActive
@@ -558,6 +565,7 @@ local function results()
 	HazardService.Clear()
 	RaftService.Clear()
 	SupplyDropService.Clear()
+	LotusService.Clear()
 	CelebrationService.Clear()
 	RescueService.Clear()
 	SandbagService.Clear()

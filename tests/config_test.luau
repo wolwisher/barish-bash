@@ -57,7 +57,9 @@ end
 orderMatches("PowerUps", Config.PowerUps.Order, Config.PowerUps.Kinds)
 weightsOk("PowerUps", Config.PowerUps.Weights, Config.PowerUps.Order)
 for id, def in Config.PowerUps.Kinds do
-	if def.Heal then -- instant
+	if def.CoinBonus then -- B68-1 instant luck
+		check("power-up " .. id .. " bonus is fair", def.CoinBonus > 0 and def.CoinBonus <= 1 and def.Seconds == 0)
+	elseif def.Heal then -- instant
 		check("power-up " .. id .. " heals a fair amount", def.Heal > 0 and def.Heal <= 100 and def.Seconds == 0)
 	else
 		check("power-up " .. id .. " lasts", def.Seconds > 0)
@@ -241,7 +243,7 @@ for _, id in Config.Boosts.Order do
 	local def = Config.PowerUps.Kinds[id]
 	check("boost " .. id .. " is a power-up", def ~= nil)
 	check("boost " .. id .. " has a fair price", (Config.Boosts.Prices[id] or 0) >= 10 and (Config.Boosts.Prices[id] or 0) <= 100)
-	check("boost " .. id .. " is timed (not instant)", def ~= nil and def.Heal == nil and def.Seconds > 0)
+	check("boost " .. id .. " is timed (not instant)", def ~= nil and def.Heal == nil and def.CoinBonus == nil and def.Seconds > 0)
 end
 
 -- Rescue (B45-1)

@@ -92,6 +92,7 @@ Rounds are short (about 3 minutes), easy to understand on a phone, and fun with 
 | B65-1 | Social | As a spectator, I want something to do after I'm out | PICK a player still dry; changeable until 2 are left; +10 coins if they survive; server-checked | v1.2 |
 | B66-1 | Risk and reward | As a player, I want a reason to leave the roofs early | 6 street lotuses per round, +4 coins each, gone when flooded; server-checked touch | v1.2 |
 | B67-1 | Shop | As a player, I want a daily deal so the shop feels fresh | One cosmetic per UTC day at 25% off, the same for everyone, priced on the server | v1.2 |
+| B68-1 | Power-ups | As a player, I want a power-up that rewards surviving | Lucky Taaveez: instant, +50% round coins if you stay dry; keeps your current power-up | v1.2 |
 | B7-2 | Shop | As a long-time player, I want new things to work towards | 2 high-level umbrellas, 2 new trails (one level-gated) | v1.2 |
 | B9-2 | Social | As a player, I want a server leaderboard of wins this session and all-time | leaderstats + board in the lobby | v1.1 |
 

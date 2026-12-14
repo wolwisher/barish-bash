@@ -170,8 +170,8 @@ Config.PowerUps = {
 	FirstAfter = 8,
 	MinHeightAboveWater = 4, -- only on roofs at least this far above the water
 	Lifetime = 30, -- unclaimed power-ups fade after this
-	Weights = { SpeedChai = 27, SpringChappals = 22, Raincoat = 16, PaperBoat = 11, Pakora = 13, Sandbags = 11 } :: { [string]: number },
-	Order = { "SpeedChai", "SpringChappals", "Raincoat", "PaperBoat", "Pakora", "Sandbags" },
+	Weights = { SpeedChai = 27, SpringChappals = 22, Raincoat = 16, PaperBoat = 11, Pakora = 13, Sandbags = 11, Taaveez = 7 } :: { [string]: number },
+	Order = { "SpeedChai", "SpringChappals", "Raincoat", "PaperBoat", "Pakora", "Sandbags", "Taaveez" },
 	Kinds = {
 		SpeedChai = { DisplayName = "Speed Chai", Seconds = 10, Color = Color3.fromRGB(200, 120, 60), WalkSpeed = 26 },
 		SpringChappals = { DisplayName = "Spring Chappals", Seconds = 10, Color = Color3.fromRGB(90, 200, 120), JumpHeight = 13 },
@@ -181,6 +181,8 @@ Config.PowerUps = {
 		Pakora = { DisplayName = "Hot Pakoras", Seconds = 0, Color = Color3.fromRGB(235, 160, 40), Heal = 50 },
 		-- B56-1 sandbags: drop up to 3 under your feet (E / SANDBAG button) to stand higher
 		Sandbags = { DisplayName = "Sandbags", Seconds = 20, Color = Color3.fromRGB(190, 160, 110) },
+		-- B68-1 lucky taaveez: instant; if you stay dry this round your round coins get +CoinBonus (keeps your power-up)
+		Taaveez = { DisplayName = "Lucky Taaveez", Seconds = 0, Color = Color3.fromRGB(80, 140, 255), CoinBonus = 0.5 },
 	} :: {
 		[string]: {
 			DisplayName: string,
@@ -189,6 +191,7 @@ Config.PowerUps = {
 			WalkSpeed: number?,
 			JumpHeight: number?,
 			Heal: number?,
+			CoinBonus: number?,
 		},
 	},
 }

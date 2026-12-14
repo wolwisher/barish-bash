@@ -280,6 +280,7 @@ local function playRound()
 			entries[player] = { player = player, alive = true, stages = 0 }
 			player:SetAttribute("LastHit", nil)
 			player:SetAttribute("LastHitAt", nil)
+			player:SetAttribute("Lucky", nil)
 			player:SetAttribute("InRound", true)
 			local character = player.Character :: Model
 			character:PivotTo(CFrame.new(dropPoint()))
@@ -444,6 +445,11 @@ local function playRound()
 				fireAll("Streak", player.DisplayName, streak)
 			end
 			coins = math.floor(coins * weekend * golden) -- B22-1 Weekend Downpour, B55-1 Golden Rain
+			local lucky = tonumber(player:GetAttribute("Lucky")) -- B68-1
+			player:SetAttribute("Lucky", nil)
+			if survived and lucky then
+				coins = math.floor(coins * (1 + lucky) + 0.5)
+			end
 			local withFriend = FriendService.HasFriendAmong(player, playedRound) -- B28-1
 			if withFriend then
 				coins = math.floor(coins * (1 + Config.Friends.Bonus) + 0.5)
@@ -468,6 +474,7 @@ local function playRound()
 					golden = golden,
 					friend = withFriend,
 					buddy = buddyDry,
+					lucky = survived and lucky ~= nil,
 					newBest = newBest,
 					streak = streak,
 					streakBonus = streakBonus,

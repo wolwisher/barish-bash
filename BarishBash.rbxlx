@@ -260,8 +260,8 @@ Config.PowerUps = {
 	FirstAfter = 8,
 	MinHeightAboveWater = 4, -- only on roofs at least this far above the water
 	Lifetime = 30, -- unclaimed power-ups fade after this
-	Weights = { SpeedChai = 27, SpringChappals = 22, Raincoat = 16, PaperBoat = 11, Pakora = 13, Sandbags = 11 } :: { [string]: number },
-	Order = { "SpeedChai", "SpringChappals", "Raincoat", "PaperBoat", "Pakora", "Sandbags" },
+	Weights = { SpeedChai = 27, SpringChappals = 22, Raincoat = 16, PaperBoat = 11, Pakora = 13, Sandbags = 11, Taaveez = 7 } :: { [string]: number },
+	Order = { "SpeedChai", "SpringChappals", "Raincoat", "PaperBoat", "Pakora", "Sandbags", "Taaveez" },
 	Kinds = {
 		SpeedChai = { DisplayName = "Speed Chai", Seconds = 10, Color = Color3.fromRGB(200, 120, 60), WalkSpeed = 26 },
 		SpringChappals = { DisplayName = "Spring Chappals", Seconds = 10, Color = Color3.fromRGB(90, 200, 120), JumpHeight = 13 },
@@ -271,6 +271,8 @@ Config.PowerUps = {
 		Pakora = { DisplayName = "Hot Pakoras", Seconds = 0, Color = Color3.fromRGB(235, 160, 40), Heal = 50 },
 		-- B56-1 sandbags: drop up to 3 under your feet (E / SANDBAG button) to stand higher
 		Sandbags = { DisplayName = "Sandbags", Seconds = 20, Color = Color3.fromRGB(190, 160, 110) },
+		-- B68-1 lucky taaveez: instant; if you stay dry this round your round coins get +CoinBonus (keeps your power-up)
+		Taaveez = { DisplayName = "Lucky Taaveez", Seconds = 0, Color = Color3.fromRGB(80, 140, 255), CoinBonus = 0.5 },
 	} :: {
 		[string]: {
 			DisplayName: string,
@@ -279,6 +281,7 @@ Config.PowerUps = {
 			WalkSpeed: number?,
 			JumpHeight: number?,
 			Heal: number?,
+			CoinBonus: number?,
 		},
 	},
 }
@@ -4235,8 +4238,13 @@ local function apply(player: Player, kind: string)
 	if not def or not humanoid then
 		return
 	end
-	if def.Heal then -- B38-1 instant heal: no timer, the current power-up stays
-		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + def.Heal)
+	if def.Heal or def.CoinBonus then -- B38-1 instant heal / B68-1 luck: no timer, the current power-up stays
+		if def.Heal then
+			humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + def.Heal)
+		end
+		if def.CoinBonus then
+			player:SetAttribute("Lucky", def.CoinBonus) -- RoundService pays it if you stay dry
+		end
 		local burst = Instance.new("Sparkles")
 		burst.SparkleColor = def.Color
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -5229,6 +5237,7 @@ local function playRound()
 			entries[player] = { player = player, alive = true, stages = 0 }
 			player:SetAttribute("LastHit", nil)
 			player:SetAttribute("LastHitAt", nil)
+			player:SetAttribute("Lucky", nil)
 			player:SetAttribute("InRound", true)
 			local character = player.Character :: Model
 			character:PivotTo(CFrame.new(dropPoint()))
@@ -5393,6 +5402,11 @@ local function playRound()
 				fireAll("Streak", player.DisplayName, streak)
 			end
 			coins = math.floor(coins * weekend * golden) -- B22-1 Weekend Downpour, B55-1 Golden Rain
+			local lucky = tonumber(player:GetAttribute("Lucky")) -- B68-1
+			player:SetAttribute("Lucky", nil)
+			if survived and lucky then
+				coins = math.floor(coins * (1 + lucky) + 0.5)
+			end
 			local withFriend = FriendService.HasFriendAmong(player, playedRound) -- B28-1
 			if withFriend then
 				coins = math.floor(coins * (1 + Config.Friends.Bonus) + 0.5)
@@ -5417,6 +5431,7 @@ local function playRound()
 					golden = golden,
 					friend = withFriend,
 					buddy = buddyDry,
+					lucky = survived and lucky ~= nil,
 					newBest = newBest,
 					streak = streak,
 					streakBonus = streakBonus,
@@ -42395,7 +42410,9 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 	elseif kind == "PowerUp" then
 		local def = Config.PowerUps.Kinds[a]
 		if def then
-			showBanner(def.DisplayName .. (if def.Heal then " +" .. def.Heal .. " health!" else "!"), def.Color)
+			showBanner(def.DisplayName .. (if def.Heal then " +" .. def.Heal .. " health!"
+				elseif def.CoinBonus then "! Stay dry for +" .. math.floor(def.CoinBonus * 100 + 0.5) .. "% coins"
+				else "!"), def.Color)
 		end
 	elseif kind == "Lotus" then -- B66-1
 		showBanner("🪷 +" .. tostring(a) .. " coins", Color3.fromRGB(255, 150, 210))
@@ -43872,6 +43889,7 @@ events.OnClientEvent:Connect(function(kind: string, coins: any, survived: any, w
 		.. (if (tonumber(d.golden) or 1) > 1 then string.format("  x%s golden", tostring(d.golden)) else "")
 		.. (if d.friend == true then "  +friends" else "")
 		.. (if d.buddy == true then string.format("  🤝+%d", Config.Buddies.Bonus) else "")
+		.. (if d.lucky == true then "  🧿lucky" else "")
 	lines[3].Text = string.format("XP: +%d", tonumber(d.xp) or 0)
 		.. (if (tonumber(d.streak) or 0) >= 2 -- B43-1
 			then string.format("   🔥 %d in a row (+%d)", tonumber(d.streak) or 0, tonumber(d.streakBonus) or 0)

@@ -59,6 +59,7 @@ events.OnClientEvent:Connect(function(kind: string, coins: any, survived: any, w
 		.. (if (tonumber(d.golden) or 1) > 1 then string.format("  x%s golden", tostring(d.golden)) else "")
 		.. (if d.friend == true then "  +friends" else "")
 		.. (if d.buddy == true then string.format("  🤝+%d", Config.Buddies.Bonus) else "")
+		.. (if d.lucky == true then "  🧿lucky" else "")
 	lines[3].Text = string.format("XP: +%d", tonumber(d.xp) or 0)
 		.. (if (tonumber(d.streak) or 0) >= 2 -- B43-1
 			then string.format("   🔥 %d in a row (+%d)", tonumber(d.streak) or 0, tonumber(d.streakBonus) or 0)

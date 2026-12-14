@@ -88,8 +88,13 @@ local function apply(player: Player, kind: string)
 	if not def or not humanoid then
 		return
 	end
-	if def.Heal then -- B38-1 instant heal: no timer, the current power-up stays
-		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + def.Heal)
+	if def.Heal or def.CoinBonus then -- B38-1 instant heal / B68-1 luck: no timer, the current power-up stays
+		if def.Heal then
+			humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + def.Heal)
+		end
+		if def.CoinBonus then
+			player:SetAttribute("Lucky", def.CoinBonus) -- RoundService pays it if you stay dry
+		end
 		local burst = Instance.new("Sparkles")
 		burst.SparkleColor = def.Color
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")

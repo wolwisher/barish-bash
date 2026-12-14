@@ -44,7 +44,7 @@ local function rewardText(index: number, short: boolean): string
 	end
 	local plus = player:GetAttribute("Pass_MonsoonPass") == true
 	local coins = (tier.Coins or 0) * (if plus then S.PlusCoins else 1)
-	return if short then coins .. "🪙" else coins .. " coins"
+	return if short then coins .. "💰" else coins .. " coins"
 end
 
 local function state(): (number, number, number)

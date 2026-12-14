@@ -29,7 +29,7 @@ local covers: { GuiObject } = {
 local robux = C.ProductId ~= 0
 robuxButton.Visible = robux
 robuxButton.Text = "R$ " .. C.Robux
-coinsButton.Text = "🪙 " .. C.Coins
+coinsButton.Text = "💰 " .. C.Coins
 coinsButton.Size = if robux then UDim2.new(0.5, -12, 0, 46) else UDim2.new(1, -16, 0, 46)
 
 local usedThisRound = false

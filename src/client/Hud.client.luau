@@ -193,7 +193,7 @@ events.OnClientEvent:Connect(function(kind: string, a: any, b: any, c: any)
 		local def = if typeof(c) == "string" then Config.PowerUps.Kinds[c] else nil
 		showBanner(if def then "🐒 The monkey stole your " .. def.DisplayName .. "!" else "🐒 Shoved by a monkey!", Color3.fromRGB(210, 170, 120))
 	elseif kind == "Lotus" then -- B66-1
-		showBanner("🪷 +" .. tostring(a) .. " coins", Color3.fromRGB(255, 150, 210))
+		showBanner("🌸 +" .. tostring(a) .. " coins", Color3.fromRGB(255, 150, 210))
 	elseif kind == "Pick" then -- B65-1 (name, won, coins)
 		if b == true then
 			showBanner("🔮 Good pick! " .. tostring(a) .. " stayed dry  +" .. tostring(c) .. " coins", Color3.fromRGB(200, 160, 255))

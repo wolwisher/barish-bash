@@ -213,7 +213,7 @@ row = node("Template", "Frame", {"Visible": False, "Size": U2(1, -12, 0, 64), "B
     button("Action", U2(1, -8, 0.5, 0), U2(0, 132, 0, 48), "BUY", (1, 0.77, 0), anchor=(1, 0.5)),
 ])
 shop = node("Shop", "ScreenGui", {"Enabled": False, "ResetOnSpawn": False, "ZIndexBehavior": "Sibling", "DisplayOrder": 5}, [
-    node("Panel", "Frame", {"AnchorPoint": V2(0.5, 0.5), "Position": U2(0.5, 0, 0.5, 0), "Size": U2(0.9, 0, 0.82, 0),
+    node("Panel", "Frame", {"Active": True, "AnchorPoint": V2(0.5, 0.5), "Position": U2(0.5, 0, 0.5, 0), "Size": U2(0.9, 0, 0.82, 0),
         "BackgroundColor3": [0.1, 0.12, 0.18], "BackgroundTransparency": 0.05}, [
         corner(16),
         node("SizeLimit", "UISizeConstraint", {"MaxSize": V2(720, 560)}),

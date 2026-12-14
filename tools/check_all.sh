@@ -11,6 +11,7 @@ step() { echo "== $1"; shift; if ! "$@"; then echo "FAILED: $1"; fail=1; fi; }
 step "generate maps" python3 tools/gen_town.py
 step "generate GUI" python3 tools/gen_gui.py
 step "build place" "$(bin rojo)" build default.project.json -o BarishBash.rbxlx
+step "fix positions" python3 tools/fix_positions.py BarishBash.rbxlx
 step "sourcemap" "$(bin rojo)" sourcemap default.project.json -o sourcemap.json
 if [ -n "$T" ] && [ -f "$T/globalTypes.d.luau" ]; then
 	echo "== type check"

@@ -32,7 +32,18 @@ MAPS = [
     dict(name="Harbour", display="Fishing Harbour", seed=71, grid=6, foot=18, street=14,
          heights=[8, 10, 14, 18, 22, 28, 34, 40, 48, 56, 62], towers=[(5, 0)], tower_h=82,
          empty=4, docks=True, lighthouse=True, roof=[0.62, 0.42, 0.32], tower_color=[0.95, 0.95, 0.95]),
+    # Neon Market: a tight night bazaar of tall shops with glowing signs (decoration) and lightning rods on
+    # the towers. Narrow streets and many bridges make it a fast rooftop-running map.
+    dict(name="NeonMarket", display="Neon Market", seed=89, grid=7, foot=16, street=10,
+         heights=[12, 16, 20, 26, 32, 40, 48, 56, 62], towers=[(1, 1), (5, 5), (1, 5), (5, 1)], tower_h=78,
+         empty=0, rods=True, signs=True, bridge_chance=0.8, roof=[0.3, 0.3, 0.36], tower_color=[0.25, 0.25, 0.35]),
+    # Mango Orchard: a village on a hill. Empty lots hold mango trees: climb the trunk (TrussPart) and stand
+    # on the round canopy, a safe spot above the early water.
+    dict(name="MangoOrchard", display="Mango Orchard", seed=97, grid=6, foot=18, street=16,
+         heights=[8, 12, 16, 20, 26, 32], towers=[(2, 3)], tower_h=76, empty=6, trees=True, bridge_chance=0.7,
+         hill=[[10, 14, 18, 24], [34, 44, 56, 60], [58, 62, 64]], roof=[0.75, 0.45, 0.3], tower_color=[0.85, 0.75, 0.55]),
 ]
+SIGN_COLORS = [[1, 0.2, 0.6], [0.2, 0.9, 1], [1, 0.85, 0.2], [0.5, 1, 0.3], [0.75, 0.4, 1]]
 
 AWNING_COLORS = [[0.85, 0.2, 0.2], [0.95, 0.55, 0.1], [0.1, 0.6, 0.6], [0.8, 0.2, 0.55], [0.95, 0.8, 0.15]]
 
@@ -41,6 +52,7 @@ def part(name, size, pos, color, material="SmoothPlastic", cls="Part", extra=Non
     props = {"Anchored": True, "Size": v3(*size), "Position": v3(*pos), "Color": color, "Material": material,
              "TopSurface": "Smooth", "BottomSurface": "Smooth"}
     if extra: props.update(extra)
+    if props.get("CanCollide") is False: props["CastShadow"] = False   # decoration: no shadow (cheaper on phones)
     if tags: props["Tags"] = tags
     return {"name": name, "className": cls, "properties": props}
 
@@ -117,6 +129,15 @@ def build_map(m):
             size = (depth, 0.6, length) if nx != 0 else (length, 0.6, depth)
             kids.append(part("Awning", size, (cx, ay, cz), AWNING_COLORS[idx % len(AWNING_COLORS)], "Fabric",
                              tags=["Bouncer"]))
+        # Neon Market glowing shop signs on two walls (decoration only, not solid)
+        if m.get("signs") and not is_tower and h >= 16:
+            for k, (sx, sz) in enumerate(((0, -1), (0, 1))):
+                if (lx, lz) == (sx * off, sz * off):
+                    continue
+                sy = min(h - 4, 10 + (idx % 3) * 6)
+                kids.append(part(f"Sign{k+1}", (foot * 0.7, 3, 0.4), (bx, sy, bz + sz * (foot / 2 + 0.3)),
+                                 SIGN_COLORS[(idx + k) % len(SIGN_COLORS)], "Neon",
+                                 extra={"CanCollide": False, "CanQuery": False, "CanTouch": False}))
         # B62-1 lighthouse lamp on top of the harbour tower (decoration, not solid)
         if m.get("lighthouse") and is_tower:
             kids.append(part("Lamp", (6, 4, 6), (bx, h + 1 + 2, bz), [1, 0.9, 0.5], "Neon", extra={"CanCollide": False, "CanQuery": False}))
@@ -150,6 +171,7 @@ def build_map(m):
                 rb = (b[0] + uz * 1.6 * sgn, b[1] + 2.2, b[2] + ux * 1.6 * sgn)
                 rope = plank(rope_name, ra, rb, 0.2, 0.2, [0.75, 0.65, 0.45], "Fabric")
                 rope["properties"]["CanCollide"] = False
+                rope["properties"]["CastShadow"] = False
                 kids.append(rope)
             bridges.append({"name": f"Bridge{len(bridges)+1:02d}", "className": "Model", "children": kids})
 
@@ -163,6 +185,19 @@ def build_map(m):
             docks.append(part(f"Dock{k}", (foot + 4, 1.2, foot + 4), (dx, 1.0, dz), [0.55, 0.4, 0.25], "WoodPlanks",
                               tags=["FloatingDock"]))
         extras.append({"name": "Docks", "className": "Folder", "children": docks})
+    if m.get("trees"):
+        # Mango trees on the empty lots: climbable trunk, solid round canopy to stand on, a few mangoes
+        trees = []
+        for k, (i, j) in enumerate(sorted(empty), 1):
+            tx, tz = (i - (n - 1) / 2) * pitch, (j - (n - 1) / 2) * pitch
+            th = 18 + (k % 3) * 6
+            kids = [part("Trunk", (3, th, 3), (tx, th / 2, tz), [0.42, 0.28, 0.18], "Wood", cls="TrussPart"),
+                    part("Canopy", (16, 7, 16), (tx, th + 2.5, tz), [0.25, 0.6, 0.25], "Grass")]
+            for q, (ox, oz) in enumerate(((5, 3), (-4, 5), (3, -6)), 1):
+                kids.append(part(f"Mango{q}", (1.4, 1.8, 1.4), (tx + ox, th - 1.2, tz + oz), [1, 0.75, 0.1], "SmoothPlastic",
+                                 extra={"CanCollide": False, "CanQuery": False}))
+            trees.append({"name": f"MangoTree{k}", "className": "Model", "children": kids})
+        extras.append({"name": "Trees", "className": "Folder", "children": trees})
     if river is not None:
         rx = (river - (n - 1) / 2) * pitch
         # tagged River: swimmers above it are carried along +Z by the current (B39-1, Current.client)

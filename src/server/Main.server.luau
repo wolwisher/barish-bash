@@ -1,5 +1,5 @@
 --!strict
--- Barish Bash! server entry point. Starts the services in order.
+-- Rain Rush! (Barish Bash) server entry point. Starts the services in order.
 
 local Server = script.Parent
 local DataService = require(Server:WaitForChild("DataService"))
@@ -30,9 +30,11 @@ local LobbyService = require(Server:WaitForChild("LobbyService"))
 local PowerUpService = require(Server:WaitForChild("PowerUpService"))
 local ProgressService = require(Server:WaitForChild("ProgressService"))
 local RoundService = require(Server:WaitForChild("RoundService"))
+local PlaytimeService = require(Server:WaitForChild("PlaytimeService"))
 local SelfTest = require(Server:WaitForChild("SelfTest"))
 
 DataService.Start()
+PlaytimeService.Start()
 BadgeAwardService.Start()
 QuestService.Start()
 RaftService.Start()

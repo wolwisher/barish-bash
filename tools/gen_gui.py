@@ -173,7 +173,7 @@ hud = node("HUD", "ScreenGui", {"ResetOnSpawn": False, "ZIndexBehavior": "Siblin
           extra={"AnchorPoint": V2(0.5, 0.5)}, children=[node("Pop", "UIScale", {"Scale": 1})]),
     frame("Welcome", U2(0.5, 0, 0.5, 0), U2(0, 340, 0, 250), anchor=(0.5, 0.5), visible=False,
           color=(0.08, 0.1, 0.16), transparency=0.04, children=[
-        label("Title", U2(0, 12, 0, 8), U2(1, -24, 0, 36), "Welcome to Barish Bash!", "GothamBlack"),
+        label("Title", U2(0, 12, 0, 8), U2(1, -24, 0, 36), "Welcome to Rain Rush!", "GothamBlack"),
         *[label(f"Line{i}", U2(0, 16, 0, 50 + (i - 1) * 34), U2(1, -32, 0, 30), t, "GothamMedium", "Left")
           for i, t in enumerate(["The monsoon floods the town. Stay dry!",
                                  "Climb ladders, crates and bridges to high roofs.",

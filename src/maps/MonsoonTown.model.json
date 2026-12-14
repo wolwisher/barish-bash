@@ -1715,6 +1715,7 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth",
         "CanCollide": false,
+        "CastShadow": false,
         "Tags": [
          "LightningRod"
         ]
@@ -1828,6 +1829,7 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth",
         "CanCollide": false,
+        "CastShadow": false,
         "Tags": [
          "LightningRod"
         ]
@@ -2352,6 +2354,7 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth",
         "CanCollide": false,
+        "CastShadow": false,
         "Tags": [
          "LightningRod"
         ]
@@ -2465,6 +2468,7 @@
         "TopSurface": "Smooth",
         "BottomSurface": "Smooth",
         "CanCollide": false,
+        "CastShadow": false,
         "Tags": [
          "LightningRod"
         ]
@@ -4273,7 +4277,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       },
       {
@@ -4320,7 +4325,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       }
      ]
@@ -4419,7 +4425,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       },
       {
@@ -4466,7 +4473,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       }
      ]
@@ -4565,7 +4573,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       },
       {
@@ -4612,7 +4621,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       }
      ]
@@ -4711,7 +4721,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       },
       {
@@ -4758,7 +4769,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       }
      ]
@@ -4857,7 +4869,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       },
       {
@@ -4904,7 +4917,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       }
      ]
@@ -5003,7 +5017,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       },
       {
@@ -5050,7 +5065,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       }
      ]
@@ -5149,7 +5165,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       },
       {
@@ -5196,7 +5213,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       }
      ]
@@ -5295,7 +5313,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       },
       {
@@ -5342,7 +5361,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       }
      ]
@@ -5441,7 +5461,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       },
       {
@@ -5488,7 +5509,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       }
      ]
@@ -5587,7 +5609,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       },
       {
@@ -5634,7 +5657,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       }
      ]
@@ -5733,7 +5757,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       },
       {
@@ -5780,7 +5805,8 @@
           ]
          }
         },
-        "CanCollide": false
+        "CanCollide": false,
+        "CastShadow": false
        }
       }
      ]

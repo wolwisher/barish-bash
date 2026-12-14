@@ -455,6 +455,7 @@ Config.Codes = {
 	MONSOON = { Coins = 100, Active = true },
 	STAYDRY = { Coins = 150, Active = true },
 	BARISH = { Coins = 50, Active = true },
+	RAINRUSH = { Coins = 150, Active = true },
 } :: { [string]: { Coins: number, Active: boolean } }
 
 -- B29-1 titles shown on the overhead name tag, by level (highest reached wins).
@@ -686,18 +687,33 @@ Config.Badges = {
 Config.Docks = { Offset = 0.7, RiseUntil = 30 }
 
 Config.Maps = {
-	Order = { "MonsoonTown", "OldBazaar", "Riverside", "TeaGardens", "Harbour" },
+	Order = { "MonsoonTown", "OldBazaar", "Riverside", "TeaGardens", "Harbour", "NeonMarket", "MangoOrchard" },
 	Display = {
 		MonsoonTown = "Monsoon Town",
 		OldBazaar = "Old Bazaar",
 		Riverside = "Riverside",
 		TeaGardens = "Tea Gardens",
 		Harbour = "Fishing Harbour",
+		NeonMarket = "Neon Market",
+		MangoOrchard = "Mango Orchard",
 	},
 	Options = 3, -- maps offered in each vote (the HUD has 3 buttons)
 	Default = "MonsoonTown",
 	ArenaName = "Arena",
 	VoteCloseSeconds = 3, -- votes lock this long before the round starts
+}
+
+-- Playtime gifts (PlaytimeService): coins after this many minutes in one visit, plus one favourite reminder.
+Config.PlaytimeGifts = {
+	Steps = {
+		{ Minutes = 5, Coins = 20 },
+		{ Minutes = 10, Coins = 30 },
+		{ Minutes = 20, Coins = 50 },
+		{ Minutes = 30, Coins = 75 },
+		{ Minutes = 45, Coins = 100 },
+		{ Minutes = 60, Coins = 150 },
+	},
+	FavouriteReminderMinutes = 8,
 }
 
 return Config
